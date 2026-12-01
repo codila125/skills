@@ -1,14 +1,14 @@
 {
-  "name": "codila125-skills",
+  "name": "codila125",
   "interface": {
     "displayName": "codila125 Skills"
   },
   "plugins": [
     {
-      "name": "ship",
+      "name": "engineering",
       "source": {
         "source": "local",
-        "path": "./plugins/ship"
+        "path": "./plugins/engineering"
       },
       "policy": {
         "installation": "AVAILABLE",

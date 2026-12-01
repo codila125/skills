@@ -1,7 +1,7 @@
 # skills
 
 Agent skills by [codila125](https://github.com/codila125). This repository is a plugin
-marketplace named `codila125-skills` for both **Claude Code** and **Codex**. The skills
+marketplace named `codila125` for both **Claude Code** and **Codex**. The skills
 are plain Markdown with [Agent Skills](https://agentskills.io) frontmatter, so other
 agents can use them too.
 
@@ -9,17 +9,17 @@ agents can use them too.
 
 | Plugin | Skills | What it does |
 |---|---|---|
-| [`ship`](plugins/ship/README.md) | `ship`, `ship-mini` | Takes one request from idea to delivered software through an orchestrated crew of agents. You give the request at the start and review the result at the end. |
+| [`engineering`](plugins/engineering/README.md) | `ship`, `ship-mini` | Takes one request from idea to delivered software through an orchestrated crew of agents. You give the request at the start and review the result at the end. |
 
 ## Install
 
 | Agent | Install | Update |
 |---|---|---|
-| Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install ship@codila125-skills` | `claude plugin marketplace update codila125-skills`, or turn on auto-update under `/plugin` → Marketplaces |
-| Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add ship@codila125-skills` | `codex plugin marketplace upgrade` |
+| Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install engineering@codila125` | `claude plugin marketplace update codila125`, or turn on auto-update under `/plugin` → Marketplaces |
+| Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add engineering@codila125` | `codex plugin marketplace upgrade` |
 | Other agents | `npx skills add codila125/skills -g` | `npx skills update -g` |
 
-In Claude Code, plugin skills are namespaced: run `/ship:ship` or `/ship:ship-mini`.
+In Claude Code, plugin skills are namespaced: run `/engineering:ship` or `/engineering:ship-mini`.
 In Codex, mention `$ship` or `$ship-mini`.
 
 ### Manual install
@@ -29,8 +29,8 @@ Clone the repository and symlink the skills into your agent's skills folder. Kee
 
 ```sh
 git clone https://github.com/codila125/skills ~/Developer/skills
-ln -s ~/Developer/skills/plugins/ship/skills/ship      ~/.claude/skills/ship
-ln -s ~/Developer/skills/plugins/ship/skills/ship-mini ~/.claude/skills/ship-mini
+ln -s ~/Developer/skills/plugins/engineering/skills/ship      ~/.claude/skills/ship
+ln -s ~/Developer/skills/plugins/engineering/skills/ship-mini ~/.claude/skills/ship-mini
 ```
 
 ## Layout

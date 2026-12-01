@@ -1,5 +1,5 @@
 {
-  "name": "ship",
+  "name": "engineering",
   "version": "1.0.0",
   "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
   "skills": "./skills/",
@@ -7,7 +7,7 @@
     "name": "codila125"
   },
   "interface": {
-    "displayName": "Ship",
+    "displayName": "Engineering",
     "shortDescription": "Idea to delivered software with an agent crew",
     "developerName": "codila125",
     "category": "Engineering"

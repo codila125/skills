@@ -1,13 +1,13 @@
 {
-  "name": "codila125-skills",
+  "name": "codila125",
   "description": "Agent skills by codila125",
   "owner": {
     "name": "codila125"
   },
   "plugins": [
     {
-      "name": "ship",
-      "source": "./plugins/ship",
+      "name": "engineering",
+      "source": "./plugins/engineering",
       "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
       "category": "Engineering"
     }

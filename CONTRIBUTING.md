@@ -27,7 +27,7 @@
 
 1. Create `plugins/<plugin>/` with a `skills/` folder.
 2. Add `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. Both must use
-   the same `name`. Copy them from `plugins/ship/` and edit.
+   the same `name`. Copy them from `plugins/engineering/` and edit.
 3. List the plugin in **both** `.claude-plugin/marketplace.json` and
    `.agents/plugins/marketplace.json`.
 4. Add a row for the plugin to the root README.

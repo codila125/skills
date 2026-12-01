@@ -50,7 +50,7 @@ You have to call them:
 
 | Agent | Command |
 |---|---|
-| Claude Code (plugin) | `/ship:ship add rate limiting to the public API` |
+| Claude Code (plugin) | `/engineering:ship add rate limiting to the public API` |
 | Claude Code (symlinked skill) | `/ship add rate limiting to the public API` |
 | Codex | `$ship add rate limiting to the public API` |
 

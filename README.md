@@ -10,16 +10,17 @@ agents can use them too.
 | Plugin | Skills | What it does |
 |---|---|---|
 | [`engineering`](plugins/engineering/README.md) | `ship`, `ship-mini` | Takes one request from idea to delivered software through an orchestrated crew of agents. You give the request at the start and review the result at the end. |
+| [`learning`](plugins/learning/README.md) | `socratic-tutor` | A strict Socratic tutor that takes you from your current level to mastery of a topic you choose. Copied from [janestreet/agent_skills](https://github.com/janestreet/agent_skills) (MIT). |
 
 ## Install
 
 | Agent | Install | Update |
 |---|---|---|
-| Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install engineering@codila125` | `claude plugin marketplace update codila125`, or turn on auto-update under `/plugin` → Marketplaces |
-| Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add engineering@codila125` | `codex plugin marketplace upgrade` |
+| Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install engineering@codila125`<br>`claude plugin install learning@codila125` | `claude plugin marketplace update codila125`, or turn on auto-update under `/plugin` → Marketplaces |
+| Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add engineering@codila125`<br>`codex plugin add learning@codila125` | `codex plugin marketplace upgrade` |
 | Other agents | `npx skills add codila125/skills -g` | `npx skills update -g` |
 
-In Claude Code, plugin skills are namespaced: run `/engineering:ship` or `/engineering:ship-mini`.
+In Claude Code, plugin skills are namespaced: run `/engineering:ship`, `/engineering:ship-mini`, or `/learning:socratic-tutor`.
 In Codex, mention `$ship` or `$ship-mini`.
 
 ### Manual install

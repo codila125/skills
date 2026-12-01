@@ -10,6 +10,12 @@
       "source": "./plugins/engineering",
       "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
       "category": "Engineering"
+    },
+    {
+      "name": "learning",
+      "source": "./plugins/learning",
+      "description": "Learn a topic to mastery with a strict Socratic tutor",
+      "category": "Education"
     }
   ]
 }

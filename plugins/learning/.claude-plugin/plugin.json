@@ -1,0 +1,16 @@
+{
+  "name": "learning",
+  "version": "1.0.0",
+  "description": "Learn a topic to mastery with a strict Socratic tutor",
+  "author": {
+    "name": "codila125"
+  },
+  "repository": "https://github.com/codila125/skills",
+  "keywords": [
+    "learning",
+    "tutor",
+    "socratic",
+    "spaced-review"
+  ],
+  "license": "MIT"
+}

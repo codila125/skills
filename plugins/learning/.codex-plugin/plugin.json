@@ -1,0 +1,16 @@
+{
+  "name": "learning",
+  "version": "1.0.0",
+  "description": "Learn a topic to mastery with a strict Socratic tutor",
+  "skills": "./skills/",
+  "author": {
+    "name": "codila125"
+  },
+  "interface": {
+    "displayName": "Learning",
+    "shortDescription": "Socratic tutoring to mastery",
+    "developerName": "codila125",
+    "category": "Education"
+  },
+  "license": "MIT"
+}

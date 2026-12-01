@@ -6,13 +6,13 @@
   },
   "plugins": [
     {
-      "name": "engineering",
+      "name": "codila125-engineering",
       "source": "./plugins/engineering",
       "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
       "category": "Engineering"
     },
     {
-      "name": "learning",
+      "name": "codila125-learning",
       "source": "./plugins/learning",
       "description": "Learn a topic to mastery with a strict Socratic tutor",
       "category": "Education"

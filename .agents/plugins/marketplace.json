@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "engineering",
+      "name": "codila125-engineering",
       "source": {
         "source": "local",
         "path": "./plugins/engineering"
@@ -17,7 +17,7 @@
       "category": "Engineering"
     },
     {
-      "name": "learning",
+      "name": "codila125-learning",
       "source": {
         "source": "local",
         "path": "./plugins/learning"

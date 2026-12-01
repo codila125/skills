@@ -16,11 +16,11 @@ agents can use them too.
 
 | Agent | Install | Update |
 |---|---|---|
-| Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install engineering@codila125`<br>`claude plugin install learning@codila125` | `claude plugin marketplace update codila125`, or turn on auto-update under `/plugin` → Marketplaces |
-| Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add engineering@codila125`<br>`codex plugin add learning@codila125` | `codex plugin marketplace upgrade` |
+| Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install codila125-engineering@codila125`<br>`claude plugin install codila125-learning@codila125` | `claude plugin marketplace update codila125`, or turn on auto-update under `/plugin` → Marketplaces |
+| Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add codila125-engineering@codila125`<br>`codex plugin add codila125-learning@codila125` | `codex plugin marketplace upgrade` |
 | Other agents | `npx skills add codila125/skills -g` | `npx skills update -g` |
 
-In Claude Code, plugin skills are namespaced: run `/engineering:ship`, `/engineering:ship-mini`, or `/learning:socratic-tutor`.
+In Claude Code, plugin skills are namespaced: run `/codila125-engineering:ship`, `/codila125-engineering:ship-mini`, or `/codila125-learning:socratic-tutor`.
 In Codex, mention `$ship` or `$ship-mini`.
 
 ### Manual install

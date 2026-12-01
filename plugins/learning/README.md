@@ -14,7 +14,7 @@ You can also call it directly:
 
 | Agent | Command |
 |---|---|
-| Claude Code (plugin) | `/learning:socratic-tutor teach me Bayesian statistics` |
+| Claude Code (plugin) | `/codila125-learning:socratic-tutor teach me Bayesian statistics` |
 | Codex | `$socratic-tutor teach me Bayesian statistics` |
 
 ## Credits

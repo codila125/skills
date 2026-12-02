@@ -108,9 +108,14 @@ def check_marketplaces():
     codex_plugins = {p["name"]: p["source"]["path"] for p in codex.get("plugins", [])}
     if set(claude_plugins) != set(codex_plugins):
         err(ROOT, f"marketplaces list different plugins: {sorted(claude_plugins)} vs {sorted(codex_plugins)}")
-    on_disk = {d for d in os.listdir(os.path.join(ROOT, "plugins")) if os.path.isdir(os.path.join(ROOT, "plugins", d))}
-    for d in sorted(on_disk - set(claude_plugins)):
-        err(os.path.join(ROOT, "plugins", d), "plugin folder is not listed in the marketplaces")
+    plugins_root = os.path.join(ROOT, "plugins")
+    on_disk = {os.path.join(plugins_root, d) for d in os.listdir(plugins_root) if os.path.isdir(os.path.join(plugins_root, d))}
+    listed = {os.path.normpath(os.path.join(ROOT, s)) for s in [*claude_plugins.values(), *codex_plugins.values()]}
+    for d in sorted(on_disk - listed):
+        err(d, "plugin folder is not listed in the marketplaces")
+    for name in sorted(set(claude_plugins) & set(codex_plugins)):
+        if os.path.normpath(claude_plugins[name]) != os.path.normpath(codex_plugins[name]):
+            err(ROOT, f"plugin '{name}' has different sources in the two marketplaces")
     for name, source in {**codex_plugins, **claude_plugins}.items():
         path = os.path.normpath(os.path.join(ROOT, source))
         if not os.path.isdir(path):

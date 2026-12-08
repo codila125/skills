@@ -1,0 +1,14 @@
+{
+  "request": "<the user's request, verbatim>",
+  "status": "running",
+  "phase": "preflight",
+  "mode": null,
+  "target": { "kind": "<checkout|branch|pr|feature>", "ref": null, "base_ref": null },
+  "worktree": null,
+  "gate_pane": null,
+  "rounds": { "plan": 0, "qa": 0 },
+  "gates": {},
+  "verdict": null,
+  "blockers": [],
+  "defaults": []
+}

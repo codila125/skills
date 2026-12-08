@@ -9,9 +9,12 @@ between runs without you.
 |---|---|---|
 | [`ship`](skills/ship/SKILL.md) | intake → research → spec + test plan → plan → build → cross and primary review → QA → acceptance → delivery | The change is real product work, and someone or something should drive the running software before you accept it. |
 | [`ship-mini`](skills/ship-mini/SKILL.md) | architect → builders → two reviewers → acceptance → delivery | The change is smaller. Tests and reviews are enough proof. There is no research or QA phase. |
+| [`qa`](skills/qa/SKILL.md) | intake → cross-family test plan, blind to the diff → regression gate + run against the live app → verdict | The code already exists (your branch, a PR, a teammate's feature) and you want ship's QA phase on its own: a SHIP / NO-SHIP verdict with evidence, nothing edited. |
 
 `ship-mini` uses the scripts, references, crew policy, and orchestration recipes in
-`../ship`, so the two skills ship together in this plugin.
+`../ship`, so the two skills ship together in this plugin. `qa` is self-contained: it
+carries its own trimmed copies of the crew policy, orchestration recipes, scripts, and
+templates, runs in `.qa/<slug>/`, and reads the same crew roster as ship.
 
 ## How a run works
 
@@ -54,7 +57,7 @@ You have to call them:
 | Claude Code (symlinked skill) | `/ship add rate limiting to the public API` |
 | Codex | `$ship add rate limiting to the public API` |
 
-Use `ship-mini` the same way.
+Use `ship-mini` and `qa` the same way, for example `/qa the checkout flow on this branch`.
 
 ## Files
 
@@ -67,6 +70,13 @@ skills/ship/
   references/         procedures the phases follow
   scripts/            check.sh, gate.sh, guard-git.sh
   templates/          skeletons for every run file
+skills/qa/
+  SKILL.md            QA orchestrator: intake, test plan, execute, report, re-test
+  CREW.md             QA's slice of the model/tier/effort policy
+  ORCHESTRATION.md    crew modes, Herdr recipes, gates, resume, abort for QA
+  ROLES.md            qa-planner and qa-runner prompts
+  scripts/            check.sh (ac, clean, report, qa), gate.sh, guard-git.sh
+  templates/          brief, test-plan, qa-report, log, state.json
 skills/ship-mini/
   SKILL.md            the lighter orchestrator
   ROLES.md            its smaller role table

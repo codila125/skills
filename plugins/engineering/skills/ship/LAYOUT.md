@@ -1,7 +1,8 @@
 # Layout
 
-Where a `ship` or `ship-mini` run's work happens: one integration worktree, a
-gate pane, and one worktree per building slice. Outside Herdr, `git worktree`
+Where a run's work happens. `ship` and `ship-mini` build in an integration
+worktree with one worktree per slice; `qa` and `code-review` work in the
+checkout under test. A run that runs gates has a gate pane. Outside Herdr, `git worktree`
 does the same and the gate pane is the directory you run gates from.
 
 ## Integration worktree
@@ -22,16 +23,37 @@ repository-trust dialog. Record `base_ref`, `merge_base`
 `state.json`, then move `.ship/<slug>/` into the worktree. The user's checkout
 stays untouched.
 
+## Checkout under test
+
+`qa` and `code-review` work on the current checkout in place. For another branch
+or a PR, create a worktree from the **repo root** on branch `<runs name>/<slug>`
+(`qa/<slug>`, `code-review/<slug>`):
+
+```bash
+repo=$(git rev-parse --show-toplevel)
+# a PR: fetch its head without touching the user's checkout, then use that sha
+git -C "$repo" fetch origin "pull/<n>/head" && target_ref=$(git -C "$repo" rev-parse FETCH_HEAD)
+herdr worktree create --cwd "$repo" --branch <runs name>/<slug> --base <target_ref> \
+  --label <runs name>-<slug> --trust-repository --no-focus
+```
+
+Outside Herdr, `git worktree add -b <runs name>/<slug> <path> <target_ref>` does
+the same. Record `target_ref`, `base_ref`, `merge_base`
+(`git -C <checkout> merge-base <base_ref> HEAD`, for a change), and `worktree` in
+`state.json`, then move the run folder into the checkout under test. Nothing in
+it is edited or committed.
+
 ## Panes
 
 | Pane | Holds | Notes |
 |------|-------|-------|
-| `gates` | a plain shell, never an agent | gates and merges run here and only here; `--cwd <worktree>`, which carries the integration branch |
+| `gates` | a plain shell, never an agent | gates and merges run here and only here; `--cwd` the integration worktree or the checkout under test |
+| `app` | the running software, when a qa-runner asks for a long-lived server | optional; the runner can launch inside its own pane instead |
 | one pane per role | that role's agent | opened when its phase starts, closed when it ends |
 
 ```bash
-herdr tab create --workspace <workspace> --cwd <worktree> --label gates --no-focus
-herdr pane split <pane> --direction right --cwd <worktree> --no-focus
+herdr tab create --workspace <workspace> --cwd <checkout> --label gates --no-focus
+herdr pane split <pane> --direction right --cwd <checkout> --no-focus
 ```
 
 A tab holds four panes; open another tab when it is full. Cap **four live

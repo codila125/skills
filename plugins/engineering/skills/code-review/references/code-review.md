@@ -19,7 +19,8 @@ Cover your assigned dimensions fully, and only those.
   listeners, or timers.
 - **Correctness** — empty, null, zero, overflow, unicode; error handling and
   propagation; races and ordering; off-by-one; type safety; and every
-  acceptance criterion `spec.md` promises, with its loading, empty, and error states.
+  acceptance criterion the run promises (`spec.md`, else `brief.md`), with its
+  loading, empty, and error states.
 - **Maintainability** — the repo's own rules first (`AGENTS.md` or equivalent,
   `CONTRIBUTING.md`, the code around it), then naming, single responsibility,
   duplication, tests for the new behaviour, and comments on non-obvious logic.
@@ -29,7 +30,7 @@ Cover your assigned dimensions fully, and only those.
 A finding is **critical** — merge-stopping — only with a **basis** you can write
 down: a **failure scenario** (this input or state → this wrong result, crash, or
 leak), a **quoted rule** from a repo file that applies to this path, or an **AC
-id** with the `spec.md` line it misses. No basis, no critical: it is a suggestion.
+id** with the line it misses — in `spec.md`, or in `brief.md` when the run has no spec. No basis, no critical: it is a suggestion.
 Never critical: what existed before this branch; what a formatter, linter, or
 type checker enforces; a rule the code explicitly silences; style without a
 repo rule behind it. If you are not certain it is real, it is not critical.

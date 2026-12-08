@@ -2,7 +2,7 @@
 
 codila125's personal skills, published as a plugin marketplace for Claude Code
 and Codex. Plugins live in `plugins/<plugin>/`: `engineering` (`ship`,
-`ship-mini`, `qa`) and `learning` (`socratic-tutor`).
+`ship-mini`, `qa`, `code-review`) and `learning` (`socratic-tutor`).
 
 ## What a skill is here
 
@@ -16,10 +16,12 @@ and Codex. Plugins live in `plugins/<plugin>/`: `engineering` (`ship`,
   where it came from or why it changed.
 - **One job, callable alone.** Each skill does one job and starts on its own.
 - **One owner per job.** Skills may depend on each other inside this repo, never
-  on a skill outside it. Shared behaviour lives in exactly one skill; others point
-  to it as `<ship>/…` or `<qa>/…` and name the dependency in their
-  `compatibility:` line. `ship` owns orchestration, crew policy, layout, scripts,
-  references, and shared templates; `qa` owns the QA roles and templates.
+  on a skill outside it. Shared behaviour lives in exactly one skill; others
+  point to it as `<ship>/…`, `<qa>/…`, or `<code-review>/…` and name the
+  dependency in their `compatibility:` line. `ship` owns orchestration, crew
+  policy, layout, scripts, references, and shared templates; `qa` owns the QA
+  roles and templates; `code-review` owns the reviewers, the review procedure,
+  the lead-judge step, and the review template.
 - **Agent-agnostic.** Skill content works in any Agent Skills runtime. Anything
   Claude- or Codex-specific belongs in the manifests and `agents/openai.yaml`.
   Orchestrator skills set `disable-model-invocation: true`.

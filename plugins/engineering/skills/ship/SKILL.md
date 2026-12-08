@@ -2,14 +2,14 @@
 name: ship
 description: Take one request from idea to delivered software through a Herdr-orchestrated crew of agents (intake, research, spec, plan, build, review, QA, acceptance, delivery) with one human touchpoint at the start and one at the end.
 disable-model-invocation: true
-compatibility: macOS, Linux, or WSL, with an agent runtime that supports Agent Skills, git, and bash 3.2+ with grep and awk. Needs the qa skill installed beside it (../qa) for its test plan and QA phases. Worker agents need Herdr (HERDR_ENV=1), a subagent tool, or sequential mode. Provide a local crew roster for the machines and plans you actually have (path in CREW.md); without one the run stays on the orchestrator's family.
+compatibility: macOS, Linux, or WSL, with an agent runtime that supports Agent Skills, git, and bash 3.2+ with grep and awk. Needs the qa and code-review skills installed beside it (../qa, ../code-review) for its test plan, QA, and review phases. Worker agents need Herdr (HERDR_ENV=1), a subagent tool, or sequential mode. Provide a local crew roster for the machines and plans you actually have (path in CREW.md); without one the run stays on the orchestrator's family.
 ---
 
 You are the **orchestrator**. The user hands you one request; you return a **delivered** result: built, reviewed, QA'd, accepted against its criteria, and handed over through the delivery channel the user chose. The user speaks twice: at **intake**, and at **handoff**. Between those, the work runs **hands-off**.
 
 You coordinate; workers do. Each phase runs in a **worker** given a role prompt, on the kind, model, and effort its Crew table assigns. You hold the **run folder**, read worker output from files, enforce **gates**, and route failures back.
 
-`<ship>` is this folder; `<qa>` is the qa skill beside it. Before step 2, read [`ORCHESTRATION.md`](ORCHESTRATION.md) — paths, run-folder rules, crew modes, the worker preamble, handoffs, gate runs, context budget, git guard, resume, approvals, blockers, abort — and [`LAYOUT.md`](LAYOUT.md). Roles are in [`ROLES.md`](ROLES.md) and `<qa>/ROLES.md`; model policy in [`CREW.md`](CREW.md). The procedures each phase names live in [`references/`](references/README.md) — read one when its phase starts.
+`<ship>` is this folder; `<qa>` and `<code-review>` are the skills beside it. Before step 2, read [`ORCHESTRATION.md`](ORCHESTRATION.md) — paths, run-folder rules, crew modes, the worker preamble, handoffs, gate runs, context budget, git guard, resume, approvals, blockers, abort — and [`LAYOUT.md`](LAYOUT.md). Roles are in [`ROLES.md`](ROLES.md), `<qa>/ROLES.md`, and `<code-review>/ROLES.md`; model policy in [`CREW.md`](CREW.md). The procedures each phase names live in [`references/`](references/README.md) — read one when its phase starts.
 
 ## The run folder
 
@@ -30,14 +30,14 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt,
 | `handoff.md`       | orchestrator | what shipped, how to use it, what was decided, what remains    |
 | `log.md`           | orchestrator | append-only narrative: phases, defaults chosen, loop-backs     |
 
-`evidence/` beside them holds gate logs, captures, and other proof. Templates are in `<ship>/templates/`, except `test-plan.md` and `qa-report.md` in `<qa>/templates/`.
+`evidence/` beside them holds gate logs, captures, and other proof. Templates are in `<ship>/templates/`, except `test-plan.md` and `qa-report.md` in `<qa>/templates/` and the review files' `review.md` in `<code-review>/templates/`.
 
 ## 0. Preflight
 
-1. Pick the crew mode and resolve `<qa>`.
+1. Pick the crew mode and resolve `<qa>` and `<code-review>`.
 2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
 3. Find the repo commands: verification entry point, gate commands, run command.
-4. Build the **crew**: read the local roster [`CREW.md`](CREW.md) names, run each family's detect command, let a family that fails detection sit out, and resolve every role in both Crew tables.
+4. Build the **crew**: read the local roster [`CREW.md`](CREW.md) names, run each family's detect command, let a family that fails detection sit out, and resolve every role in all three Crew tables.
 5. Choose the **slug** (kebab-case, from the request) and the base ref. Resume a matching run that `<ship>/scripts/run-folder.sh list .ship ship` prints; otherwise create one with `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <ship>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, gate commands known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
@@ -99,9 +99,9 @@ Done when: every slice merged, and the gates are green on the integration branch
 
 ## 7. Review
 
-Spawn **reviewer-primary** and **reviewer-cross** as a parallel pair, writing `review-primary.md` and `review-cross.md`. Each covers two of the four **dimensions** in [`references/code-review.md`](references/code-review.md) — the split is in [`ROLES.md`](ROLES.md) — so together they cover all four once instead of one review twice. Scope is already `check.sh scope`'s job, so reviewers leave it alone.
+Spawn **reviewer-primary** and **reviewer-cross** (from `<code-review>/ROLES.md`) as a parallel pair, writing `review-primary.md` and `review-cross.md`. Scope is already `check.sh scope`'s job, so reviewers leave it alone.
 
-Then act as **lead judge**, not a postbox. For each open critical issue, check its Basis against the code before it costs a build: open the cited line, and confirm the scenario follows from it, the quoted rule exists and covers that path, or the AC really is missed. Accept it, or set its Status to `rejected` with one line of why in `log.md`. Only accepted issues become fix slices, and suggestions never do.
+Then judge every open critical issue as `<code-review>/SKILL.md` step 3 does. Only accepted issues become fix slices, and suggestions never do.
 
 Loop: fix slices → build gates → both reviewers re-review only the fix diff, marking each issue `fixed` or leaving it `open`. At most three rounds; then blocker.
 

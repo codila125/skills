@@ -9,7 +9,7 @@ agents can use them too.
 
 | Plugin | Skills | What it does |
 |---|---|---|
-| [`engineering`](plugins/engineering/README.md) | `ship`, `ship-mini`, `qa` | Takes one request from idea to delivered software through an orchestrated crew of agents, or QAs existing work against the running software. You give the request at the start and review the result at the end. |
+| [`engineering`](plugins/engineering/README.md) | `ship`, `ship-mini`, `qa`, `code-review` | Takes one request from idea to delivered software through an orchestrated crew of agents, or QAs or reviews existing work. You give the request at the start and review the result at the end. |
 | [`learning`](plugins/learning/README.md) | `socratic-tutor` | A strict Socratic tutor that takes you from your current level to mastery of a topic you choose. Copied from [janestreet/agent_skills](https://github.com/janestreet/agent_skills) (MIT). |
 
 ## Install
@@ -20,20 +20,21 @@ agents can use them too.
 | Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add codila125-engineering@codila125`<br>`codex plugin add codila125-learning@codila125` | `codex plugin marketplace upgrade` |
 | Other agents | `npx skills add codila125/skills -g` | `npx skills update -g` |
 
-In Claude Code, plugin skills are namespaced: run `/codila125-engineering:ship`, `/codila125-engineering:ship-mini`, `/codila125-engineering:qa`, or `/codila125-learning:socratic-tutor`.
-In Codex, mention `$ship`, `$ship-mini`, or `$qa`.
+In Claude Code, plugin skills are namespaced: run `/codila125-engineering:ship`, `/codila125-engineering:ship-mini`, `/codila125-engineering:qa`, `/codila125-engineering:code-review`, or `/codila125-learning:socratic-tutor`.
+In Codex, mention `$ship`, `$ship-mini`, `$qa`, or `$code-review`.
 
 ### Manual install
 
 Clone the repository and symlink the skills into your agent's skills folder. Link
-all three side by side: each runs on its own, but they read each other's files
-through `../ship` and `../qa`.
+all four side by side: each runs on its own, but they read each other's files
+through `../ship`, `../qa`, and `../code-review`.
 
 ```sh
 git clone https://github.com/codila125/skills ~/Developer/skills
 ln -s ~/Developer/skills/plugins/engineering/skills/ship      ~/.claude/skills/ship
 ln -s ~/Developer/skills/plugins/engineering/skills/ship-mini ~/.claude/skills/ship-mini
 ln -s ~/Developer/skills/plugins/engineering/skills/qa        ~/.claude/skills/qa
+ln -s ~/Developer/skills/plugins/engineering/skills/code-review ~/.claude/skills/code-review
 ```
 
 ## Layout
@@ -66,7 +67,7 @@ and the [security policy](SECURITY.md) for reporting vulnerabilities. Every push
   marketplaces list the same plugins, that every plugin has a Claude and a Codex
   manifest, that all JSON parses, that relative Markdown links point to real files, and
   that shell scripts are executable and have valid syntax. Between skills, it checks
-  that every `<ship>/…` or `<qa>/…` path a skill names exists, and that no sentence
+  that every `<ship>/…`, `<qa>/…`, or `<code-review>/…` path a skill names exists, and that no sentence
   of a dozen words or more appears in two skill files: each procedure has one owner.
 - **Shellcheck**: runs `shellcheck` at warning level on every `*.sh` in `plugins/`
   and `tests/`.

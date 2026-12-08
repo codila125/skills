@@ -1,10 +1,10 @@
 # Ship-mini roles
 
-The `ship-mini` crew. Its prompts are ship's, from `<ship>/ROLES.md`, with the
-additions below; every prompt opens with the worker preamble in
-`<ship>/ORCHESTRATION.md`. `<template>` is the file's skeleton in
-`<skill>/templates/` when this skill has one (`spec.md`), else in
-`<ship>/templates/`.
+The `ship-mini` crew. Its prompts are ship's, from `<ship>/ROLES.md`, and the
+reviewers', from `<code-review>/ROLES.md`, with the additions below. Every
+prompt opens with the worker preamble in `<ship>/ORCHESTRATION.md`.
+`<template>` is the file's skeleton in `<skill>/templates/` when this skill has
+one (`spec.md`), else where its owner keeps it.
 
 ## Crew
 
@@ -48,7 +48,7 @@ The Proof tests spec.md assigns to this slice must exercise their AC as written,
 
 ## reviewer-primary and reviewer-cross → `review-primary.md` / `review-cross.md`
 
-Ship's reviewer prompt, dimension table, and re-review prompt, with this line
+The reviewer and re-review prompts from `<code-review>/ROLES.md`, with this line
 added to reviewer-cross's:
 
 ```

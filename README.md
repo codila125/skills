@@ -50,7 +50,6 @@ plugins/<plugin>/
   plugin.json                     portable Agent Plugins manifest
   .claude-plugin/plugin.json      Claude Code plugin manifest
   .codex-plugin/plugin.json       Codex plugin manifest
-  assets/icon.png                 1024 px square listing icon
   skills/<skill>/
     SKILL.md                      the skill (frontmatter + instructions)
     agents/openai.yaml            Codex display name and default prompt

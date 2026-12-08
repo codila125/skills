@@ -15,6 +15,8 @@ import sys
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+# Skill files hold instructions only; credits live in THIRD_PARTY_NOTICES.md.
+CREDIT_RE = re.compile(r"(?i)\b(adapted from|adapts?\s+`|copied (unchanged )?from|copyright|licen[cs]ed under|apache[- ]2|mit[- ]licen[cs]ed|provenance)")
 errors = []
 
 # Scripts that live in more than one skill so each skill stays self-contained.
@@ -139,6 +141,19 @@ def walk_files():
             yield os.path.join(dirpath, f)
 
 
+def check_no_credits(path):
+    rel = os.path.relpath(path, ROOT).split(os.sep)
+    if len(rel) < 4 or rel[0] != "plugins" or rel[2] != "skills":
+        return
+    if os.path.basename(path).upper().startswith("LICENSE"):
+        return
+    with open(path) as f:
+        for n, line in enumerate(f, 1):
+            m = CREDIT_RE.search(line)
+            if m:
+                err(path, f"line {n}: credit or license text ('{m.group(0)}') belongs in the plugin's THIRD_PARTY_NOTICES.md, not a skill file")
+
+
 def check_shared_copies():
     for group in SHARED_COPIES:
         paths = [os.path.join(ROOT, p) for p in group]
@@ -166,6 +181,7 @@ def main():
             load_json(path)
         elif path.endswith(".md"):
             check_links(path)
+            check_no_credits(path)
         elif path.endswith(".sh"):
             if not os.access(path, os.X_OK):
                 err(path, "shell script is not executable")

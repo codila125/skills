@@ -50,16 +50,16 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
   primary one. A finding blocks the merge only with a basis — a failure scenario,
   a quoted repo rule, or an acceptance criterion the code misses — and the
   orchestrator checks that basis before it becomes work. Everything else is a
-  suggestion. The procedure adapts Anthropic's `engineering/code-review` and
-  `code-review` skills (Apache-2.0); see
-  [`references/code-review.md`](skills/ship/references/code-review.md).
+  suggestion. See [`references/code-review.md`](skills/ship/references/code-review.md).
 - **Delivery grants.** At intake you choose which outward actions are pre-approved:
   local branch, push, open a PR, merge, release, or deploy. Anything you didn't grant
   stops at handoff. If you don't choose, it stays on a local branch.
 - **Self-contained.** The procedures for grilling, TDD, code review, bug diagnosis,
   prototyping, domain modelling, and manual-step wizards are in
   [`skills/ship/references/`](skills/ship/references/README.md). The skill doesn't
-  depend on any other skill being installed.
+  depend on any other skill being installed. Several adapt open-source work by
+  others; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the sources,
+  licenses, and changes.
 
 ## Requirements
 

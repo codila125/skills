@@ -44,11 +44,3 @@ severity, dimension, basis, AC or `none`) → Suggestions (file, line, change,
 category) → What looks good (what the builder should keep) → Verdict: Approve
 (no open critical), Request Changes, or Needs Discussion (only the brief's owner
 can settle it; count it in `open-questions`).
-
-Adapted from two Apache-2.0 Anthropic skills. From `engineering/code-review`
-(`anthropics/knowledge-work-plugins`): the four dimensions, their checklists,
-and the Summary → Verdict report. From `code-review`
-(`anthropics/claude-plugins-official`): the high-signal bar, the never-critical
-list, and checking each finding before it counts — which ship's lead judge does.
-Changed for ship: dimensions split across two reviewers, requirements checked
-against `spec.md`, focus from `brief.md`, severity tied to the merge gate.

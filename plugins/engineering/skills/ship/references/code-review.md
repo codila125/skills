@@ -2,47 +2,53 @@
 
 ## Pin the point
 
-Review `git diff <merge-base>...HEAD`, three-dot so the comparison is against the
-merge-base. Confirm the ref resolves and the diff is not empty before reading
-anything: an empty diff is a report about the branch, not a clean review.
+Review `git diff <merge-base>...HEAD`, three-dot against the merge-base. Confirm
+the diff is not empty first: an empty diff is a report about the branch, not a
+clean review. Take the **focus** from `brief.md` — a hot path, personal data, a
+budget — and look hardest there. Review only the lines this branch changed.
 
-## Two axes, one per reviewer
+## Dimensions
 
-- **Spec**: does the work deliver what `spec.md` promises, including the edge and
-  failure states it names?
-- **Standards**: does it follow the repo's documented conventions — its agent
-  instructions (`AGENTS.md` or equivalent), `CONTRIBUTING.md`,
-  `CODING_STANDARDS.md`, lint config, the surrounding code?
+Cover your assigned dimensions fully, and only those.
 
-A finding on either axis is reported the same way. Skip anything a tool already
-enforces; the reviewer exists for what a tool cannot see.
+- **Security** — injection (SQL, command, template), XSS, CSRF; authn/authz
+  flaws; secrets in code or logs; insecure deserialization; path traversal;
+  SSRF; a new dependency and its maintenance.
+- **Performance** — N+1 queries; unbounded queries, loops, or payloads; O(n²)
+  or worse on a hot path; missing indexes; needless allocation; leaked handles,
+  listeners, or timers.
+- **Correctness** — empty, null, zero, overflow, unicode; error handling and
+  propagation; races and ordering; off-by-one; type safety; and every
+  acceptance criterion `spec.md` promises, with its loading, empty, and error states.
+- **Maintainability** — the repo's own rules first (`AGENTS.md` or equivalent,
+  `CONTRIBUTING.md`, the code around it), then naming, single responsibility,
+  duplication, tests for the new behaviour, and comments on non-obvious logic.
 
-## The smell baseline
+## The critical bar
 
-Applies when the repo documents nothing. Each is a labelled heuristic
-("possible Feature Envy"), never a hard violation, and a documented repo standard
-always wins.
+A finding is **critical** — merge-stopping — only with a **basis** you can write
+down: a **failure scenario** (this input or state → this wrong result, crash, or
+leak), a **quoted rule** from a repo file that applies to this path, or an **AC
+id** with the `spec.md` line it misses. No basis, no critical: it is a suggestion.
+Never critical: what existed before this branch; what a formatter, linter, or
+type checker enforces; a rule the code explicitly silences; style without a
+repo rule behind it. If you are not certain it is real, it is not critical.
 
-| Smell | What it looks like | Fix |
-|-------|--------------------|-----|
-| Mysterious name | the name does not reveal what it does or holds | rename; if no honest name exists, the design is murky |
-| Duplicated code | the same shape in two places | extract, or delete one |
-| Long function | more than one job in one body | split by responsibility |
-| Long parameter list | four or more, or booleans as flags | options object, or a type |
-| Feature envy | a method that mostly reads another module's data | move it there |
-| Data clumps | the same few fields travel together | make them a type |
-| Primitive obsession | strings and numbers where a type belongs | introduce the type |
-| Repeated switches | the same case analysis in several places | one polymorphic seam |
-| Shotgun surgery | one change edits many files | gather the responsibility |
-| Divergent change | one file changes for unrelated reasons | split it |
-| Speculative generality | abstraction with one caller, or "for later" | delete it |
+Severity: 🔴 Critical — wrong results, data loss, a security hole, an AC not
+delivered. 🟠 High — contained breakage a user will hit. Cap at ten, ranked.
 
 ## Reporting
 
-- `path:line`, what is wrong, the fix you expect, and the AC id it breaks or
-  "none".
-- **BLOCKING** means merge-stopping. Rank by severity and cap the list at ten;
-  the rest are **NOTE**.
-- Name the evidence: which test, gate, or observed state proves the finding.
-- Say what the work does well, in one line. A review that finds only faults is
-  usually looking too hard.
+Summary (what changed, overall quality) → Critical issues (file, line, issue,
+severity, dimension, basis, AC or `none`) → Suggestions (file, line, change,
+category) → What looks good (what the builder should keep) → Verdict: Approve
+(no open critical), Request Changes, or Needs Discussion (only the brief's owner
+can settle it; count it in `open-questions`).
+
+Adapted from two Apache-2.0 Anthropic skills. From `engineering/code-review`
+(`anthropics/knowledge-work-plugins`): the four dimensions, their checklists,
+and the Summary → Verdict report. From `code-review`
+(`anthropics/claude-plugins-official`): the high-signal bar, the never-critical
+list, and checking each finding before it counts — which ship's lead judge does.
+Changed for ship: dimensions split across two reviewers, requirements checked
+against `spec.md`, focus from `brief.md`, severity tied to the merge gate.

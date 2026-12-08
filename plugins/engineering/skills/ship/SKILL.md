@@ -23,8 +23,8 @@ Every run lives in `.ship/<slug>/` at the repo root of the worktree (add `.ship/
 | `spec.md`          | architect    | behaviour, edge cases, interfaces, data, non-functionals, ADRs |
 | `test-plan.md`     | qa           | one check per acceptance criterion, written before code exists |
 | `plan.md`          | architect    | task graph: slices, blocking edges, owned files                 |
-| `review-cross.md`  | cross reviewer | findings per round, each marked BLOCKING or NOTE             |
-| `review-primary.md`| primary reviewer | findings per round, each marked BLOCKING or NOTE           |
+| `review-cross.md`  | cross reviewer | correctness and security: critical issues, suggestions, verdict |
+| `review-primary.md`| primary reviewer | performance and maintainability: critical issues, suggestions, verdict |
 | `qa-report.md`     | qa           | evidence per test-plan check, bugs found                       |
 | `acceptance.md`    | orchestrator | each acceptance criterion → evidence → PASS/FAIL               |
 | `handoff.md`       | orchestrator | what shipped, how to use it, what was decided, what remains    |
@@ -68,7 +68,7 @@ Create the isolated worktree and record `branch`, `base_ref`, `merge_base`, `wor
 
 Start each worker when its phase starts, wait for its reply, and close it when the phase ends.
 
-**Context discipline**: read only the latest round of `review-*.md` and `qa-report.md`, and only its BLOCKING items and open bugs. The frontmatter's `blocking` and `open-questions` counts tell you what is in a file before you open it.
+**Context discipline**: read only the open critical issues in `review-*.md` and the latest round's open bugs in `qa-report.md`. The frontmatter's `blocking` and `open-questions` counts tell you what is in a file before you open it.
 
 Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `state.json`, and the gate pane is ready.
 
@@ -108,20 +108,20 @@ Done when: every slice merged, and the gates are green on the integration branch
 
 ## 7. Review
 
-Spawn **two reviewers in parallel** — `reviewer-primary` and `reviewer-cross` — writing `review-primary.md` and `review-cross.md`. Each takes a different **axis** and a different **lens**, because one review run twice buys one review:
+Spawn **two reviewers in parallel**, `reviewer-primary` and `reviewer-cross`, writing `review-primary.md` and `review-cross.md`. Each covers two of the four **dimensions** in [`references/code-review.md`](references/code-review.md), so together they cover all four once instead of one review twice:
 
-| Reviewer | Axis ([`references/code-review.md`](references/code-review.md)) | Lens |
-|----------|----------------------|------|
-| primary | Spec: does the work deliver `spec.md` | Skeptic — what input, state, or sequence breaks it |
-| cross | Standards: does it follow the repo's conventions | Architect + Minimalist — boundary leaks, coupling, what can be deleted |
+| Reviewer | Dimensions |
+|----------|------------|
+| cross | Correctness (including every AC against `spec.md`) and Security |
+| primary | Performance and Maintainability (the repo's own rules first) |
 
-Both state the **Intent** first, judge whether the work achieves it (not whether the intent is right), fill the scope-check table, and return a verdict: PASS / CONTESTED / REJECT. Plus the security pass: input handling, secrets, permissions, dependencies added.
+Each returns Summary, Critical issues, Suggestions, What looks good, and a Verdict. A finding is critical only with a **Basis**: a failure scenario, a quoted repo rule, or the `spec.md` line an AC misses. Without one, it is a suggestion. Scope is already `check.sh scope`'s job, so reviewers leave it alone.
 
-Then act as **lead judge**, not a postbox: for each blocking finding, accept or reject it with one line of why, recorded in `log.md`. Send rejections back to the reviewer with the reason so it is not raised again. Only accepted findings become fix slices.
+Then act as **lead judge**, not a postbox. For each open critical issue, check its Basis against the code before it costs a build: open the cited line, and confirm the scenario follows from it, the quoted rule exists and covers that path, or the AC really is missed. Accept it, or set its Status to `rejected` with one line of why in `log.md`. Only accepted issues become fix slices, and suggestions never do.
 
-Loop: fix slices → build gates → both reviewers re-review only the fix diff, with the same lenses. At most three rounds; then blocker.
+Loop: fix slices → build gates → both reviewers re-review only the fix diff, on the same dimensions, marking each issue `fixed` or leaving it `open`. At most three rounds; then blocker.
 
-Gate: `check.sh clean <run> review-primary.md review-cross.md` is green.
+Gate: `check.sh review <run> review-primary.md review-cross.md` is green: both done, no open critical issue, `blocking` true, and both verdicts Approve.
 
 ## 8. QA
 

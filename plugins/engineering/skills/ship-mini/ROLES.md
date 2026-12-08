@@ -14,8 +14,8 @@ Replaces the Role defaults table in `<ship>/CREW.md`; every other rule there
 |-------------------------|---------|--------|--------|---------------------------------------------------------------|
 | architect (spec, plan)  | primary | lead   | high   | carries the research too, and nothing re-checks the Proof table but review |
 | builder                 | primary | worker | medium | gate-checked                                                  |
-| reviewer-primary        | primary | worker | high   | —                                                             |
-| reviewer-cross          | cross   | lead   | high   | a different family has different blind spots than the builder  |
+| reviewer-primary        | primary | worker | high   | performance and maintainability, against the repo's own rules  |
+| reviewer-cross          | cross   | lead   | high   | correctness, security, and the Proof tests: a different family has different blind spots than the builder |
 | re-review of a fix diff | as above| as above | low  | —                                                             |
 
 Small run (1–2 slices): the architect still runs at the lead tier, since it does
@@ -55,10 +55,11 @@ The Proof tests spec.md assigns to this slice must exercise their AC as written,
 
 ## reviewer-primary and reviewer-cross → `review-primary.md` / `review-cross.md`
 
-Ship's reviewer prompt, axis/lens table, and re-review prompt from
-`<ship>/ROLES.md`, with this line added to both:
+Ship's reviewer prompt, dimension table, and re-review prompt from
+`<ship>/ROLES.md`, with this line added to reviewer-cross's:
 
 ```
 There is no QA phase. For each Proof test in spec.md, check that it actually exercises its AC at the
-layer named; a test that would pass with the feature broken is BLOCKING.
+layer named. A test that would pass with the feature broken is a critical issue: its Basis is the change
+that breaks the AC while the test stays green.
 ```

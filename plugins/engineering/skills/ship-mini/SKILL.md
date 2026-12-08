@@ -65,11 +65,11 @@ Done when: every slice merged and the gates are green on the integration tip.
 
 ## 5. Review
 
-Exactly ship's step 7: **reviewer-primary** (Spec axis, Skeptic lens) and **reviewer-cross** (Standards axis, Architect + Minimalist lens) in parallel, each with Intent, scope-check table, security pass, and a verdict. You are **lead judge**: accept or reject each BLOCKING finding with one line of why in `log.md`; only accepted findings become fix slices. Reviewers also flag any Proof test that does not exercise its AC as claimed — with no QA, a hollow test is a BLOCKING finding.
+Exactly ship's step 7: **reviewer-cross** (Correctness and Security) and **reviewer-primary** (Performance and Maintainability) in parallel, each returning Summary, Critical issues, Suggestions, What looks good, and a Verdict, with a Basis behind every critical issue. You are **lead judge**: check each open critical issue's Basis against the code, then accept it or set it `rejected` with one line of why in `log.md`; only accepted issues become fix slices. With no QA, reviewer-cross also checks every Proof test: one that would pass with its AC broken is a critical issue, and that scenario is its Basis.
 
 Loop: fix slices → build gates → both re-review only the fix diff. At most three rounds; then blocker.
 
-Gate: `check.sh clean <run> review-primary.md review-cross.md` is green.
+Gate: `check.sh review <run> review-primary.md review-cross.md` is green.
 
 ## 6. Acceptance
 

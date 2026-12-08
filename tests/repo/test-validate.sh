@@ -62,10 +62,10 @@ c=$(copy); printf '{"' > "$c/plugins/engineering/plugin.json"; validate "$c"
 check "validate: the portable manifest parses" 1 'invalid JSON'
 
 c=$(copy); rm "$c/plugins/engineering/plugin.json"; validate "$c"
-check "validate: every plugin has a portable plugin.json" 1 'missing plugin.json \\(portable Agent Plugins manifest\\)'
+check "validate: every plugin has a portable plugin.json" 1 'missing plugin.json \(portable Agent Plugins manifest\)'
 
-c=$(copy); sed -i.bak 's/"version": "1.6.0"/"version": "1.5.0"/' "$c/plugins/engineering/plugin.json"; rm "$c/plugins/engineering/plugin.json.bak"; validate "$c"
-check "validate: the portable manifest's version matches the others" 1 "version must match .claude-plugin/plugin.json \('1.6.0'\\)"
+c=$(copy); sed -i.bak 's/"version": "1.7.0"/"version": "1.6.0"/' "$c/plugins/engineering/plugin.json"; rm "$c/plugins/engineering/plugin.json.bak"; validate "$c"
+check "validate: the portable manifest's version matches the others" 1 "version must match .claude-plugin/plugin.json \('1.7.0'\\)"
 
 c=$(copy); chmod -x "$c/$E/ship/scripts/gate.sh"; validate "$c"
 check "validate: scripts are executable" 1 'gate.sh: shell script is not executable'

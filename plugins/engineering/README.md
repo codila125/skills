@@ -45,6 +45,14 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
   prompt or a hung test fails with its name instead of stalling the run.
   [`scripts/guard-git.sh`](skills/ship/scripts/guard-git.sh), wired as a hook, stops
   workers from pushing, merging, rebasing, amending, or discarding work.
+- **Review.** Two reviewers split four dimensions: correctness and security on a
+  different model family from the builder, performance and maintainability on the
+  primary one. A finding blocks the merge only with a basis — a failure scenario,
+  a quoted repo rule, or an acceptance criterion the code misses — and the
+  orchestrator checks that basis before it becomes work. Everything else is a
+  suggestion. The procedure adapts Anthropic's `engineering/code-review` and
+  `code-review` skills (Apache-2.0); see
+  [`references/code-review.md`](skills/ship/references/code-review.md).
 - **Delivery grants.** At intake you choose which outward actions are pre-approved:
   local branch, push, open a PR, merge, release, or deploy. Anything you didn't grant
   stops at handoff. If you don't choose, it stays on a local branch.

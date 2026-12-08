@@ -4,41 +4,44 @@ blocking: 0
 open-questions: 0
 ---
 
-# Review — <lens>
+# Code review: <dimensions>
 
+Diff: `<merge-base>...<tip>` · Focus from the brief: <hot path, personal data, … or none>
 
-## Intent
+## Summary
 
-<what the author is trying to achieve, in one or two lines.>
+<one or two sentences: what the change does, and its overall quality>
 
-## Verdict: PASS | CONTESTED | REJECT
+## Critical issues
 
-<one line>
+Merge-stopping. `blocking` in the frontmatter is the number of rows whose Status
+is `open`. Status is `open`, `fixed` (a later round saw the fix), or `rejected`
+(the lead judge ruled it out; the reason is in `log.md`). Update a row's Status in
+place; a later round adds rows with its own Round number.
 
-## Scope check
+Every row needs a Basis: a failure scenario (input or state → wrong result), a
+quoted repo rule with its file, or the `spec.md` line an AC misses. A finding
+without one belongs under Suggestions.
 
-| File changed | In the slice's Files list? |
-|--------------|----------------------------|
-| `path`       | yes / NO — scope violation |
+| # | File | Line | Issue and fix expected | Severity | Dimension | Basis | AC | Round | Status |
+|---|------|------|------------------------|----------|-----------|-------|----|-------|--------|
+| C1 | `path` | 42 | <what breaks; the fix expected> | 🔴 Critical | Security | <`?q=' OR 1=1` returns every row> | AC-1 | 1 | open |
 
-## Round 1
+## Suggestions
 
-### BLOCKING
+Non-blocking.
 
-- `path:line` — <finding> — <the fix expected> — breaks <AC-id or "none">
+| # | File | Line | Suggestion | Category |
+|---|------|------|------------|----------|
+| S1 | `path` | 10 | <the change, and why> | Performance |
 
-### NOTE
+## What looks good
 
-- `path:line` — <observation>
+- <what the change does well>
 
-## Security pass
+## Verdict
 
-| Area | Finding |
-|------|---------|
-| Input validation | … |
-| Secrets | … |
-| Permissions | … |
-| New dependencies | … |
+<Approve | Request Changes | Needs Discussion> — <one line why>
 
 ## Defaults
 

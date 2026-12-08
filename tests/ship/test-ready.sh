@@ -34,7 +34,16 @@ check "ship: build is ready once spec, test plan, and plan pass" 0 'CHECK_OK rea
 run 5 "$check_sh" ready "$run_dir" review
 check "ship: review waits for every slice" 1 'every slice done in plan.md \(1 of 2\)'
 sed -i.bak 's/`pending`/`done`/' "$run_dir/plan.md"
-done_file review-primary.md; done_file review-cross.md
+for f in review-primary.md review-cross.md; do
+  done_file "$f" '## Critical issues
+
+| # | File | Line | Issue | Severity | Dimension | Basis | AC | Round | Status |
+|---|------|------|-------|----------|-----------|-------|----|-------|--------|
+
+## Verdict
+
+Approve — nothing blocking'
+done
 run 5 "$check_sh" ready "$run_dir" acceptance
 check "ship: acceptance waits for QA" 1 'qa-report.md \(absent\)'
 

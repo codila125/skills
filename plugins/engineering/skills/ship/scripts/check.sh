@@ -4,6 +4,9 @@
 #
 #   check.sh ac         <run> <file>...   every AC-n in brief.md is referenced
 #   check.sh clean      <run> <file>...   frontmatter: done, 0 blocking, 0 open
+#   check.sh review     <run> <file>...   a review is done, has no open critical
+#                                         issue, declares blocking truly, and
+#                                         its Verdict is Approve
 #   check.sh acceptance <run>             every AC has a PASS row
 #   check.sh qa         <run>             no check whose latest round is FAIL, no open BLOCKING bug
 #   check.sh scope      <run> <slice> <changed-files-list>
@@ -15,7 +18,7 @@
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|acceptance|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|acceptance|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -51,6 +54,35 @@ case "$kind" in
       [ "$declared" = "0" ] || require "blocking: 0 in $file (declares $declared)"
       [ "$bullets" = "0" ] || require "no BLOCKING bullet in $file (found $bullets)"
       grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"
+    done
+    ;;
+  review)
+    shift 2
+    [ "$#" -gt 0 ] || usage
+    for file in "$@"; do
+      if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
+      grep -qE '^status: *done' "$run/$file" || require "status: done in $file"
+      grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"
+      # Open critical issues: rows of the Critical issues table whose last
+      # cell (Status) is open. Fixed and rejected rows stay on record.
+      open_ids=$(awk -F'|' '
+        /^## Critical issues/{f=1; next} /^## /{f=0}
+        f && NF > 3 {
+          id=$2; st=$(NF-1)
+          gsub(/^[ \t`]+|[ \t`]+$/, "", id); gsub(/^[ \t`]+|[ \t`]+$/, "", st)
+          if (id ~ /^C[0-9]+$/ && st == "open") print id
+        }' "$run/$file")
+      open_count=0
+      [ -n "$open_ids" ] && open_count=$(printf '%s\n' "$open_ids" | wc -l | tr -d ' ')
+      declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$run/$file")
+      [ "$declared" = "$open_count" ] || require "blocking: $open_count in $file (declares $declared)"
+      [ "$open_count" = "0" ] || require "no open critical issue in $file (open: $(printf '%s' "$open_ids" | tr '\n' ' '))"
+      verdict=$(awk '/^## Verdict/{f=1; next} /^## /{f=0} f && NF {print; exit}' "$run/$file")
+      case "$verdict" in
+        Approve*) ;;
+        "") require "a Verdict in $file" ;;
+        *) require "Verdict: Approve in $file (says: ${verdict%% —*})" ;;
+      esac
     done
     ;;
   acceptance)
@@ -149,7 +181,7 @@ case "$kind" in
         ship:plan)       sub ac plan.md ;;
         ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md ;;
         *:build)         slices_done ;;
-        *:review)        sub clean review-primary.md review-cross.md ;;
+        *:review)        sub review review-primary.md review-cross.md ;;
         ship:qa)         sub qa ;;
         *:acceptance)    sub acceptance ;;
       esac

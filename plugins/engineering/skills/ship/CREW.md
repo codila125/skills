@@ -67,8 +67,8 @@ most of them run.
 | architect (spec, plan)  | primary | lead   | high   | —                                                             |
 | qa (test plan)          | cross   | lead   | high   | an independent reading of the brief by a different family      |
 | builder                 | primary | worker | medium | —                                                             |
-| reviewer-primary        | primary | worker | high   | —                                                             |
-| reviewer-cross          | cross   | lead   | high   | a different family has different blind spots than the builder  |
+| reviewer-primary        | primary | worker | high   | performance and maintainability, against the repo's own rules  |
+| reviewer-cross          | cross   | lead   | high   | correctness and security: a different family has different blind spots than the builder |
 | qa (execute)            | primary | worker | medium | needs to drive the running app and read its screens              |
 | re-review of a fix diff | as above| as above | low  | —                                                             |
 

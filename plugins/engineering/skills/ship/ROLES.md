@@ -90,7 +90,7 @@ Run the gate commands from brief.md before replying. Commit the slice using the 
 Reply REPLY DONE <sha> once the slice is committed.
 ```
 
-Fix prompt: `Fix these findings: <paste the BLOCKING items from review-primary.md and review-cross.md, or the bugs from qa-report.md>. Write a failing test that reproduces each one first. Gate, commit, reply REPLY DONE <sha>.`
+Fix prompt: `Fix these findings: <paste the accepted open critical issues from review-primary.md and review-cross.md, or the bugs from qa-report.md>. Write a failing test that reproduces each one first. Gate, commit, reply REPLY DONE <sha>.`
 
 Second-red prompt: `The gates are still red on slice <n>. Work through <skill>/references/diagnosing-bugs.md first: get one command that goes red on this failure, and only then change code. Name that command and what it proved in your next reply.`
 
@@ -99,20 +99,20 @@ Second-red prompt: `The gates are still red on slice <n>. Work through <skill>/r
 One prompt per reviewer. `<merge-base>` comes from `state.json`; `<review-file>` is the reviewer's own file.
 
 ```
-Review as <skill>/references/code-review.md describes, on this branch against its merge-base <merge-base>, using spec.md as the spec.
-Your axis is <axis>, your lens is <lens>. Cover that lens fully and leave the other reviewer's to them.
-State the Intent first: one or two lines on what the author is trying to achieve. Judge whether the work
-achieves it well; whether the intent is right is the spec's job, not yours.
-Fill the scope-check table: every changed file against the Files list of the slices it claims to implement.
-A file outside those lists is a scope violation.
-Add a security pass: input validation, secrets, permissions, new dependencies and their maintenance status.
-Write <review-file> in the template's shape. Every finding carries file:line, the fix you expect, and the
-AC id it breaks or "none". Cap BLOCKING at ten, ranked by severity; the rest are NOTE.
+Review as <skill>/references/code-review.md describes, on this branch against its merge-base <merge-base>.
+Your dimensions are <dimensions>. Cover both fully and leave the other two to the other reviewer.
+Read brief.md for the focus and spec.md for what was promised; plan.md says which slice did what.
+Write <review-file> in the template's shape: Summary, Critical issues, Suggestions, What looks good, Verdict.
+A finding is critical only if it meets the critical bar in code-review.md: write its Basis (a failure
+scenario, a quoted repo rule, or the spec.md line an AC misses) or move it to Suggestions. Every critical
+issue carries file, line, the fix you expect, severity, dimension, Basis, and the AC id it breaks or
+"none", with Round 1 and Status open. Cap at ten, ranked by severity.
+Set blocking to the number of open critical issues, and the Verdict to match it.
 ```
 
-| Reviewer | `<axis>` | `<lens>` |
-|----------|----------|----------|
-| reviewer-primary | Spec conformance: does the work deliver what `spec.md` promises | Skeptic — what input, state, or sequence breaks it; what error path is swallowed; what is believed but unproven |
-| reviewer-cross | Repo standards: conventions, naming, structure, the repo's own rules | Architect + Minimalist — boundary leaks, coupling that will hurt later, and what could be deleted without losing the goal |
+| Reviewer | `<dimensions>` | Why this split |
+|----------|----------------|----------------|
+| reviewer-cross | Correctness (including requirements against `spec.md`) and Security | where a missed issue costs most; a different family from the builder reads it |
+| reviewer-primary | Performance and Maintainability (the repo's own rules first) | needs the repo's conventions and hot paths, which the primary family's context already holds |
 
-Re-review prompt: `Review only the fix commits <shas> against your round-<n> findings. Append round <n+1> to <review-file>, and set blocking to the number still open. The lead judged these findings rejected: <list with reasons>; do not raise them again.`
+Re-review prompt: `Review only the fix commits <shas> against your open critical issues, on the same dimensions. Mark each one fixed or leave it open, add any new critical issue the fix introduced as Round <n+1>, and update Summary, blocking, and Verdict. The lead judged these rejected: <ids with reasons>; their Status is already rejected, so do not raise them again.`

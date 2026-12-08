@@ -17,13 +17,17 @@
 #   check.sh scope      <run> <slice> <changed-files-list>
 #                                         changed files stay inside the slice's
 #                                         Files list in plan.md
-#   check.sh ready      <run> <phase>     every gate before <phase> is green, so
-#                                         the phase may start; the run's skill
+#   check.sh state      <run>             state.json names a known skill, a
+#                                         status of running, aborted, or done,
+#                                         and a phase of that skill
+#   check.sh ready      <run> <phase>     state.json passes `state` and every
+#                                         gate before <phase> is green, so the
+#                                         phase may start; the run's skill
 #                                         (state.json "skill", default ship)
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|scope|state|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -35,6 +39,20 @@ failed=0
 require() { printf 'MISSING %s\n' "$1"; failed=1; }
 acceptance_ids() { grep -oE 'AC-[0-9]+' "$run/brief.md" | sort -u; }
 report="$run/qa-report.md"
+
+# state_field <key>: a top-level string value of state.json, or nothing.
+state_field() { sed -n 's/^[[:space:]]*"'"$1"'":[[:space:]]*"\([^"]*\)".*/\1/p' "$run/state.json" 2>/dev/null | head -1; }
+skill=$(state_field skill)
+# Each skill's phases, in order. A run starts in preflight and ends in done.
+phase_order() {
+  case "${skill:-ship}" in
+    ship)        echo "intake research spec plan build review qa acceptance delivery" ;;
+    ship-mini)   echo "intake spec build review acceptance delivery" ;;
+    qa)          echo "intake plan execute report" ;;
+    code-review) echo "intake review report" ;;
+    *) return 1 ;;
+  esac
+}
 
 # Rows of qa-report.md's Bugs table whose status cell is BLOCKING.
 # shellcheck disable=SC2016 # backticks are literal markdown
@@ -180,22 +198,34 @@ case "$kind" in
       done < "$changed"
     fi
     ;;
+  state)
+    if [ ! -f "$run/state.json" ]; then
+      require "state.json (absent)"
+    else
+      for key in request status phase; do
+        grep -qE "^[[:space:]]*\"$key\":" "$run/state.json" || require "\"$key\" in state.json"
+      done
+      grep -qF "<the user's request, verbatim>" "$run/state.json" && require "the request in state.json (still the placeholder)"
+      status=$(state_field status)
+      case "$status" in
+        running|aborted|done) ;;
+        *) require "status running, aborted, or done in state.json (says: ${status:-nothing})" ;;
+      esac
+      if ! order=$(phase_order); then
+        require "a known skill in state.json (says: $skill)"
+      else
+        phase=$(state_field phase)
+        case " preflight $order done " in
+          *" ${phase:-?} "*) ;;
+          *) require "a ${skill:-ship} phase in state.json (says: ${phase:-nothing}; phases: preflight $order done)" ;;
+        esac
+      fi
+    fi
+    ;;
   ready)
     phase="${3:-}"
     [ -n "$phase" ] || usage
-    skill=$(sed -n 's/^[[:space:]]*"skill":[[:space:]]*"\([^"]*\)".*/\1/p' "$run/state.json" 2>/dev/null | head -1)
-    # Each phase, in order, with the gate that must be green to leave it.
-    case "${skill:-ship}" in
-      ship)
-        order="intake research spec plan build review qa acceptance delivery" ;;
-      ship-mini)
-        order="intake spec build review acceptance delivery" ;;
-      qa)
-        order="intake plan execute report" ;;
-      code-review)
-        order="intake review report" ;;
-      *) echo "check.sh: no phase order for skill ${skill}" >&2; exit 2 ;;
-    esac
+    order=$(phase_order) || { echo "check.sh: no phase order for skill ${skill}" >&2; exit 2; }
     case " $order " in *" $phase "*) ;; *) echo "check.sh: ${skill:-ship} has no phase $phase (phases: $order)" >&2; exit 2 ;; esac
 
     # sub <check args...>: run one gate and keep only its MISSING lines.
@@ -229,6 +259,7 @@ case "$kind" in
         *:acceptance)    sub acceptance ;;
       esac
     }
+    sub state
     for p in $order; do
       [ "$p" = "$phase" ] && break
       leave "$p"

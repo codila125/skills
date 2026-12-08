@@ -4,7 +4,7 @@
 check_sh="$SKILLS/ship/scripts/check.sh"
 
 run_dir=$(fixture)
-printf '{\n  "skill": "code-review"\n}\n' > "$run_dir/state.json"
+printf '{\n  "request": "r",\n  "skill": "code-review",\n  "status": "running",\n  "phase": "intake"\n}\n' > "$run_dir/state.json"
 printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\n| AC-1 | a |\n' > "$run_dir/brief.md"
 
 # review <file> <blocking> <C1 status> <verdict line>

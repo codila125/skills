@@ -32,7 +32,9 @@ make it machine-checkable; every file and phase obeys them:
    file names the ones it covers; `check.sh ac` finds a criterion a file misses.
 2. **Headers.** Every run file except `state.json` starts from its template's
    `status` / `blocking` / `open-questions` frontmatter, kept true at all times.
-   Update `state.json` on every transition. After any context loss, rebuild from
+   Update `state.json` on every transition: `status` is `running`, `aborted`, or
+   `done`; `phase` is `preflight`, a phase of the skill, or `done`;
+   `check.sh state` checks both. After any context loss, rebuild from
    `state.json`, `brief.md`, and `plan.md` when it exists — never from memory.
 3. **Phase entry.** Before starting a phase, run
    `<ship>/scripts/check.sh ready <run> <phase>`. Green means every earlier gate

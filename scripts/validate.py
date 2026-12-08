@@ -136,7 +136,8 @@ def check_no_credits(path):
     rel = os.path.relpath(path, ROOT).split(os.sep)
     if len(rel) < 4 or rel[0] != "plugins" or rel[2] != "skills":
         return
-    if os.path.basename(path).upper().startswith("LICENSE"):
+    if os.path.basename(path).upper().startswith(("LICENSE", "COPYING", "NOTICE")):
+        err(path, "a license file inside a skill folder; put it in the plugin's licenses/ and record it in THIRD_PARTY_NOTICES.md")
         return
     with open(path) as f:
         for n, line in enumerate(f, 1):
@@ -154,8 +155,7 @@ def skill_markdown():
     """Every Markdown file inside a skill folder, as (plugin, skill, path)."""
     for path in walk_files():
         rel = os.path.relpath(path, ROOT).split(os.sep)
-        if len(rel) >= 5 and rel[0] == "plugins" and rel[2] == "skills" and path.endswith(".md") \
-                and not os.path.basename(path).upper().startswith("LICENSE"):
+        if len(rel) >= 5 and rel[0] == "plugins" and rel[2] == "skills" and path.endswith(".md"):
             yield rel[1], rel[3], path
 
 

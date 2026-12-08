@@ -38,8 +38,8 @@ the commit-pinned GitHub Actions.
 Skill files hold instructions for the agent and nothing else. Credits, sources,
 licenses, and change history go in the plugin's `THIRD_PARTY_NOTICES.md`, with
 full license texts in the plugin's `licenses/` folder. `scripts/validate.py`
-fails on credit or license wording in a skill's Markdown. The one exception is a
-skill copied unchanged from elsewhere, which keeps its own `LICENSE.md` beside it.
+fails on credit or license wording in a skill's Markdown and on a license file
+inside a skill folder. Skills are written for this repository, not copied in.
 
 Procedure files in `skills/<skill>/references/`:
 

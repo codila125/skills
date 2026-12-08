@@ -10,7 +10,7 @@ agents can use them too.
 | Plugin | Skills | What it does |
 |---|---|---|
 | [`engineering`](plugins/engineering/README.md) | `ship`, `ship-mini`, `qa` | Takes one request from idea to delivered software through an orchestrated crew of agents, or QAs existing work against the running software. You give the request at the start and review the result at the end. |
-| [`learning`](plugins/learning/README.md) | `socratic-tutor` | A strict Socratic tutor that takes you from your current level to mastery of a topic you choose. Copied from [janestreet/agent_skills](https://github.com/janestreet/agent_skills) (MIT). |
+| [`learning`](plugins/learning/README.md) | `socratic-tutor` | A strict Socratic tutor that takes you from your current level to mastery of a topic you choose. Inspired by [janestreet/agent_skills](https://github.com/janestreet/agent_skills). |
 
 ## Install
 

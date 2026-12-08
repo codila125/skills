@@ -4,7 +4,7 @@ Skills for learning a topic yourself, with the agent as your tutor.
 
 | Skill | What it does |
 |---|---|
-| [`socratic-tutor`](skills/socratic-tutor/SKILL.md) | A strict personal tutor that teaches a topic of your choice using the Socratic method: a diagnostic, a skill map with levels 0-5, one question at a time, spaced review, and a final assessment. |
+| [`socratic-tutor`](skills/socratic-tutor/SKILL.md) | A strict tutor that teaches a topic of your choice by questioning: a concept map, a placement probe, one question per turn, levels earned on evidence, cold review checks, and a capstone. |
 
 ## Usage
 
@@ -19,7 +19,6 @@ You can also call it directly:
 
 ## Credits
 
-`socratic-tutor` is copied unchanged from
-[janestreet/agent_skills](https://github.com/janestreet/agent_skills)
-(commit `45a7e47`), © 2026 Jane Street Group, LLC, under the MIT License. Its license
-is in [`skills/socratic-tutor/LICENSE.md`](skills/socratic-tutor/LICENSE.md).
+`socratic-tutor` is this repository's own, inspired by the skill of the same name in
+[janestreet/agent_skills](https://github.com/janestreet/agent_skills).
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the source and its license.

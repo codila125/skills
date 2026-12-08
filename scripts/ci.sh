@@ -4,15 +4,16 @@
 #   scripts/ci.sh                 run every step below
 #   scripts/ci.sh <step>...       run only those steps (CI runs one per job)
 #
-# Steps: validate shellcheck tests version-bump plugin-validate
+# Steps: validate shellcheck actionlint tests version-bump plugin-validate
 #   tests           runs under $BASH_BIN when set; otherwise under `bash` and,
 #                   when present, the bash 3.2 at /bin/bash
 #   version-bump    compares against $BASE_REF (default main)
 #   plugin-validate needs the `claude` CLI
 set -uo pipefail
 
-# The shellcheck CI installs. A different local version may disagree.
+# The linter versions CI installs. A different local version may disagree.
 SHELLCHECK_VERSION=0.12.0
+ACTIONLINT_VERSION=1.7.12
 
 cd "$(dirname "$0")/.." || exit 2
 
@@ -25,6 +26,14 @@ step_shellcheck() {
   [ "$have" = "$SHELLCHECK_VERSION" ] || echo "note: shellcheck $have here, $SHELLCHECK_VERSION in CI"
   # shellcheck disable=SC2046 # one argument per tracked script
   shellcheck -S warning $(git ls-files '*.sh')
+}
+
+step_actionlint() {
+  local have
+  have=$(actionlint --version 2>/dev/null | head -1)
+  [ -n "$have" ] || { echo "actionlint not installed (CI uses $ACTIONLINT_VERSION)"; return 1; }
+  [ "$have" = "$ACTIONLINT_VERSION" ] || echo "note: actionlint $have here, $ACTIONLINT_VERSION in CI"
+  actionlint
 }
 
 step_tests() {
@@ -48,7 +57,7 @@ step_plugin_validate() {
   for p in plugins/*/; do claude plugin validate "$p" || return 1; done
 }
 
-all="validate shellcheck tests version-bump plugin-validate"
+all="validate shellcheck actionlint tests version-bump plugin-validate"
 [ "$#" -gt 0 ] || set -- $all
 failed=""
 for step in "$@"; do

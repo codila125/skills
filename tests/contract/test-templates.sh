@@ -118,4 +118,15 @@ check "plan.md: a slice's Files line is parsed" 1 'MISSING scope: lib/a.ts outsi
 run 5 bash -c "'$check_sh' scope '$run_dir' 1 '$run_dir/changed' | grep -c src/a.ts"
 check "plan.md: … and files inside it pass" 1 '^0$'
 
+# Handoff is the last file and no later phase gates it: the skills gate it
+# with shape directly, ship-mini's Not verified section included.
+for skill in ship ship-mini; do
+  fill "$SKILLS/$skill/templates/handoff.md" "$run_dir/handoff.md"
+  run 5 "$check_sh" shape "$run_dir" handoff.md "$SKILLS/$skill/templates/handoff.md"
+  check "$skill: a filled handoff passes shape" 0 'CHECK_OK shape'
+done
+grep -v '^## Not verified' "$SKILLS/ship-mini/templates/handoff.md" > "$run_dir/handoff.md"
+run 5 "$check_sh" shape "$run_dir" handoff.md "$SKILLS/ship-mini/templates/handoff.md"
+check "ship-mini: a handoff without Not verified fails" 1 "'## Not verified' in handoff.md"
+
 finish

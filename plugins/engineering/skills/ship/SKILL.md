@@ -152,6 +152,8 @@ before/after, or a few lines of pseudocode for the logic>
 
 Then write `handoff.md` from its template: what shipped and where, how to try it, decisions made on the user's behalf (from `log.md`), what is out of scope or deferred, and the next action that needs the user. Reference `spec.md`, `plan.md`, and the commits by path or sha rather than restating them, and leave the worktree in place.
 
+Gate: `check.sh shape <run> handoff.md <ship>/templates/handoff.md` is green.
+
 ## 11. Handoff (the user's second touchpoint)
 
 Report in a few lines: outcome, link to the PR/MR or build, acceptance table, defaults you chose, and what is waiting on them. Name the next step the user should take, and if it is a manual procedure, say that [`references/wizard.md`](references/wizard.md) turns it into one script.

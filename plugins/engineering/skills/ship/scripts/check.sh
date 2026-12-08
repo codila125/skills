@@ -17,6 +17,10 @@
 #   check.sh scope      <run> <slice> <changed-files-list>
 #                                         changed files stay inside the slice's
 #                                         Files list in plan.md
+#   check.sh shape      <run> <file> <template>
+#                                         the file keeps the template's
+#                                         frontmatter keys and its ## headings,
+#                                         in the template's order
 #   check.sh state      <run>             state.json names a known skill, a
 #                                         status of running, aborted, or done,
 #                                         and a phase of that skill
@@ -27,7 +31,7 @@
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|scope|state|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|scope|shape|state|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -198,6 +202,33 @@ case "$kind" in
       done < "$changed"
     fi
     ;;
+  shape)
+    file="${3:-}" template="${4:-}"
+    [ -n "$file" ] && [ -n "$template" ] || usage
+    [ -f "$template" ] || { echo "check.sh: no template $template" >&2; exit 2; }
+    if [ ! -f "$run/$file" ]; then
+      require "$file (absent)"
+    else
+      # Frontmatter keys: the template's first --- block.
+      front=$(awk 'NR==1 && !/^---$/{exit} NR>1 && /^---$/{exit} {print}' "$run/$file")
+      while read -r key; do
+        [ -n "$key" ] || continue
+        grep -qE "^$key:" <<< "$front" || require "$key: in $file's frontmatter"
+      done < <(awk 'NR==1 && !/^---$/{exit} NR>1 && /^---$/{exit} NR>1 {sub(/:.*/, ""); print}' "$template")
+      # Headings: each of the template's ## headings, after the one before it.
+      at=0
+      while read -r heading; do
+        [ -n "$heading" ] || continue
+        line=$(awk -v h="$heading" -v from="$at" 'NR > from && $0 == h {print NR; exit}' "$run/$file")
+        if [ -z "$line" ]; then
+          if grep -qxF "$heading" "$run/$file"; then require "'$heading' in $file, in the template's order"
+          else require "'$heading' in $file"; fi
+        else
+          at=$line
+        fi
+      done < <(grep -E '^## ' "$template")
+    fi
+    ;;
   state)
     if [ ! -f "$run/state.json" ]; then
       require "state.json (absent)"
@@ -242,21 +273,33 @@ case "$kind" in
       if [ "${total:-0}" -eq 0 ]; then require "slices with a Status line in plan.md"
       elif [ "$total" != "$done_count" ]; then require "every slice done in plan.md ($done_count of $total)"; fi
     }
+    here=$(cd "$(dirname "$0")/../.." && pwd)
+    template_for() {   # the template a run file of this skill starts from
+      case "${skill:-ship}:$1" in
+        ship-mini:spec.md|ship-mini:acceptance.md|ship-mini:handoff.md) echo "$here/ship-mini/templates/$1" ;;
+        qa:brief.md|code-review:brief.md) echo "$here/$skill/templates/$1" ;;
+        *:test-plan.md|*:qa-report.md) echo "$here/qa/templates/$1" ;;
+        *:review-primary.md|*:review-cross.md) echo "$here/code-review/templates/review.md" ;;
+        *) echo "$here/ship/templates/$1" ;;
+      esac
+    }
+    shaped() { local f; for f in "$@"; do [ -f "$run/$f" ] && sub shape "$f" "$(template_for "$f")"; done; }
     leave() {   # the gate that closes phase $1 for this skill
       case "${skill:-ship}:$1" in
         *:intake)        grep -qE '^status: *done' "$run/brief.md" || require "status: done in brief.md (the user's go)"
-                         [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md" ;;
-        ship:research)   sub ac research.md ;;
-        ship:spec)       sub ac spec.md test-plan.md; sub clean spec.md test-plan.md ;;
-        ship:plan)       sub ac plan.md ;;
-        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md ;;
+                         [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md"
+                         shaped brief.md ;;
+        ship:research)   sub ac research.md; shaped research.md ;;
+        ship:spec)       sub ac spec.md test-plan.md; sub clean spec.md test-plan.md; shaped spec.md test-plan.md ;;
+        ship:plan)       sub ac plan.md; shaped plan.md ;;
+        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md; shaped spec.md plan.md ;;
         *:build)         slices_done ;;
-        code-review:review) sub reviewed review-primary.md review-cross.md ;;
-        *:review)        sub review review-primary.md review-cross.md ;;
-        ship:qa)         sub report; sub qa ;;
-        qa:plan)         sub ac test-plan.md; sub clean test-plan.md ;;
-        qa:execute)      sub ac qa-report.md; sub report ;;
-        *:acceptance)    sub acceptance ;;
+        code-review:review) sub reviewed review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;
+        *:review)        sub review review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;
+        ship:qa)         sub report; sub qa; shaped qa-report.md ;;
+        qa:plan)         sub ac test-plan.md; sub clean test-plan.md; shaped test-plan.md ;;
+        qa:execute)      sub ac qa-report.md; sub report; shaped qa-report.md ;;
+        *:acceptance)    sub acceptance; shaped acceptance.md ;;
       esac
     }
     sub state

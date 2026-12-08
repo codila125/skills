@@ -199,9 +199,65 @@ def check_duplicate_prose():
                 err(p, f"repeats a sentence from {os.path.relpath(first, ROOT)}: \"{norm[:90]}…\" — keep it in one file and point to it")
 
 
+USAGE_RE = re.compile(r"usage: ([a-z0-9-]+\.sh) (.*?)['\"]?\s*(?:>&2|\}|$)", re.M)
+PHASES_DECL_RE = re.compile(r"this skill's phases: `([a-z ]+)`")
+PHASE_ORDER_RE = re.compile(r"^\s*([a-z-]+)\)\s+echo \"([a-z ]+)\"", re.M)
+
+
+def script_subcommands():
+    """{script name: set of subcommands} from each script's usage line:
+    `name <a|b|c> …` or `name a … | b …`. Scripts without subcommands are left out."""
+    subs = {}
+    for path in walk_files():
+        if not path.endswith(".sh") or f"{os.sep}scripts{os.sep}" not in path or not path.startswith(os.path.join(ROOT, "plugins")):
+            continue
+        with open(path) as f:
+            m = USAGE_RE.search(f.read())
+        if not m:
+            continue
+        name, rest = m.groups()
+        alt = re.match(r"<([a-z-]+(?:\|[a-z-]+)+)>", rest)
+        if alt:
+            words = alt.group(1).split("|")
+        else:
+            words = [part.split()[0] for part in rest.split(" | ") if part.split()] if " | " in rest else []
+        words = [w for w in words if re.fullmatch(r"[a-z][a-z-]*", w)]
+        if words:
+            subs[name] = set(words)
+    return subs
+
+
+def check_script_refs():
+    """Prose names only subcommands a script has, and a SKILL.md that lists
+    its phases lists the ones check.sh ready walks."""
+    subs = script_subcommands()
+    ref_re = re.compile(r"\b(" + "|".join(re.escape(n) for n in subs) + r") ([a-z][a-z-]*)") if subs else None
+    for plugin, skill, path in skill_markdown():
+        with open(path) as f:
+            for n, line in enumerate(f, 1):
+                for name, word in (ref_re.findall(line) if ref_re else []):
+                    if word not in subs[name]:
+                        err(path, f"line {n}: {name} has no subcommand '{word}' (has: {' '.join(sorted(subs[name]))})")
+    for check_sh in [p for p in walk_files() if os.path.basename(p) == "check.sh" and f"{os.sep}scripts{os.sep}" in p]:
+        with open(check_sh) as f:
+            orders = dict(PHASE_ORDER_RE.findall(f.read()))
+        skills_dir = os.path.dirname(os.path.dirname(os.path.dirname(check_sh)))
+        for skill, order in orders.items():
+            skill_md = os.path.join(skills_dir, skill, "SKILL.md")
+            if not os.path.isfile(skill_md):
+                err(check_sh, f"phase order for '{skill}', which is not a skill beside it")
+                continue
+            with open(skill_md) as f:
+                for n, line in enumerate(f, 1):
+                    for declared in PHASES_DECL_RE.findall(line):
+                        if declared.split() != order.split():
+                            err(skill_md, f"line {n}: phases `{declared}` differ from check.sh's `{order}`")
+
+
 def main():
     check_marketplaces()
     check_skill_refs()
+    check_script_refs()
     check_duplicate_prose()
     for path in walk_files():
         base = os.path.basename(path)

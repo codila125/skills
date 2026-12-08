@@ -36,14 +36,33 @@
 
 ```sh
 python3 scripts/validate.py
+tests/run.sh
+BASH_BIN=/bin/bash tests/run.sh   # on macOS: the bash 3.2 the skills promise to support
 claude plugin validate .
 ```
 
-CI runs these checks, plus shellcheck, on every push and pull request. To block
-merging when a check fails, mark the three `Validate skills` jobs as required
-status checks in the branch protection rule for `main`.
+CI runs these, plus shellcheck at warning level, the script tests on Linux and on
+macOS's bash 3.2, and, on pull requests, the version bump check below. To block
+merging when a check fails, mark the `Validate skills` jobs as required status
+checks in the branch protection rule for `main`.
+
+## Script tests
+
+Every gate script in a skill gets tests in `tests/<skill>/test-<script>.sh`: build
+a run folder with `fixture`, call the script through `run <seconds> …` (a hang
+becomes a failure, not a stuck job), and assert with `check`. See
+[`tests/lib.sh`](tests/lib.sh). A bug fix lands with the test that failed before it.
+
+## Shared scripts
+
+`gate.sh` and `guard-git.sh` are copied into each skill that needs them, so every
+skill stays self-contained. `SHARED_COPIES` in `scripts/validate.py` lists the
+copies, and CI fails if they differ: fix one, then copy it to every location.
 
 ## Releasing
 
 Raise `version` in both plugin manifests when a plugin's behaviour changes.
 Claude Code uses this version to decide whether installed copies need an update.
+`scripts/check-version-bump.py <base>` enforces it on pull requests: any change
+under `plugins/<plugin>/` other than its README needs a higher, matching version
+in both manifests.

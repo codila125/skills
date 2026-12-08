@@ -17,6 +17,13 @@ NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 errors = []
 
+# Scripts that live in more than one skill so each skill stays self-contained.
+# Every copy must stay byte-identical to the first; fix one, copy it to all.
+SHARED_COPIES = [
+    ["plugins/engineering/skills/ship/scripts/gate.sh", "plugins/engineering/skills/qa/scripts/gate.sh"],
+    ["plugins/engineering/skills/ship/scripts/guard-git.sh", "plugins/engineering/skills/qa/scripts/guard-git.sh"],
+]
+
 
 def err(path, msg):
     errors.append(f"ERROR {os.path.relpath(path, ROOT)}: {msg}")
@@ -131,8 +138,25 @@ def walk_files():
             yield os.path.join(dirpath, f)
 
 
+def check_shared_copies():
+    for group in SHARED_COPIES:
+        paths = [os.path.join(ROOT, p) for p in group]
+        missing = [p for p in paths if not os.path.isfile(p)]
+        for p in missing:
+            err(p, "shared copy is missing")
+        if missing:
+            continue
+        with open(paths[0], "rb") as f:
+            source = f.read()
+        for p in paths[1:]:
+            with open(p, "rb") as f:
+                if f.read() != source:
+                    err(p, f"differs from {group[0]}; copy the fixed file to every location in SHARED_COPIES")
+
+
 def main():
     check_marketplaces()
+    check_shared_copies()
     for path in walk_files():
         base = os.path.basename(path)
         if base == ".DS_Store":

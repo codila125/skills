@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same ref supersedes the run in flight, so a stale run
+# cannot report after the current one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   skills:
     name: Skill files
@@ -15,6 +21,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
       - name: Frontmatter, manifests, links, scripts
         run: scripts/ci.sh validate
 
@@ -24,6 +32,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
       - name: Install the shellcheck version scripts/ci.sh pins
         run: |
           v=$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci.sh)
@@ -39,6 +49,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
       - name: Install the shellcheck version scripts/ci.sh pins
         # actionlint lints the shell in workflow run: blocks only when
         # shellcheck is on PATH, so this job installs it too.
@@ -68,10 +80,12 @@ jobs:
             os: ubuntu-24.04
             bash: bash
           - name: bash 3.2, macOS
-            os: macos-15
+            os: macos-26
             bash: /bin/bash
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
       - name: Script and template-contract tests
         env:
           BASH_BIN: ${{ matrix.bash }}
@@ -86,6 +100,7 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Changed plugins raise their version
         env:
           BASE_REF: origin/${{ github.base_ref }}
@@ -97,6 +112,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22

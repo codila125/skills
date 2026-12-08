@@ -16,15 +16,35 @@ between runs without you.
 carries its own trimmed copies of the crew policy, orchestration recipes, scripts, and
 templates, runs in `.qa/<slug>/`, and reads the same crew roster as ship.
 
+## Install
+
+```sh
+/plugin install codila125-engineering --marketplace codila125/skills
+```
+
+The [root README](../../README.md#install) covers Codex, other agents, and a manual install.
+
 ## How a run works
 
-- **Run folder.** Each run lives in `.ship/<slug>/` at the root of an isolated git
-  worktree. The folder holds `state.json`, `brief.md`, `spec.md`, `plan.md`, review and
-  QA reports, `acceptance.md`, and `handoff.md`. `state.json` is the resume point.
+- **Run folder.** Each run lives in `.ship/<slug>/` (`.qa/<slug>/` for `qa`) at the
+  root of an isolated git worktree. The folder holds `state.json`, `brief.md`, `spec.md`,
+  `plan.md`, review and QA reports, `acceptance.md`, and `handoff.md`. `state.json` is
+  the resume point. [`scripts/run-folder.sh`](skills/ship/scripts/run-folder.sh)
+  creates every run the same way, and finds `running` or `aborted` runs to resume
+  in the repo root and in every worktree.
+- **Phase gates.** No phase starts until `check.sh ready <run> <phase>` passes: it
+  re-runs every earlier gate from the run files themselves, so a skipped or stale gate
+  stops the run instead of carrying on from memory.
 - **Acceptance criteria.** Criteria are numbered `AC-1` to `AC-n` in the brief, and
   every later file refers to them. [`scripts/check.sh`](skills/ship/scripts/check.sh)
-  fails a gate when a criterion is missing from a file, a report has unresolved
-  blockers, or a slice changes files outside its scope.
+  fails a gate when a criterion is missing from a file, the latest review or QA round
+  has unresolved blockers, an acceptance result is not PASS, or a slice changes files
+  outside its scope.
+- **Gate runs and the git guard.** [`scripts/gate.sh`](skills/ship/scripts/gate.sh)
+  runs the repo's own checks with stdin closed and a per-command time limit, so a
+  prompt or a hung test fails with its name instead of stalling the run.
+  [`scripts/guard-git.sh`](skills/ship/scripts/guard-git.sh), wired as a hook, stops
+  workers from pushing, merging, rebasing, amending, or discarding work.
 - **Delivery grants.** At intake you choose which outward actions are pre-approved:
   local branch, push, open a PR, merge, release, or deploy. Anything you didn't grant
   stops at handoff. If you don't choose, it stays on a local branch.
@@ -68,14 +88,16 @@ skills/ship/
   CREW.md             model/tier/effort policy
   ROLES.md            role prompts for each worker
   references/         procedures the phases follow
-  scripts/            check.sh, gate.sh, guard-git.sh
+  scripts/            check.sh (gates, ready), gate.sh, guard-git.sh, run-folder.sh
   templates/          skeletons for every run file
 skills/qa/
   SKILL.md            QA orchestrator: intake, test plan, execute, report, re-test
   CREW.md             QA's slice of the model/tier/effort policy
   ORCHESTRATION.md    crew modes, Herdr recipes, gates, resume, abort for QA
   ROLES.md            qa-planner and qa-runner prompts
-  scripts/            check.sh (ac, clean, report, qa), gate.sh, guard-git.sh
+  scripts/            check.sh (ac, clean, report, qa, ready), gate.sh,
+                      guard-git.sh, run-folder.sh (the last three are copies of
+                      ship's, kept identical by CI)
   templates/          brief, test-plan, qa-report, log, state.json
 skills/ship-mini/
   SKILL.md            the lighter orchestrator

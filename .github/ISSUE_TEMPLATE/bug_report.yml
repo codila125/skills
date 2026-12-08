@@ -1,0 +1,44 @@
+name: Bug report
+description: A skill, gate script, or manifest does the wrong thing.
+labels: [bug]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options: [ship, ship-mini, qa, socratic-tutor, plugin or marketplace manifest, CI or repo tooling]
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What the agent or script did, and the phase or command it was in.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The request you gave, or the script call and its run-folder files. `check.sh` and `gate.sh` output is especially useful.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: From `.claude-plugin/plugin.json`, or the commit if you symlinked the skill.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Agent, crew mode, and OS
+      placeholder: "Claude Code 2.1.x, herdr mode, macOS 15 (bash 3.2)"

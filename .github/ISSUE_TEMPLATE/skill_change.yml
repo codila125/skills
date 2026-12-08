@@ -1,0 +1,25 @@
+name: Skill idea or change
+description: Propose a new skill, or a change to how an existing one behaves.
+labels: [enhancement]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      description: An existing skill's name, or "new".
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What goes wrong or takes too long today, ideally from a real run.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The behaviour you want. If it can be a script check rather than an instruction, say so — checks are preferred.
+    validations:
+      required: true

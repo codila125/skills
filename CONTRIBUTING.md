@@ -1,5 +1,15 @@
 # Contributing
 
+Open an issue with one of the templates before a large change, so we can agree
+on the approach first. Report security problems privately, as
+[SECURITY.md](SECURITY.md) describes. Everyone taking part follows the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+Pull requests use the template in `.github/pull_request_template.md`. Merges are
+rebase-only, `main` keeps a linear history, every review conversation must be
+resolved, and all CI checks must pass. Dependabot opens a weekly PR that updates
+the commit-pinned GitHub Actions.
+
 ## Add a skill to an existing plugin
 
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`. Use a lowercase,

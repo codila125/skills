@@ -1,0 +1,13 @@
+# Keeps the commit-pinned actions in .github/workflows current. Updates land
+# as one grouped PR a week, and CI must pass on it like any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"

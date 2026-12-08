@@ -8,9 +8,11 @@
 #                                     blocking count true, evidence files exist
 #   check.sh qa     <run>             the verdict: no check whose latest result
 #                                     is FAIL, no BLOCKING bug
+#   check.sh ready  <run> <phase>     every gate before <phase> is green, so the
+#                                     phase may start (intake plan execute report)
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|report|qa> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|report|qa|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -87,6 +89,27 @@ case "$kind" in
       n=$(blocking_bugs)
       [ "$n" = "0" ] || require "no BLOCKING bug in qa-report.md (found $n)"
     fi
+    ;;
+  ready)
+    phase="${3:-}"
+    order="intake plan execute report"
+    case " $order " in *" ${phase} "*) ;; *) echo "check.sh: qa has no phase ${phase} (phases: $order)" >&2; exit 2 ;; esac
+    # sub <check args...>: run one gate and keep only its MISSING lines.
+    sub() {
+      local result
+      result=$("$0" "$1" "$run" "${@:2}" 2>&1) && return
+      printf '%s\n' "$result" | grep '^MISSING' || printf 'MISSING %s\n' "$result"
+      failed=1
+    }
+    for p in $order; do
+      [ "$p" = "$phase" ] && break
+      case "$p" in
+        intake)  grep -qE '^status: *done' "$run/brief.md" || require "status: done in brief.md (the user's go)"
+                 [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md" ;;
+        plan)    sub ac test-plan.md; sub clean test-plan.md ;;
+        execute) sub ac qa-report.md; sub report ;;
+      esac
+    done
     ;;
   *) usage ;;
 esac

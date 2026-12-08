@@ -144,7 +144,13 @@ herdr pane wait-output <gate_pane> --regex 'GATE_DONE <label> = [0-9]+' --lines 
 
 Read only the `GATE_DONE` line when it is green; on red, read the `GATE_EXIT`
 lines to name the failing command in the fix prompt, and leave the log for the
-builder to read. Record `gates.<label>` in `state.json`.
+builder to read. Record `gates.<label>` in `state.json`. The log ends with the
+same `GATE_DONE` line, so in a mode without panes, read the log's last line.
+
+Gate commands read stdin from `/dev/null`, and each may run `GATE_TIMEOUT`
+seconds (default 1200, `0` for no limit) before it is stopped with code 124 and
+a `(timed out after Ns)` note on its `GATE_EXIT` line. A slow suite raises the
+limit for that run (`GATE_TIMEOUT=2400 <skill>/scripts/gate.sh …`) and logs why.
 
 Mechanical gates use `<skill>/scripts/check.sh`; a `MISSING` line names exactly
 what to send back to the owning worker.
@@ -172,8 +178,11 @@ decisions:
 Workers never push, merge, or rewrite history; the orchestrator owns all three.
 Where the harness has hooks, enforce that instead of only instructing it: wire
 `<skill>/scripts/guard-git.sh` as the pre-tool hook for shell commands. It reads
-the command from argv or from a hook's JSON on stdin, and exits 2 to block a push,
-a history rewrite, or a working-tree reset.
+the command from argv or from a hook's JSON on stdin, and exits 2 to block push,
+merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, `branch -D`, forced
+or discarding `checkout`/`switch`/`restore`, `stash drop`/`clear`, and history
+rewrites — after any `git -C <dir>` or `-c` options, anywhere in a compound
+command.
 
 ```bash
 <skill>/scripts/guard-git.sh "$command"                          # argv form
@@ -185,10 +194,14 @@ a history rewrite, or a working-tree reset.
 `state.json` is the resume point; `log.md` is the story. On a new session:
 
 ```bash
-cd "$(git rev-parse --show-toplevel)" && grep -l '"status": "running"' .ship/*/state.json
+<skill>/scripts/run-folder.sh list .ship <ship|ship-mini>
 ```
 
-Match the user's request against the `request` field, then re-enter at
+It prints one tab-separated line per `running` or `aborted` run of that skill —
+path, status, phase, request — from the repo root and every worktree, since a
+run folder moves into its worktree at step 2. Match the user's request against
+the request column, run `check.sh ready <run> <phase>` for the recorded phase,
+then re-enter at
 `phase` and carry the counters as they stand. Confirm the
 worktree and branch still exist (`git -C <worktree> status`, `herdr agent list`)
 before prompting anything, and close panes left over from a dead session.

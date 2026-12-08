@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mechanical gates for a ship run. Every check reads run files and reports one
+# Mechanical gates for ship, ship-mini, and qa runs. Every check reads run files and reports one
 # MISSING line per failure, so a gate is an exit code instead of a judgement.
 #
 #   check.sh ac         <run> <file>...   every AC-n in brief.md is referenced
@@ -8,7 +8,10 @@
 #                                         issue, declares blocking truly, and
 #                                         its Verdict is Approve
 #   check.sh acceptance <run>             every AC has a PASS row
-#   check.sh qa         <run>             no check whose latest round is FAIL, no open BLOCKING bug
+#   check.sh report     <run>             qa-report.md is complete: done, 0 open,
+#                                         blocking count true, evidence files exist
+#   check.sh qa         <run>             the QA verdict: no check whose latest
+#                                         round is FAIL, no BLOCKING bug
 #   check.sh scope      <run> <slice> <changed-files-list>
 #                                         changed files stay inside the slice's
 #                                         Files list in plan.md
@@ -18,7 +21,7 @@
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|review|acceptance|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|acceptance|report|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -29,6 +32,14 @@ run="${2:-}"
 failed=0
 require() { printf 'MISSING %s\n' "$1"; failed=1; }
 acceptance_ids() { grep -oE 'AC-[0-9]+' "$run/brief.md" | sort -u; }
+report="$run/qa-report.md"
+
+# Rows of qa-report.md's Bugs table whose status cell is BLOCKING.
+# shellcheck disable=SC2016 # backticks are literal markdown
+blocking_bugs() {
+  awk '/^## Bugs/{f=1; next} /^## /{f=0} f' "$report" \
+    | grep -cE '\|[[:space:]]*`?BLOCKING`?[[:space:]]*\|[[:space:]]*$'
+}
 
 case "$kind" in
   ac)
@@ -101,9 +112,24 @@ case "$kind" in
       done < <(acceptance_ids)
     fi
     ;;
+  report)
+    if [ ! -f "$report" ]; then
+      require "qa-report.md (absent)"
+    else
+      grep -qE '^status: *done' "$report" || require "status: done in qa-report.md"
+      grep -qE '^open-questions: *0' "$report" || require "open-questions: 0 in qa-report.md"
+      declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$report")
+      counted=$(blocking_bugs)
+      [ "$declared" = "$counted" ] || require "blocking: $counted in qa-report.md (declares $declared)"
+      # shellcheck disable=SC2016 # backticks are literal markdown
+      while read -r path; do
+        [ -e "$run/$path" ] || require "evidence file $path"
+      done < <(grep -oE '`evidence/[^`]+`' "$report" | tr -d '`' | sort -u)
+    fi
+    ;;
   qa)
-    [ -f "$run/qa-report.md" ] || require "qa-report.md (absent)"
-    if [ -f "$run/qa-report.md" ]; then
+    [ -f "$report" ] || require "qa-report.md (absent)"
+    if [ -f "$report" ]; then
       # Latest result per (AC, check) across rounds: a re-test round overrides
       # only the checks it re-ran, so an earlier round's FAIL row stops
       # counting once a later round passes the same check.
@@ -116,11 +142,12 @@ case "$kind" in
           if (res == "PASS" || res == "FAIL") latest[ac SUBSEP check]=res
         }
         END { for (k in latest) if (latest[k] == "FAIL") { split(k, p, SUBSEP); print p[1] ": " p[2] } }
-      ' "$run/qa-report.md")
+      ' "$report")
       while read -r row; do
         [ -n "$row" ] && require "PASS for $row in qa-report.md (latest round is FAIL)"
       done <<< "$fails"
-      grep -qE '\|[[:space:]]*`?BLOCKING`?[[:space:]]*\|' "$run/qa-report.md" && require "no open BLOCKING bug in qa-report.md"
+      n=$(blocking_bugs)
+      [ "$n" = "0" ] || require "no BLOCKING bug in qa-report.md (found $n)"
     fi
     ;;
   scope)
@@ -154,6 +181,8 @@ case "$kind" in
         order="intake research spec plan build review qa acceptance delivery" ;;
       ship-mini)
         order="intake spec build review acceptance delivery" ;;
+      qa)
+        order="intake plan execute report" ;;
       *) echo "check.sh: no phase order for skill ${skill}" >&2; exit 2 ;;
     esac
     case " $order " in *" $phase "*) ;; *) echo "check.sh: ${skill:-ship} has no phase $phase (phases: $order)" >&2; exit 2 ;; esac
@@ -182,7 +211,9 @@ case "$kind" in
         ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md ;;
         *:build)         slices_done ;;
         *:review)        sub review review-primary.md review-cross.md ;;
-        ship:qa)         sub qa ;;
+        ship:qa)         sub report; sub qa ;;
+        qa:plan)         sub ac test-plan.md; sub clean test-plan.md ;;
+        qa:execute)      sub ac qa-report.md; sub report ;;
         *:acceptance)    sub acceptance ;;
       esac
     }

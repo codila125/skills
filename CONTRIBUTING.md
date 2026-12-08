@@ -80,11 +80,21 @@ a run folder with `fixture`, call the script through `run <seconds> …` (a hang
 becomes a failure, not a stuck job), and assert with `check`. See
 [`tests/lib.sh`](tests/lib.sh). A bug fix lands with the test that failed before it.
 
-## Shared scripts
+## Skills that depend on each other
 
-`gate.sh` and `guard-git.sh` are copied into each skill that needs them, so every
-skill stays self-contained. `SHARED_COPIES` in `scripts/validate.py` lists the
-copies, and CI fails if they differ: fix one, then copy it to every location.
+Each skill does one job and can be called on its own, but a job has exactly one
+owner, and other skills point to the owner instead of keeping a copy:
+
+| Owner | Owns |
+|-------|------|
+| `ship` | orchestration (`ORCHESTRATION.md`), crew policy (`CREW.md`), worktree layout, `scripts/`, `references/`, the shared templates |
+| `qa` | the QA roles and the `test-plan` and `qa-report` templates |
+
+A skill names another skill's file as `<ship>/…` or `<qa>/…` and says so in its
+`compatibility` line. `scripts/validate.py` fails when such a path does not
+exist, and when a sentence of a dozen words or more appears in two skill files
+(templates aside). Fix that by keeping the sentence in its owner and pointing to
+it.
 
 ## Releasing
 

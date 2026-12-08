@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# qa: ready gate and the shared run-folder copy.
+# qa runs: the ready order and run folders, through ship's scripts.
 . "$(dirname "$0")/../lib.sh"
-check_sh="$SKILLS/qa/scripts/check.sh"
+check_sh="$SKILLS/ship/scripts/check.sh"
 
 run_dir=$(fixture)
 printf '{\n  "skill": "qa"\n}\n' > "$run_dir/state.json"
@@ -19,9 +19,9 @@ check "qa has no build phase" 2 'no phase build'
 repo=$(fixture)
 git -C "$repo" init -q && cd "$repo" || exit 1
 T="$SKILLS/qa/templates"
-run 5 "$SKILLS/qa/scripts/run-folder.sh" new .qa checkout "QA the checkout" "$T/state.json" "$T/brief.md" "$T/log.md"
+run 5 "$SKILLS/ship/scripts/run-folder.sh" new .qa checkout "QA the checkout" "$T/state.json" "$T/brief.md" "$SKILLS/ship/templates/log.md"
 check "run-folder: creates a .qa run" 0 '/.qa/checkout$'
-run 5 "$SKILLS/qa/scripts/run-folder.sh" list .qa qa
+run 5 "$SKILLS/ship/scripts/run-folder.sh" list .qa qa
 check "run-folder: lists it as a running qa run" 0 'checkout	running	preflight	QA the checkout'
 
 finish

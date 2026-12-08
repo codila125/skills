@@ -6,8 +6,9 @@ open-questions: 0
 
 # Test plan
 
-Written from `brief.md` and the product's user-facing surface only, blind to the
-change's diff, so it is an independent reading of what "done" means.
+Written from `brief.md` (and `research.md` when the run has one) and the
+product's user-facing surface only, blind to the change's diff, so it is an
+independent reading of what "done" means.
 
 ## Checks per acceptance criterion
 

@@ -1,23 +1,24 @@
 # Crew: models, effort, budget
 
-How the orchestrator picks an agent kind, model, and effort for each worker.
+How the orchestrator of any skill in this plugin picks an agent kind, model, and
+effort for each worker. The roles themselves — family, tier, effort, vision,
+timeout — are the **Crew** table at the top of that skill's `ROLES.md`.
 
 ## Policy, not inventory
 
 Which families exist, which models fill each tier, which kinds reach them, and
 which effort levels those models accept are user- and machine-specific facts.
-They live outside this skill: read the **local roster** at `$SHIP_CREW` if it is
+They live outside the skills: read the **local roster** at `$SHIP_CREW` if it is
 set, else `~/.agents/crew.local.md`, else `~/.config/ship/crew.local.md`. Take
 the roster, the installed kinds, the vision column, and the effort table from
 there. Everything below is policy — how to use whatever that file lists.
 
-No cross family — no local roster at all, or a roster with a single family — and the
-rules below still run, with the primary family as the only family and
-`reviewer-cross` keeping its independence from a fresh context and its different
-prompt rather than from a different family. Spawn that run's workers on the
-kind's own default model rather than inventing a tier, and record the degradation
-in `log.md`: a run that reviews and builds on one model is a weaker run than the
-one the policy describes.
+No cross family — no local roster at all, or a roster with a single family — and
+the rules still run, with the primary family as the only family. A cross-family
+role then keeps its independence from a fresh context and its own prompt rather
+than from a different family. Spawn the run's workers on the kind's own default
+model rather than inventing a tier, and record the degradation in `log.md`: a
+run on one model is a weaker run than the one the policy describes.
 
 ## Tiers
 
@@ -50,57 +51,51 @@ for that model.
 
 ## Orchestrator
 
-The orchestrator is the session running this skill: its kind, model, and effort
+The orchestrator is the session running the skill: its kind, model, and effort
 stay exactly as the user started it. Its family is the **primary family**; the
-cross family is the first family in the local roster that is not the primary and
-has a plan.
+**cross family** is the first family in the local roster that is not the primary
+and has a plan.
 
 If the orchestrator's own CLI is not in the local roster, add its row before
 preflight: every role needs a model to spawn on, and the primary family is where
 most of them run.
 
-## Role defaults
+## Cross-family roles
 
-| Role                    | Family  | Tier   | Effort | Why                                                           |
-|-------------------------|---------|--------|--------|---------------------------------------------------------------|
-| researcher              | cross   | bulk   | medium | spares the primary budget                                     |
-| architect (spec, plan)  | primary | lead   | high   | —                                                             |
-| qa (test plan)          | cross   | lead   | high   | an independent reading of the brief by a different family      |
-| builder                 | primary | worker | medium | —                                                             |
-| reviewer-primary        | primary | worker | high   | performance and maintainability, against the repo's own rules  |
-| reviewer-cross          | cross   | lead   | high   | correctness and security: a different family has different blind spots than the builder |
-| qa (execute)            | primary | worker | medium | needs to drive the running app and read its screens              |
-| re-review of a fix diff | as above| as above | low  | —                                                             |
+A role whose Family is `cross` runs as the kind that reaches the cross family —
+never the kind its builder or runner uses. Verify the pairing before spawning: a
+kind with no key for the cross family drops the role onto the primary family,
+and the run loses its independent reading without saying so. Log it when that
+happens.
 
-`reviewer-cross` runs as the kind that reaches its own cross family — never the
-kind the builder ran on. Verify the pairing before spawning: a kind with no key
-for its cross family drops that role back onto the primary family, and the run
-gets one review done twice without saying so.
+## Resolving the crew
 
-Preflight copies every resolved kind, model, and effort into `brief.md`, so a
-resumed run inherits its crew instead of re-resolving it against an edited
-roster.
+At preflight, resolve every role in the skill's Crew table to a kind, model, and
+effort, apply the substitutions below, and copy the resolved table into
+`brief.md`. A resumed run or a re-test inherits that table instead of
+re-resolving it against an edited roster.
 
 ## Effort rules
 
 - Effort follows how unchecked the output is: gate-checked work runs at medium, judgment nothing downstream verifies runs at high.
 - Every spawn sets effort explicitly, `max` never.
 - When a model does not accept the level a role asks for, round **up** to the nearest level it does accept and log the substitution — a family whose `worker` model has no `medium` runs that role at `high`, which is a budget decision, not a formatting one.
-- A role that must read images runs only on a model the local roster marks as vision-capable.
+- A role the Crew table marks **Vision** runs only on a model the local roster marks as vision-capable; when its tier's model lacks vision, it runs one tier up.
 
 ## Escalation and fallback
 
-- **Small run** (plan has 1–2 slices): the architect runs at the worker tier, high effort.
-- **Builder red**: first red retries the slice at high effort; second red retries once at the lead tier, high effort, and requires the diagnosis pass — one command that goes red on this failure, per `<skill>/references/diagnosing-bugs.md` — before any further code change; third red is a blocker.
 - **Lead spawns** in a family the local roster gives a fallback flag carry it.
-- **Budget exhausted**: a rate-limit or out-of-credit message in a worker pane (`herdr agent read`) moves that role to the same tier in another family with a plan, or one tier down in its own family, whichever keeps every image-reading role on a vision-capable model. Log the move.
+- **Budget exhausted**: a rate-limit or out-of-credit message in a worker pane (`herdr agent read`) moves that role to the same tier in another family with a plan, or one tier down in its own family, whichever keeps every Vision role on a vision-capable model. Log the move.
 - **No family has capacity** for a role: that role is a blocker.
+
+A skill's `ROLES.md` adds its own escalations, such as a builder going red or a
+runner stalling on the app.
 
 ## Deviating
 
-The tables are defaults. The orchestrator may change a role's family, tier, or
-effort for a run-specific reason (a slice where a mistake is expensive to find,
-such as native or platform-specific code, gets a lead-tier builder), staying
-inside the roster and the effort rules, with one line of why in `log.md` — and on
-the slice in `plan.md`, so the override survives a context loss and the next
-orchestrator inherits it.
+The Crew tables are defaults. The orchestrator may change a role's family, tier,
+or effort for a run-specific reason (work where a mistake is expensive to find,
+such as payments or native platform code, gets a lead-tier worker), staying
+inside the roster and the effort rules, with one line of why in `log.md` — and
+on the slice in `plan.md` when the run has one, so the override survives a
+context loss.

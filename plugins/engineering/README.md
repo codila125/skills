@@ -11,10 +11,11 @@ between runs without you.
 | [`ship-mini`](skills/ship-mini/SKILL.md) | architect → builders → two reviewers → acceptance → delivery | The change is smaller. Tests and reviews are enough proof. There is no research or QA phase. |
 | [`qa`](skills/qa/SKILL.md) | intake → cross-family test plan, blind to the diff → regression gate + run against the live app → verdict | The code already exists (your branch, a PR, a teammate's feature) and you want ship's QA phase on its own: a SHIP / NO-SHIP verdict with evidence, nothing edited. |
 
-`ship-mini` uses the scripts, references, crew policy, and orchestration recipes in
-`../ship`, so the two skills ship together in this plugin. `qa` is self-contained: it
-carries its own trimmed copies of the crew policy, orchestration recipes, scripts, and
-templates, runs in `.qa/<slug>/`, and reads the same crew roster as ship.
+Each skill runs on its own, and each job has one owner. `ship` owns the
+orchestration, crew policy, worktree layout, scripts, and procedures; `ship-mini`
+and `qa` use them from `../ship`. `qa` owns the QA roles and templates; `ship` uses
+them from `../qa` for its test plan and QA phases. Install the three together —
+the plugin does.
 
 ## Install
 
@@ -54,10 +55,10 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
 - **Delivery grants.** At intake you choose which outward actions are pre-approved:
   local branch, push, open a PR, merge, release, or deploy. Anything you didn't grant
   stops at handoff. If you don't choose, it stays on a local branch.
-- **Self-contained.** The procedures for grilling, TDD, code review, bug diagnosis,
+- **Procedures included.** The procedures for grilling, TDD, code review, bug diagnosis,
   prototyping, domain modelling, and manual-step wizards are in
-  [`skills/ship/references/`](skills/ship/references/README.md). The skill doesn't
-  depend on any other skill being installed. Several adapt open-source work by
+  [`skills/ship/references/`](skills/ship/references/README.md). Nothing outside this
+  plugin needs to be installed. Several adapt open-source work by
   others; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the sources,
   licenses, and changes.
 
@@ -92,23 +93,22 @@ Use `ship-mini` and `qa` the same way, for example `/qa the checkout flow on thi
 ```
 skills/ship/
   SKILL.md            orchestrator instructions, phase by phase
-  ORCHESTRATION.md    crew modes, Herdr recipes, worktrees, gates, resume, abort
-  CREW.md             model/tier/effort policy
-  ROLES.md            role prompts for each worker
+  ORCHESTRATION.md    shared by all three: run-folder rules, crew modes, worker
+                      preamble, handoffs, gate runs, git guard, resume, abort
+  CREW.md             shared model/tier/effort policy
+  LAYOUT.md           integration and slice worktrees (ship, ship-mini)
+  ROLES.md            ship's crew table and role prompts
   references/         procedures the phases follow
-  scripts/            check.sh (gates, ready), gate.sh, guard-git.sh, run-folder.sh
-  templates/          skeletons for every run file
+  scripts/            check.sh (every gate, ready for each skill), gate.sh,
+                      guard-git.sh, run-folder.sh
+  templates/          skeletons for ship's run files
 skills/qa/
   SKILL.md            QA orchestrator: intake, test plan, execute, report, re-test
-  CREW.md             QA's slice of the model/tier/effort policy
-  ORCHESTRATION.md    crew modes, Herdr recipes, gates, resume, abort for QA
-  ROLES.md            qa-planner and qa-runner prompts
-  scripts/            check.sh (ac, clean, report, qa, ready), gate.sh,
-                      guard-git.sh, run-folder.sh (the last three are copies of
-                      ship's, kept identical by CI)
-  templates/          brief, test-plan, qa-report, log, state.json
+  LAYOUT.md           the checkout under test
+  ROLES.md            qa-planner and qa-runner: crew table and prompts (ship uses them too)
+  templates/          brief, test-plan, qa-report, state.json
 skills/ship-mini/
   SKILL.md            the lighter orchestrator
-  ROLES.md            its smaller role table
+  ROLES.md            its crew table and additions to ship's prompts
   templates/          spec, acceptance, handoff, state.json that differ from ship's
 ```

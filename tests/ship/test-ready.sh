@@ -46,6 +46,9 @@ Approve — nothing blocking'
 done
 run 5 "$check_sh" ready "$run_dir" acceptance
 check "ship: acceptance waits for QA" 1 'qa-report.md \(absent\)'
+printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\n## Round 1\n| AC | Check | Result | Evidence |\n| AC-1 | a | PASS | `evidence/a.png` |\n' > "$run_dir/qa-report.md"
+run 5 "$check_sh" ready "$run_dir" acceptance
+check "ship: acceptance waits for a complete QA report, evidence included" 1 'evidence file evidence/a.png'
 
 new_run ship-mini
 sed -i.bak 's/^status: draft/status: done/' "$run_dir/brief.md"

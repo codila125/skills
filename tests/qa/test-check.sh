@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Gates in qa/scripts/check.sh.
+# QA gates in ship/scripts/check.sh, on a qa run.
 . "$(dirname "$0")/../lib.sh"
-check_sh="$SKILLS/qa/scripts/check.sh"
+check_sh="$SKILLS/ship/scripts/check.sh"
 
 new_report() {
   run_dir=$(fixture)

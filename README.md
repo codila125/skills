@@ -25,9 +25,9 @@ In Codex, mention `$ship`, `$ship-mini`, or `$qa`.
 
 ### Manual install
 
-Clone the repository and symlink the skills into your agent's skills folder. Keep
-`ship` and `ship-mini` together, because `ship-mini` reads files from `../ship`.
-`qa` stands alone.
+Clone the repository and symlink the skills into your agent's skills folder. Link
+all three side by side: each runs on its own, but they read each other's files
+through `../ship` and `../qa`.
 
 ```sh
 git clone https://github.com/codila125/skills ~/Developer/skills
@@ -65,8 +65,9 @@ and the [security policy](SECURITY.md) for reporting vulnerabilities. Every push
   or fewer, and that each skill has an `agents/openai.yaml`. It also checks that both
   marketplaces list the same plugins, that every plugin has a Claude and a Codex
   manifest, that all JSON parses, that relative Markdown links point to real files, and
-  that shell scripts are executable and have valid syntax, and that scripts copied
-  between skills (`SHARED_COPIES`) are identical.
+  that shell scripts are executable and have valid syntax. Between skills, it checks
+  that every `<ship>/…` or `<qa>/…` path a skill names exists, and that no sentence
+  of a dozen words or more appears in two skill files: each procedure has one owner.
 - **Shellcheck**: runs `shellcheck` at warning level on every `*.sh` in `plugins/`
   and `tests/`.
 - **Script tests**: runs [`tests/run.sh`](tests/run.sh) on Linux (bash 5) and on

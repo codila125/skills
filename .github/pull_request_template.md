@@ -19,4 +19,4 @@ before/after diff, or a few lines of pseudocode. -->
 - [ ] `python3 scripts/validate.py` and `tests/run.sh` pass locally
 - [ ] A bug fix comes with the test that failed before it
 - [ ] A change under `plugins/<plugin>/` raises its version in both manifests
-- [ ] Scripts copied between skills (`SHARED_COPIES`) are changed in every copy
+- [ ] Shared behaviour is changed in its owner skill, not copied (see CONTRIBUTING)

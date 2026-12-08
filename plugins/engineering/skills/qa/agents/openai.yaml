@@ -1,0 +1,4 @@
+interface:
+  display_name: "QA"
+  short_description: "QA a change against the running software with a cross-family crew"
+  default_prompt: "Use $qa to QA this branch against the running software."

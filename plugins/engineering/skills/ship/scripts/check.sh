@@ -5,7 +5,7 @@
 #   check.sh ac         <run> <file>...   every AC-n in brief.md is referenced
 #   check.sh clean      <run> <file>...   frontmatter: done, 0 blocking, 0 open
 #   check.sh acceptance <run>             every AC has a PASS row
-#   check.sh qa         <run>             no FAIL row, no open BLOCKING bug
+#   check.sh qa         <run>             no check whose latest round is FAIL, no open BLOCKING bug
 #   check.sh scope      <run> <slice> <changed-files-list>
 #                                         changed files stay inside the slice's
 #                                         Files list in plan.md
@@ -58,7 +58,22 @@ case "$kind" in
   qa)
     [ -f "$run/qa-report.md" ] || require "qa-report.md (absent)"
     if [ -f "$run/qa-report.md" ]; then
-      grep -qE '\|[[:space:]]*FAIL[[:space:]]*\|' "$run/qa-report.md" && require "no FAIL row in qa-report.md"
+      # Latest result per (AC, check) across rounds: a re-test round overrides
+      # only the checks it re-ran, so an earlier round's FAIL row stops
+      # counting once a later round passes the same check.
+      fails=$(awk -F'|' '
+        /^## Round /{inround=1; next}
+        /^## /{inround=0}
+        inround && NF > 4 && $2 ~ /AC-[0-9]+/ {
+          ac=$2; check=$3; res=$4
+          gsub(/^[ \t`]+|[ \t`]+$/, "", ac); gsub(/^[ \t]+|[ \t]+$/, "", check); gsub(/^[ \t`]+|[ \t`]+$/, "", res)
+          if (res == "PASS" || res == "FAIL") latest[ac SUBSEP check]=res
+        }
+        END { for (k in latest) if (latest[k] == "FAIL") { split(k, p, SUBSEP); print p[1] ": " p[2] } }
+      ' "$run/qa-report.md")
+      while read -r row; do
+        [ -n "$row" ] && require "PASS for $row in qa-report.md (latest round is FAIL)"
+      done <<< "$fails"
       grep -qE '\|[[:space:]]*`?BLOCKING`?[[:space:]]*\|' "$run/qa-report.md" && require "no open BLOCKING bug in qa-report.md"
     fi
     ;;

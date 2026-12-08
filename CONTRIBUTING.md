@@ -33,6 +33,23 @@ the commit-pinned GitHub Actions.
 
 3. Add a row for the skill to the plugin's README.
 
+## What goes in a skill folder
+
+Skill files hold instructions for the agent and nothing else. Credits, sources,
+licenses, and change history go in the plugin's `THIRD_PARTY_NOTICES.md`, with
+full license texts in the plugin's `licenses/` folder. `scripts/validate.py`
+fails on credit or license wording in a skill's Markdown. The one exception is a
+skill copied unchanged from elsewhere, which keeps its own `LICENSE.md` beside it.
+
+Procedure files in `skills/<skill>/references/`:
+
+- **Procedures only.** A body template belongs in `templates/`; a rule that fits
+  in one sentence belongs in `SKILL.md`. Keep every file under ~55 lines.
+- **One source of truth.** The phase says *when* to read a file; the file says
+  *how*. Never repeat a procedure in two places.
+- **Adapted, not mirrored.** When a source changes upstream, take the idea, not
+  the diff, and update `THIRD_PARTY_NOTICES.md` if what was taken changes.
+
 ## Add a plugin
 
 1. Create `plugins/<plugin>/` with a `skills/` folder.

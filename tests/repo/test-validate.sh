@@ -58,6 +58,15 @@ check "validate: a SKILL.md phase list matches check.sh" 1 'phases `intake execu
 c=$(copy); printf '{' > "$c/$E/qa/templates/state.json"; validate "$c"
 check "validate: JSON files parse" 1 'invalid JSON'
 
+c=$(copy); printf '{"' > "$c/plugins/engineering/plugin.json"; validate "$c"
+check "validate: the portable manifest parses" 1 'invalid JSON'
+
+c=$(copy); rm "$c/plugins/engineering/plugin.json"; validate "$c"
+check "validate: every plugin has a portable plugin.json" 1 'missing plugin.json \\(portable Agent Plugins manifest\\)'
+
+c=$(copy); sed -i.bak 's/"version": "1.6.0"/"version": "1.5.0"/' "$c/plugins/engineering/plugin.json"; rm "$c/plugins/engineering/plugin.json.bak"; validate "$c"
+check "validate: the portable manifest's version matches the others" 1 "version must match .claude-plugin/plugin.json \('1.6.0'\\)"
+
 c=$(copy); chmod -x "$c/$E/ship/scripts/gate.sh"; validate "$c"
 check "validate: scripts are executable" 1 'gate.sh: shell script is not executable'
 
@@ -82,8 +91,12 @@ r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"; commit "$r"; bump "$r"
 check "version-bump: a skill change without a bump fails" 1 'plugins/engineering: 1 file\(s\) changed but version is still'
 
 r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"
+set_version "$r" .claude-plugin/plugin.json 99.0.0; set_version "$r" .codex-plugin/plugin.json 99.0.0; set_version "$r" plugin.json 99.0.0; commit "$r"; bump "$r"
+check "version-bump: a bump in all three manifests passes" 0 'ok plugins/engineering: .* -> 99.0.0'
+
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"
 set_version "$r" .claude-plugin/plugin.json 99.0.0; set_version "$r" .codex-plugin/plugin.json 99.0.0; commit "$r"; bump "$r"
-check "version-bump: a bump in both manifests passes" 0 'ok plugins/engineering: .* -> 99.0.0'
+check "version-bump: a portable manifest left behind fails" 1 'manifests disagree'
 
 r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"
 set_version "$r" .claude-plugin/plugin.json 99.0.0; commit "$r"; bump "$r"

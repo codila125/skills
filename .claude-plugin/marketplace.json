@@ -2,20 +2,25 @@
   "name": "codila125",
   "description": "Agent skills by codila125",
   "owner": {
-    "name": "codila125"
+    "name": "codila125",
+    "url": "https://github.com/codila125"
   },
   "plugins": [
     {
       "name": "codila125-engineering",
       "source": "./plugins/engineering",
-      "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
-      "category": "Engineering"
+      "description": "Take a request from idea to delivered software through an orchestrated crew of agents, or QA or review work that already exists",
+      "displayName": "Engineering",
+      "category": "Engineering",
+      "tags": ["orchestration", "delivery", "tdd", "code-review", "qa"]
     },
     {
       "name": "codila125-learning",
       "source": "./plugins/learning",
-      "description": "Learn a topic to mastery with a strict Socratic tutor",
-      "category": "Education"
+      "description": "Learn a topic to mastery with a strict Socratic tutor: diagnostic placement, a skill map, spaced review, and a final assessment",
+      "displayName": "Learning",
+      "category": "Education",
+      "tags": ["tutoring", "socratic", "learning", "mastery"]
     }
   ]
 }

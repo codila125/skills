@@ -24,6 +24,7 @@ CLAUDE_KEYS = {"when_to_use", "argument-hint", "arguments", "disable-model-invoc
                "background", "hooks", "paths", "shell"}
 KNOWN_KEYS = SPEC_KEYS | CLAUDE_KEYS
 COMPATIBILITY_MAX = 500
+AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 OPENAI_YAML_KEYS = ("display_name", "short_description", "default_prompt")
 # Skill files hold instructions only; credits live in THIRD_PARTY_NOTICES.md.
 CREDIT_RE = re.compile(r"(?i)\b(adapted from|adapts?\s+`|copied (unchanged )?from|copyright|licen[cs]ed under|apache[- ]2|mit[- ]licen[cs]ed|provenance)")
@@ -122,10 +123,14 @@ def check_links(md_path):
 
 
 def check_plugin(plugin_dir, name):
+    manifests = {}
     for kind in (".claude-plugin", ".codex-plugin"):
-        manifest = load_json(os.path.join(plugin_dir, kind, "plugin.json"))
+        path = os.path.join(plugin_dir, kind, "plugin.json")
+        manifest = load_json(path)
         if manifest and manifest.get("name") != name:
-            err(os.path.join(plugin_dir, kind, "plugin.json"), f"name must be '{name}'")
+            err(path, f"name must be '{name}'")
+        manifests[kind] = manifest or {}
+    check_portable_manifest(plugin_dir, name, manifests[".claude-plugin"])
     skills_root = os.path.join(plugin_dir, "skills")
     if not os.path.isdir(skills_root):
         err(plugin_dir, "plugin has no skills/ folder")
@@ -134,6 +139,25 @@ def check_plugin(plugin_dir, name):
         path = os.path.join(skills_root, entry)
         if os.path.isdir(path):
             check_skill(path)
+
+
+def check_portable_manifest(plugin_dir, name, claude):
+    """The root plugin.json is the portable Agent Plugins manifest. Three
+    manifests describing one plugin drift, so the shared fields must agree."""
+    path = os.path.join(plugin_dir, "plugin.json")
+    if not os.path.isfile(path):
+        err(plugin_dir, "missing plugin.json (portable Agent Plugins manifest)")
+        return
+    portable = load_json(path)
+    if not portable:
+        return
+    if portable.get("$schema") != AGENT_PLUGINS_SCHEMA:
+        err(path, f"$schema must be {AGENT_PLUGINS_SCHEMA}")
+    if portable.get("name") != name:
+        err(path, f"name must be '{name}'")
+    for key in ("version", "description"):
+        if portable.get(key) != claude.get(key):
+            err(path, f"{key} must match .claude-plugin/plugin.json ('{claude.get(key)}')")
 
 
 def check_marketplaces():

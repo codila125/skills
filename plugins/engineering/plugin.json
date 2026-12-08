@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "codila125-engineering",
+  "version": "1.7.0",
+  "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
+  "author": {
+    "name": "codila125"
+  },
+  "repository": "https://github.com/codila125/skills",
+  "license": "MIT",
+  "skills": "./skills/"
+}

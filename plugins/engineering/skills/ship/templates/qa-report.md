@@ -26,7 +26,9 @@ Result is `PASS` or `FAIL`.
 
 ## Rounds
 
-Append later rounds as `## Round 2`, keeping earlier rounds intact.
+Append later rounds as `## Round 2`, keeping earlier rounds intact. A later
+round's row overrides the same AC and check in an earlier round, and a fixed
+bug's status changes from `BLOCKING` to `fixed` in place.
 
 ## Defaults
 

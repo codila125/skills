@@ -23,6 +23,18 @@ check "validate: frontmatter name must equal the folder" 1 "frontmatter name 'q-
 c=$(copy); rm "$c/$E/qa/agents/openai.yaml"; validate "$c"
 check "validate: every skill has agents/openai.yaml" 1 'missing agents/openai.yaml'
 
+c=$(copy); sed -i.bak 's/^disable-model-invocation: true$/disable-model-invocataion: true/' "$c/$E/qa/SKILL.md"; rm "$c/$E/qa/SKILL.md.bak"; validate "$c"
+check "validate: a misspelled frontmatter key is an error" 1 "unknown frontmatter key 'disable-model-invocataion'"
+
+c=$(copy); pad=$(printf 'x%.0s' {1..501}); sed -i.bak "s/^compatibility: .*/compatibility: $pad/" "$c/$E/qa/SKILL.md"; rm "$c/$E/qa/SKILL.md.bak"; validate "$c"
+check "validate: compatibility stays inside the spec's 500 chars" 1 'compatibility is 501 chars'
+
+c=$(copy); sed -i.bak '/^  default_prompt:/d' "$c/$E/qa/agents/openai.yaml"; rm "$c/$E/qa/agents/openai.yaml.bak"; validate "$c"
+check "validate: openai.yaml names every interface key" 1 'interface.default_prompt is missing'
+
+c=$(copy); sed -i.bak 's/^  default_prompt: .*/  default_prompt: "Use $ship to do this."/' "$c/$E/qa/agents/openai.yaml"; rm "$c/$E/qa/agents/openai.yaml.bak"; validate "$c"
+check "validate: openai.yaml's prompt names its own skill" 1 'interface.default_prompt must name the skill as \$qa'
+
 c=$(copy); printf '\nRead `<ship>/references/nope.md`.\n' >> "$c/$E/qa/SKILL.md"; validate "$c"
 check "validate: a <skill>/ path must exist" 1 '<ship>/references/nope.md does not exist'
 

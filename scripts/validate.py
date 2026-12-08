@@ -15,6 +15,16 @@ import sys
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+# Every frontmatter key a skill may use: the Agent Skills spec's set, plus the
+# Claude Code fields documented beside it. A misspelled key is silently ignored
+# by every runtime, so an unknown one is an error here.
+SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+CLAUDE_KEYS = {"when_to_use", "argument-hint", "arguments", "disable-model-invocation",
+               "user-invocable", "disallowed-tools", "model", "effort", "context", "agent",
+               "background", "hooks", "paths", "shell"}
+KNOWN_KEYS = SPEC_KEYS | CLAUDE_KEYS
+COMPATIBILITY_MAX = 500
+OPENAI_YAML_KEYS = ("display_name", "short_description", "default_prompt")
 # Skill files hold instructions only; credits live in THIRD_PARTY_NOTICES.md.
 CREDIT_RE = re.compile(r"(?i)\b(adapted from|adapts?\s+`|copied (unchanged )?from|copyright|licen[cs]ed under|apache[- ]2|mit[- ]licen[cs]ed|provenance)")
 errors = []
@@ -65,13 +75,39 @@ def check_skill(skill_dir):
         err(skill_md, f"frontmatter name '{fm.get('name')}' must equal folder name '{name}'")
     if not NAME_RE.match(name) or len(name) > 64:
         err(skill_md, f"name '{name}' must be lowercase-hyphenated, 64 chars max")
+    for key in fm:
+        if key not in KNOWN_KEYS:
+            err(skill_md, f"unknown frontmatter key '{key}' (allowed: {' '.join(sorted(KNOWN_KEYS))})")
     desc = fm.get("description", "")
     if not desc:
         err(skill_md, "frontmatter needs a non-empty description")
     elif len(desc) > 1024:
         err(skill_md, f"description is {len(desc)} chars; max is 1024")
-    if not os.path.isfile(os.path.join(skill_dir, "agents", "openai.yaml")):
+    compat = fm.get("compatibility", "")
+    if len(compat) > COMPATIBILITY_MAX:
+        err(skill_md, f"compatibility is {len(compat)} chars; the Agent Skills spec allows {COMPATIBILITY_MAX}")
+    check_openai_yaml(skill_dir, name)
+
+
+def check_openai_yaml(skill_dir, name):
+    """Codex reads the display metadata from agents/openai.yaml; a missing key
+    or a prompt that names another skill leaves the skill unusable there."""
+    path = os.path.join(skill_dir, "agents", "openai.yaml")
+    if not os.path.isfile(path):
         err(skill_dir, "missing agents/openai.yaml (Codex display metadata)")
+        return
+    with open(path) as f:
+        text = f.read()
+    if not re.search(r"^interface:\s*$", text, re.M):
+        err(path, "needs a top-level 'interface:' block")
+        return
+    fields = dict(re.findall(r"^  ([a-z_]+):\s*(.*)$", text, re.M))
+    for key in OPENAI_YAML_KEYS:
+        if not fields.get(key, "").strip():
+            err(path, f"interface.{key} is missing")
+    prompt = fields.get("default_prompt", "")
+    if prompt.strip() and f"${name}" not in prompt:
+        err(path, f"interface.default_prompt must name the skill as ${name}")
 
 
 def check_links(md_path):

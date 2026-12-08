@@ -22,7 +22,9 @@ the commit-pinned GitHub Actions.
    ---
    ```
 
-2. Add `plugins/<plugin>/skills/<skill-name>/agents/openai.yaml` for Codex:
+2. Add `plugins/<plugin>/skills/<skill-name>/agents/openai.yaml` for Codex.
+   `scripts/validate.py` checks all three keys, and that `default_prompt` names
+   the skill as `$<skill-name>`:
 
    ```yaml
    interface:
@@ -32,6 +34,22 @@ the commit-pinned GitHub Actions.
    ```
 
 3. Add a row for the skill to the plugin's README.
+
+Frontmatter keys come from two lists, and `scripts/validate.py` fails on any other
+key, so a misspelled one cannot be ignored silently at runtime:
+
+- **The [Agent Skills](https://agentskills.io) spec**: `name`, `description`,
+  `license`, `compatibility` (500 characters max), `metadata`, `allowed-tools`.
+- **Claude Code**, documented in its skill reference: `when_to_use`,
+  `argument-hint`, `arguments`, `disable-model-invocation`, `user-invocable`,
+  `disallowed-tools`, `model`, `effort`, `context`, `agent`, `background`,
+  `hooks`, `paths`, `shell`.
+
+A skill that uses a Claude Code key is not uploadable to claude.ai, the Skills API,
+or `package_skill.py`, which accept the spec's fields only: the four orchestrators
+need `disable-model-invocation`, so they ship as plugins.
+`uvx --from skills-ref agentskills validate <skill-folder>` is the reference check.
+It reports the Claude Code keys as unexpected, by design.
 
 ## What goes in a skill folder
 

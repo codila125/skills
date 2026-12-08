@@ -10,7 +10,7 @@ set -uo pipefail
 
 target="$*"
 stdin_text=""
-if [ ! -t 0 ]; then stdin_text=$(cat); fi
+if [ "$#" -eq 0 ]; then stdin_text=$(cat); fi
 haystack="$target $stdin_text"
 
 blocked=(
@@ -26,7 +26,7 @@ blocked=(
 )
 
 for pattern in "${blocked[@]}"; do
-  if printf '%s' "$haystack" | grep -qE "$pattern"; then
+  if grep -qE "$pattern" <<< "$haystack"; then
     printf 'BLOCKED: this command matches "%s". The orchestrator owns push, merge, and history.\n' "$pattern" >&2
     exit 2
   fi

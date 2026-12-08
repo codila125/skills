@@ -10,7 +10,7 @@ set -uo pipefail
 
 target="$*"
 stdin_text=""
-if [ ! -t 0 ]; then stdin_text=$(cat); fi
+if [ "$#" -eq 0 ]; then stdin_text=$(cat); fi
 haystack="$target $stdin_text"
 
 blocked=(

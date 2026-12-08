@@ -4,7 +4,7 @@
 check_sh="$SKILLS/ship/scripts/check.sh"
 
 run_dir=$(fixture)
-printf '{\n  "skill": "qa"\n}\n' > "$run_dir/state.json"
+printf '{\n  "request": "r",\n  "skill": "qa",\n  "status": "running",\n  "phase": "intake"\n}\n' > "$run_dir/state.json"
 printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\n| AC-1 | a |\n' > "$run_dir/brief.md"
 run 5 "$check_sh" ready "$run_dir" execute
 check "execute waits for the test plan" 1 'test-plan.md \(absent\)'

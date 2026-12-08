@@ -5,7 +5,7 @@ check_sh="$SKILLS/ship/scripts/check.sh"
 
 new_run() {   # new_run <skill>
   run_dir=$(fixture)
-  printf '{\n  "request": "r",\n  "skill": "%s",\n  "status": "running"\n}\n' "$1" > "$run_dir/state.json"
+  printf '{\n  "request": "r",\n  "skill": "%s",\n  "status": "running",\n  "phase": "preflight"\n}\n' "$1" > "$run_dir/state.json"
   printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\n| AC-1 | a |\n' > "$run_dir/brief.md"
 }
 done_file() {   # done_file <name> [body]

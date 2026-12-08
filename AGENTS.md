@@ -38,15 +38,14 @@ restated triads; delete any sentence that changes nothing. Procedures go in
 ## Before a commit
 
 ```bash
-python3 scripts/validate.py
-bash tests/run.sh
-BASH_BIN=/bin/bash bash tests/run.sh
-shellcheck -S warning $(git ls-files '*.sh')
-python3 scripts/check-version-bump.py main
-claude plugin validate plugins/<plugin>
+scripts/ci.sh
 ```
 
+It is CI's own entry point; `scripts/ci.sh <step>` runs one step.
+
 - A script change or bug fix lands with its test in `tests/<skill>/`.
+- A template change keeps `tests/contract/test-templates.sh` green: the gates
+  must still read every heading, column, and frontmatter key they check.
 - Any change under `plugins/<plugin>/` except its README raises `version` in both
   of its manifests.
 - A new skill gets `agents/openai.yaml`, a row in its plugin README, and both

@@ -62,14 +62,14 @@ Procedure files in `skills/<skill>/references/`:
 ## Before you push
 
 ```sh
-python3 scripts/validate.py
-tests/run.sh
-BASH_BIN=/bin/bash tests/run.sh   # on macOS: the bash 3.2 the skills promise to support
-claude plugin validate .
+scripts/ci.sh
 ```
 
-CI runs these, plus shellcheck at warning level, the script tests on Linux and on
-macOS's bash 3.2, and, on pull requests, the version bump check below. To block
+It runs every check CI runs: `validate.py`, shellcheck at warning level, the
+script and template-contract tests (on macOS also under the bash 3.2 the skills
+promise to support), the version bump check below, and `claude plugin validate`.
+`scripts/ci.sh <step>` runs one step. CI calls the same script, one step per job,
+on pinned runner images and the shellcheck version `ci.sh` names. To block
 merging when a check fails, mark the `Validate skills` jobs as required status
 checks in the branch protection rule for `main`.
 

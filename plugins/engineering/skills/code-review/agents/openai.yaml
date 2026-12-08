@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Review"
+  short_description: "Review a change on four dimensions with a cross-family pair of reviewers"
+  default_prompt: "Use $code-review to review this branch."

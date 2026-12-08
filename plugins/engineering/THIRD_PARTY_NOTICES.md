@@ -30,14 +30,14 @@ MIT License · Copyright (c) 2026 Lauren Tan ·
 
 Ideas, not text, in `skills/ship/SKILL.md`: the plan's **frontier** (slices
 whose blockers are done build in parallel), the per-slice **scope check**, and
-the orchestrator as **lead judge** of review findings. `ship-mini` and `qa`
-inherit them from `ship`.
+the orchestrator as **lead judge** of review findings. `ship-mini`, `qa`, and
+`code-review` inherit them from `ship`.
 
 ## Anthropic
 
 Apache License 2.0 · [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)
 
-`skills/ship/references/code-review.md` combines two Anthropic skills:
+`skills/code-review/references/code-review.md` combines two Anthropic skills:
 
 | Source | Taken |
 |--------|-------|
@@ -50,5 +50,5 @@ comes from the run's `brief.md`; a blocking finding needs a written basis (a
 failure scenario, a quoted repo rule, or a missed acceptance criterion); the
 orchestrator, as lead judge, does the per-finding check instead of separate
 verifier agents; and severity drives `check.sh review`, the merge gate. The
-template `skills/ship/templates/review.md` and the reviewer prompts in
-`skills/ship/ROLES.md` follow from these changes.
+template `skills/code-review/templates/review.md` and the reviewer prompts in
+`skills/code-review/ROLES.md` follow from these changes.

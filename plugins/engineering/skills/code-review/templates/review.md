@@ -20,7 +20,7 @@ is `open`. Status is `open`, `fixed` (a later round saw the fix), or `rejected`
 place; a later round adds rows with its own Round number.
 
 Every row needs a Basis: a failure scenario (input or state → wrong result), a
-quoted repo rule with its file, or the `spec.md` line an AC misses. A finding
+quoted repo rule with its file, or the line an AC misses (`spec.md`, else `brief.md`). A finding
 without one belongs under Suggestions.
 
 | # | File | Line | Issue and fix expected | Severity | Dimension | Basis | AC | Round | Status |

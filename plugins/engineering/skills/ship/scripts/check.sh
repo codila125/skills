@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mechanical gates for ship, ship-mini, and qa runs. Every check reads run files and reports one
+# Mechanical gates for ship, ship-mini, qa, and code-review runs. Every check reads run files and reports one
 # MISSING line per failure, so a gate is an exit code instead of a judgement.
 #
 #   check.sh ac         <run> <file>...   every AC-n in brief.md is referenced
@@ -7,6 +7,8 @@
 #   check.sh review     <run> <file>...   a review is done, has no open critical
 #                                         issue, declares blocking truly, and
 #                                         its Verdict is Approve
+#   check.sh reviewed   <run> <file>...   a review is complete: done, blocking
+#                                         declared truly, and it has a Verdict
 #   check.sh acceptance <run>             every AC has a PASS row
 #   check.sh report     <run>             qa-report.md is complete: done, 0 open,
 #                                         blocking count true, evidence files exist
@@ -21,7 +23,7 @@
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|review|acceptance|report|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -67,13 +69,13 @@ case "$kind" in
       grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"
     done
     ;;
-  review)
+  review|reviewed)
     shift 2
     [ "$#" -gt 0 ] || usage
     for file in "$@"; do
       if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
       grep -qE '^status: *done' "$run/$file" || require "status: done in $file"
-      grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"
+      [ "$kind" = review ] && { grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"; }
       # Open critical issues: rows of the Critical issues table whose last
       # cell (Status) is open. Fixed and rejected rows stay on record.
       open_ids=$(awk -F'|' '
@@ -87,8 +89,15 @@ case "$kind" in
       [ -n "$open_ids" ] && open_count=$(printf '%s\n' "$open_ids" | wc -l | tr -d ' ')
       declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$run/$file")
       [ "$declared" = "$open_count" ] || require "blocking: $open_count in $file (declares $declared)"
-      [ "$open_count" = "0" ] || require "no open critical issue in $file (open: $(printf '%s' "$open_ids" | tr '\n' ' '))"
       verdict=$(awk '/^## Verdict/{f=1; next} /^## /{f=0} f && NF {print; exit}' "$run/$file")
+      if [ "$kind" = reviewed ]; then
+        case "$verdict" in
+          Approve*|"Request Changes"*|"Needs Discussion"*) ;;
+          *) require "a Verdict in $file (Approve, Request Changes, or Needs Discussion)" ;;
+        esac
+        continue
+      fi
+      [ "$open_count" = "0" ] || require "no open critical issue in $file (open: $(printf '%s' "$open_ids" | tr '\n' ' '))"
       case "$verdict" in
         Approve*) ;;
         "") require "a Verdict in $file" ;;
@@ -183,6 +192,8 @@ case "$kind" in
         order="intake spec build review acceptance delivery" ;;
       qa)
         order="intake plan execute report" ;;
+      code-review)
+        order="intake review report" ;;
       *) echo "check.sh: no phase order for skill ${skill}" >&2; exit 2 ;;
     esac
     case " $order " in *" $phase "*) ;; *) echo "check.sh: ${skill:-ship} has no phase $phase (phases: $order)" >&2; exit 2 ;; esac
@@ -210,6 +221,7 @@ case "$kind" in
         ship:plan)       sub ac plan.md ;;
         ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md ;;
         *:build)         slices_done ;;
+        code-review:review) sub reviewed review-primary.md review-cross.md ;;
         *:review)        sub review review-primary.md review-cross.md ;;
         ship:qa)         sub report; sub qa ;;
         qa:plan)         sub ac test-plan.md; sub clean test-plan.md ;;

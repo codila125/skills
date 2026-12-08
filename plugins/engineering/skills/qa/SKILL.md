@@ -11,7 +11,7 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt 
 
 Bugs leave this skill as report rows; fixing them is the user's next move, or a `ship` run's.
 
-`<qa>` is this folder; `<ship>` is the ship skill beside it. Before step 2, read `<ship>/ORCHESTRATION.md` and [`LAYOUT.md`](LAYOUT.md).
+`<qa>` is this folder; `<ship>` is the ship skill beside it. Before step 2, read `<ship>/ORCHESTRATION.md` and `<ship>/LAYOUT.md`.
 
 ## The run folder
 
@@ -56,7 +56,7 @@ Done when: `brief.md` has a target, AC IDs, environment, severity bar, grants, a
 
 ## 2. Set up
 
-Prepare the checkout under test, move the run folder into it, and open the gate pane, as [`LAYOUT.md`](LAYOUT.md) describes.
+Prepare the checkout under test, move the run folder into it, and open the gate pane, as `<ship>/LAYOUT.md` describes.
 
 Done when: the checkout under test is ready, the run folder sits in it, and the gate pane exists.
 
@@ -80,7 +80,7 @@ Gate: `check.sh ac <run> qa-report.md` and `check.sh report <run>` are green —
 
 ## 5. Report (the user's second touchpoint)
 
-Report in a few lines: the **verdict**, the AC table (AC → PASS/FAIL → evidence path), each `BLOCKING` bug with its one-line reproduction, the count of `open` bugs below the bar, the defaults you chose, and the path to `qa-report.md`. Post it as a PR comment only when the brief grants it.
+Report in a few lines: the **verdict**, the AC table (AC → PASS/FAIL → evidence path), each `BLOCKING` bug with its one-line reproduction, the count of `open` bugs below the bar, the defaults you chose, and the path to `qa-report.md`.
 
 Close with what the run taught: if the runner had to improvise how to launch or drive the app, the repo needs a **verification entry point** (launch, doctor, drive, prove) — name it concretely as the top retro item. Apply nothing from the retro without the user's ok.
 

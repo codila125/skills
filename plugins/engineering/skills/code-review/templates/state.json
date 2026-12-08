@@ -1,0 +1,14 @@
+{
+  "request": "<the user's request, verbatim>",
+  "skill": "code-review",
+  "status": "running",
+  "phase": "preflight",
+  "mode": null,
+  "target": { "kind": "<branch|pr>", "ref": null, "base_ref": null },
+  "merge_base": null,
+  "worktree": null,
+  "rounds": { "review": 0 },
+  "verdict": null,
+  "blockers": [],
+  "defaults": []
+}

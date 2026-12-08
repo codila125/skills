@@ -1,10 +1,9 @@
 # Orchestration
 
 How every orchestrated skill in this plugin runs a crew — `ship`, `ship-mini`,
-and `qa`. Each skill's `SKILL.md` holds its phases and points here for the
+`qa`, and `code-review`. Each skill's `SKILL.md` holds its phases and points here for the
 mechanics; its `ROLES.md` holds its crew table and role prompts; a `LAYOUT.md`
-holds where its work happens — `<ship>/LAYOUT.md` for ship and ship-mini,
-`<qa>/LAYOUT.md` for qa.
+holds where its work happens — `<ship>/LAYOUT.md` for all of them.
 
 The installed `herdr` binary is the authority for syntax. If a command here
 fails, run `herdr <group>` to print its real usage before improvising.
@@ -15,8 +14,9 @@ fails, run `herdr <group>` to print its real usage before improvising.
 |-------------|-------|
 | `<ship>` | the `ship` skill folder: this file, `CREW.md`, `scripts/`, `references/`, and the shared templates |
 | `<qa>` | the `qa` skill folder: the QA roles and templates |
+| `<code-review>` | the `code-review` skill folder: the reviewer roles, the review procedure, and its template |
 | `<skill>` | the folder of the skill you are running |
-| `<runs>` | its run-folder name: `.ship` for ship and ship-mini, `.qa` for qa |
+| `<runs>` | its run-folder name: `.ship` for ship and ship-mini, `.qa` for qa, `.code-review` for code-review |
 | `<run>` | this run's folder, `<runs>/<slug>/`, as an absolute path |
 
 Resolve a sibling skill once, through the real path so a symlinked install
@@ -200,6 +200,9 @@ before prompting anything, and close panes left over from a dead session.
 - Anything touching files outside the worktree, installing a global, signing in
   with a real credential, or acting past the grants: treat it as a blocker,
   never approve.
+
+A report — a QA verdict, a review — leaves the run folder only where the
+brief's report grants allow, such as a comment on the PR.
 
 ## Blockers and defaults
 

@@ -2,20 +2,21 @@
 name: ship-mini
 description: Lighter ship — take one request from idea to delivered software with a smaller crew (architect, builders, two reviewers) and no QA phase; tests and reviews are the only proof.
 disable-model-invocation: true
-compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, layout, scripts, references, and the shared templates live there. Same runtime needs as ship.
+compatibility: Needs the ship and code-review skills installed beside it (../ship, ../code-review) — orchestration, crew policy, layout, scripts, references, the shared templates, and the reviewers live there. Same runtime needs as ship.
 ---
 
 You are the **orchestrator**. The user hands you one request; you return a **delivered** result: built, reviewed, accepted against its criteria, and handed over through the delivery channel the user chose. The user speaks twice: at **intake**, and at **handoff**. Between those, the work runs **hands-off**.
 
 This is `ship` with two phases cut: no researcher (the architect researches inside the spec) and no QA (nothing drives the running software). The **proof** of each acceptance criterion is a test the spec names and a green gate log. Say so plainly at handoff.
 
-`<skill>` is this folder; `<ship>` is the ship skill beside it. Before step 2, read `<ship>/ORCHESTRATION.md` and `<ship>/LAYOUT.md`. Roles are in [`ROLES.md`](ROLES.md); steps that say "as ship" follow `<ship>/SKILL.md`.
+`<skill>` is this folder; `<ship>` and `<code-review>` are the skills beside it. Before step 2, read `<ship>/ORCHESTRATION.md` and `<ship>/LAYOUT.md`. Roles are in [`ROLES.md`](ROLES.md); steps that say "as ship" follow `<ship>/SKILL.md`.
 
 | Need | Where |
 |------|-------|
-| Procedures (grilling, tdd, code-review, diagnosing-bugs, prototype, domain-modeling, wizard) | `<ship>/references/` |
+| Procedures (grilling, tdd, diagnosing-bugs, prototype, domain-modeling, wizard) | `<ship>/references/` |
+| Reviewers, review procedure, `review` template | `<code-review>/` |
 | Gates and run folders | `<ship>/scripts/` |
-| Templates `brief`, `plan`, `review`, `log` | `<ship>/templates/` |
+| Templates `brief`, `plan`, `log` | `<ship>/templates/` |
 | Templates `spec`, `acceptance`, `handoff`, `state.json` | `<skill>/templates/` — these differ from ship's |
 
 ## The run folder

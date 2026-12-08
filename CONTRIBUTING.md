@@ -89,8 +89,9 @@ owner, and other skills point to the owner instead of keeping a copy:
 |-------|------|
 | `ship` | orchestration (`ORCHESTRATION.md`), crew policy (`CREW.md`), worktree layout, `scripts/`, `references/`, the shared templates |
 | `qa` | the QA roles and the `test-plan` and `qa-report` templates |
+| `code-review` | the reviewer roles, the review procedure, the lead-judge step, and the `review` template |
 
-A skill names another skill's file as `<ship>/…` or `<qa>/…` and says so in its
+A skill names another skill's file as `<ship>/…`, `<qa>/…`, or `<code-review>/…` and says so in its
 `compatibility` line. `scripts/validate.py` fails when such a path does not
 exist, and when a sentence of a dozen words or more appears in two skill files
 (templates aside). Fix that by keeping the sentence in its owner and pointing to

@@ -29,7 +29,13 @@ open-questions: 0
 - Platforms: <…>
 - Gates: <the repo's own names and commands — `<name>` `<command>`, repeated; not a fixed set>
 - Absent gates: <a gate the repo does not have, recorded as `none`: …>
+- Run: <verification entry point, or the run command>
 - Protected: <files, config, or dependencies that need permission to touch>
+
+## Severity bar
+
+`BLOCKING` QA bug: <default: any failed AC check, data loss, a crash, a security hole>.
+Everything else is `open`. A run with no QA phase writes `none`.
 
 ## Delivery grants
 

@@ -1,11 +1,57 @@
-# Orchestration reference
+# Orchestration
 
-Consulted on demand by the `ship` orchestrator: crew modes, Herdr recipes, gate
-runs, resume, approvals, abort. The steps themselves live in
-[`SKILL.md`](SKILL.md).
+How every orchestrated skill in this plugin runs a crew — `ship`, `ship-mini`,
+and `qa`. Each skill's `SKILL.md` holds its phases and points here for the
+mechanics; its `ROLES.md` holds its crew table and role prompts; a `LAYOUT.md`
+holds where its work happens — `<ship>/LAYOUT.md` for ship and ship-mini,
+`<qa>/LAYOUT.md` for qa.
 
 The installed `herdr` binary is the authority for syntax. If a command here
 fails, run `herdr <group>` to print its real usage before improvising.
+
+## Paths
+
+| Placeholder | Means |
+|-------------|-------|
+| `<ship>` | the `ship` skill folder: this file, `CREW.md`, `scripts/`, `references/`, and the shared templates |
+| `<qa>` | the `qa` skill folder: the QA roles and templates |
+| `<skill>` | the folder of the skill you are running |
+| `<runs>` | its run-folder name: `.ship` for ship and ship-mini, `.qa` for qa |
+| `<run>` | this run's folder, `<runs>/<slug>/`, as an absolute path |
+
+Resolve a sibling skill once, through the real path so a symlinked install
+still finds it — `cd "$(cd <skill> && pwd -P)/../<name>" && pwd` — and use the
+absolute result in every command and worker prompt.
+
+## Run-folder rules
+
+The run folder is the single source of truth and the resume point. Three rules
+make it machine-checkable; every file and phase obeys them:
+
+1. **IDs.** Acceptance criteria are `AC-1` … `AC-n` in `brief.md`. Every later
+   file names the ones it covers; `check.sh ac` finds a criterion a file misses.
+2. **Headers.** Every run file except `state.json` starts from its template's
+   `status` / `blocking` / `open-questions` frontmatter, kept true at all times.
+   Update `state.json` on every transition. After any context loss, rebuild from
+   `state.json`, `brief.md`, and `plan.md` when it exists — never from memory.
+3. **Phase entry.** Before starting a phase, run
+   `<ship>/scripts/check.sh ready <run> <phase>`. Green means every earlier gate
+   still holds; each `MISSING` line names what to go back for. A phase never
+   starts on a red `ready`, whatever `state.json` or memory says.
+
+The user's "go" at intake is recorded as `status: done` in `brief.md`; that is
+what `ready` reads.
+
+## Repo commands
+
+At preflight, find how the repo proves itself. Its **verification entry point**
+comes first: a `verify-*` skill, `scripts/verify.sh`, or a doctor/launch command
+that brings the app up and drives it — it encodes how to launch and prove, which
+no manifest carries. Then its own gate commands, whatever its build tool calls
+them (a JS repo usually has typecheck, lint, test, build; Go has vet and test;
+Rust has clippy and fmt), and its run command, from the manifest
+(`package.json` scripts, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`)
+or its docs. A command the repo lacks is recorded as `none`, never invented.
 
 ## Crew modes
 
@@ -14,69 +60,32 @@ Pick the first mode the environment supports; record it in `state.json` and
 
 | Mode | When | How |
 |------|------|-----|
-| `herdr` | `test "${HERDR_ENV:-}" = 1` passes | Worker agents in panes, as below |
-| `subagents` | the agent has a subagent/task dispatch tool | One dispatch per role, given the role section of [`ROLES.md`](ROLES.md), `brief.md`, and its input files; the orchestrator writes the returned text to the run file |
-| `sequential` | neither exists | One role at a time in this context: read that role's section, do the work, write its file, then move on |
+| `herdr` | `test "${HERDR_ENV:-}" = 1` passes | worker agents in panes, as below |
+| `subagents` | the agent has a subagent/task dispatch tool | one dispatch per role, given its prompt, `brief.md`, and its input files, on the role's model and effort where the tool accepts them; the orchestrator writes the returned text to the run file |
+| `sequential` | neither exists | one role at a time in this context: read its prompt, do the work, write its file, then move on |
 
-`sequential` loses cross-family independence. Keep the one place it matters:
-write `test-plan.md` before reading `spec.md`, and review from the diff plus
-`spec.md`, not from memory of writing it.
+`sequential` loses cross-family independence. Keep the two places it matters
+most: write the test plan before reading the spec or the diff, and review from
+the diff and `spec.md`, not from memory of writing the code.
 
-## Layout
+## Worker preamble
 
-Create the branch and the worktree from the **repo root**, wherever the session
-started, then read the JSON it returns for the workspace id, root pane id, and
-path:
+Every role prompt opens with this, with the placeholders filled:
 
-```bash
-repo=$(git rev-parse --show-toplevel)
-herdr worktree create --cwd "$repo" --branch <type>/<slug> --base <base_ref> \
-  --label <slug> --trust-repository --no-focus
 ```
-
-`--trust-repository` is not optional: without it the first worker stops on a
-repository-trust dialog. Record `base_ref`, `merge_base`
-(`git -C <worktree> merge-base <base_ref> HEAD`), `worktree`, and `branch` in
-`state.json`.
-
-Inside the worktree workspace, use three kinds of pane:
-
-| Pane | Holds | Notes |
-|------|-------|-------|
-| `gates` | a plain shell, never an agent | gates and merges run here and only here; created with `--cwd <worktree>`, which carries the integration branch |
-| one pane per role | that role's agent | closed when the phase ends |
-
-```bash
-herdr tab create --workspace <workspace> --cwd <worktree> --label gates --no-focus
-herdr pane split <pane> --direction right --cwd <worktree> --no-focus
+You are the <role> on a hands-off <skill> run. The user is not available.
+Read <run>/brief.md first: it is the contract. Follow the repo's agent instructions (AGENTS.md, CLAUDE.md, or equivalent).
+Start <file> from the skeleton at <template> and keep its three frontmatter fields accurate: status
+(done|blocked), blocking (the count of open blocking items, as its template defines them), and
+open-questions (the count still unresolved). The orchestrator reads those counts before opening the
+file, so they must be true when you reply.
+Work only inside <worktree>, and touch only the files your prompt names. Procedures your prompt names
+are in <ship>/references/.
+Never push, merge, rebase, reset, or amend. Commit only when your prompt tells you to.
+Settle your own questions from the brief, the repo, and conventional defaults; record each default you
+choose under a "Defaults" heading. Reply BLOCKED <reason> only when none of those can settle it.
+When finished, set status: done, write <file>, and reply with only: REPLY DONE <file>
 ```
-
-A tab holds four panes; open another tab when it is full. Cap **four live
-agents at once** — panes are cheap, rate limits and metered budgets are not.
-
-## Slice worktrees
-
-The run's worktree carries the **integration branch** `<type>/<slug>`. Every
-frontier slice builds in its own worktree off it, on branch `<slug>/slice-<n>`, so
-no two builders share a git index:
-
-```bash
-herdr worktree create --workspace <workspace> --branch <slug>/slice-<n> \
-  --base <type>/<slug> --label slice-<n> --trust-repository --no-focus
-herdr pane split <pane> --direction down --cwd <slice-worktree> --no-focus
-```
-
-Merge in the gate pane, one slice at a time, re-gating after each so the
-integration branch never carries an unverified merge:
-
-```bash
-herdr pane run <gate_pane> "git merge --no-ff <slug>/slice-<n>"
-```
-
-A merge conflict is a plan defect, not a builder failure: two slices that touch
-the same file were not parallel work. Stop the second slice, add the edge to
-`plan.md`, and rebuild it against the updated frontier. Remove a slice worktree
-once its branch is merged.
 
 ## Spawn
 
@@ -89,87 +98,66 @@ Model and effort flags per kind come from [`CREW.md`](CREW.md).
 ## Handoff
 
 Confirm the target is ready before prompting — `--wait` matches the completion
-of a turn already in flight, so a stale `done` can be mistaken for the new one:
+of a turn already in flight, so a stale `done` can be mistaken for the new one.
+The timeout is the role's Timeout column in the skill's `ROLES.md`.
 
 ```bash
 herdr agent get <role>            # expect state idle or done
-herdr agent prompt <role> "<role prompt>" --wait --until done --until blocked --timeout <ms from the table below>
+herdr agent prompt <role> "<role prompt>" --wait --until done --until blocked --timeout <ms>
 ```
 
-### Parallel roles
-
-Roles with no edge between them — the two reviewers are the only pair that
-qualifies — dispatch together: spawn both panes, then send both prompts with
-`--wait` running in the background, so neither role waits on the other's turn.
-Waiting inside the loop serializes them and spends the second role's timeout for
-nothing.
-
-```bash
-herdr agent prompt reviewer-primary "<reviewer-primary prompt>" --wait --until done --until blocked --timeout 900000 &
-herdr agent prompt reviewer-cross "<reviewer-cross prompt>" --wait --until done --until blocked --timeout 900000 &
-wait
-```
-
-A role that reports `blocked` or times out while its sibling is still working is
-read with `herdr agent read <role> --lines 20` on its own; the pair's gate opens
-only when both files are written.
-
-| Phase | Timeout (ms) |
-|-------|--------------|
-| research | 900000 |
-| spec, test-plan, plan | 900000 |
-| build slice | 1800000 |
-| review, re-review | 900000 / 600000 |
-| QA execute, re-test | 1800000 / 900000 |
-
-Worker states:
+Roles a skill marks as parallel dispatch together: spawn every pane, send each
+prompt with `--wait` in the background, then `wait`. Waiting inside the loop
+serializes them and spends each later role's timeout for nothing. A role that
+reports `blocked` or times out while a sibling still works is read on its own;
+the group's gate opens only when every file is written.
 
 | State | Meaning | Orchestrator move |
 |-------|---------|-------------------|
-| `idle` / `done` + `REPLY DONE <file>` or `<sha>` | output written | read the file, run the gate |
-| `BLOCKED <reason>` | none of brief, repo, default answered it | answer it, or escalate |
+| `idle` / `done` + `REPLY DONE <file>` or `<sha>` | output written | read the file's frontmatter, then run its gate |
+| `BLOCKED <reason>` | none of brief, repo, default answered it | answer it, or treat it as a blocker |
 | `blocked` (dialog) | approval prompt | see Approvals |
-| timeout / stall | unknown — not proof the prompt was lost | `herdr agent read <role> --lines 20` before acting, never resend blind |
+| timeout / stall | unknown — not proof the prompt was lost | `herdr agent read <role> --lines 20` before acting; never resend blind |
 
 ## Gate runs
 
-`herdr pane run` types into a pane and returns no exit status, so the gate
-script writes markers and the marker is what you read:
+Run every gate yourself: a worker's "tests pass" is a claim, and your gate run
+is the evidence. `herdr pane run` types into a pane and returns no exit status,
+so `gate.sh` writes markers and the marker is what you read:
 
 ```bash
-herdr pane run <gate_pane> "<skill>/scripts/gate.sh <label> <run>/evidence/gate-<label>.log \
-  '<gate 1>' '<gate 2>' '<gate 3>'"
+herdr pane run <gate_pane> "<ship>/scripts/gate.sh <label> <run>/evidence/gate-<label>.log \
+  '<gate 1>' '<gate 2>'"
 herdr pane wait-output <gate_pane> --regex 'GATE_DONE <label> = [0-9]+' --lines 5 --timeout 1200000
 ```
 
-Read only the `GATE_DONE` line when it is green; on red, read the `GATE_EXIT`
-lines to name the failing command in the fix prompt, and leave the log for the
-builder to read. Record `gates.<label>` in `state.json`. The log ends with the
-same `GATE_DONE` line, so in a mode without panes, read the log's last line.
+The log ends with the same `GATE_DONE` line, so outside Herdr, read its last
+line. Read only that line when it is green; on red, read the `GATE_EXIT` lines
+to name the failing command, and hand the log path to the worker who fixes it.
+Record `gates.<label>` in `state.json`.
 
 Gate commands read stdin from `/dev/null`, and each may run `GATE_TIMEOUT`
 seconds (default 1200, `0` for no limit) before it is stopped with code 124 and
-a `(timed out after Ns)` note on its `GATE_EXIT` line. A slow suite raises the
-limit for that run (`GATE_TIMEOUT=2400 <skill>/scripts/gate.sh …`) and logs why.
+a `(timed out after Ns)` note. A slow suite raises the limit for that run and
+logs why.
 
-Mechanical gates use `<skill>/scripts/check.sh`; a `MISSING` line names exactly
-what to send back to the owning worker.
+Mechanical gates are `<ship>/scripts/check.sh`; each `MISSING` line names
+exactly what to send back to the owning worker.
 
 ## Context budget
 
-The orchestrator accumulates verdicts, not content. Spend the window on
-decisions:
+The orchestrator accumulates verdicts, not content:
 
-- Open a file for its frontmatter and only the section a gate named. The
-  `blocking` and `open-questions` counts say how much is inside before you look.
+- Open a file for its frontmatter and only the section a gate named; its
+  `blocking` and `open-questions` counts say how much is inside first.
 - At each **phase boundary** choose in this order: continue; start a fresh
   session, when nothing here matters next; delegate to a subagent, when the work
   is scoped and can run unattended; write a handoff document; or compress the
-  context with an instruction, where the harness offers that. A handoff document
-  is only for work leaving this harness or directory: state, decisions, the next
-  step, pointers to `spec.md`/`plan.md`/shas rather than copies, secrets
-  redacted. Compressing mid-phase loses the thread; do it at the boundary.
-- Past roughly 150k tokens — a rule of thumb, not a measurement of any current model — the reasoning gets worse before the window fills.
+  context, where the harness offers that. A handoff document is only for work
+  leaving this harness: state, decisions, the next step, and pointers to run
+  files and shas rather than copies, secrets redacted. Compress at a boundary,
+  never mid-phase.
+- Past roughly 150k tokens the reasoning gets worse before the window fills.
   `state.json` survives a clear, so clearing is cheap; a confident guess about a
   decision the summary flattened is not.
 
@@ -177,16 +165,16 @@ decisions:
 
 Workers never push, merge, or rewrite history; the orchestrator owns all three.
 Where the harness has hooks, enforce that instead of only instructing it: wire
-`<skill>/scripts/guard-git.sh` as the pre-tool hook for shell commands. It reads
-the command from argv or from a hook's JSON on stdin, and exits 2 to block push,
-merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, `branch -D`, forced
-or discarding `checkout`/`switch`/`restore`, `stash drop`/`clear`, and history
-rewrites — after any `git -C <dir>` or `-c` options, anywhere in a compound
-command.
+`<ship>/scripts/guard-git.sh` as the pre-tool hook for worker shell commands. It
+reads the command from argv or from a hook's JSON on stdin, and exits 2 to block
+push, merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, `branch -D`,
+forced or discarding `checkout`/`switch`/`restore`, `stash drop`/`clear`, and
+history rewrites — after any `git -C <dir>` or `-c` option, anywhere in a
+compound command.
 
 ```bash
-<skill>/scripts/guard-git.sh "$command"                          # argv form
-<skill>/scripts/guard-git.sh <<< '{"tool_input":{"command":"git push"}}'   # hook form
+<ship>/scripts/guard-git.sh "$command"                                    # argv form
+<ship>/scripts/guard-git.sh <<< '{"tool_input":{"command":"git push"}}'   # hook form
 ```
 
 ## Resume
@@ -194,33 +182,43 @@ command.
 `state.json` is the resume point; `log.md` is the story. On a new session:
 
 ```bash
-<skill>/scripts/run-folder.sh list .ship <ship|ship-mini>
+<ship>/scripts/run-folder.sh list <runs> <skill name>
 ```
 
 It prints one tab-separated line per `running` or `aborted` run of that skill —
-path, status, phase, request — from the repo root and every worktree, since a
-run folder moves into its worktree at step 2. Match the user's request against
-the request column, run `check.sh ready <run> <phase>` for the recorded phase,
-then re-enter at
-`phase` and carry the counters as they stand. Confirm the
+path, status, phase, request — from the repo root and every worktree. Match the
+user's request against the request column, run `check.sh ready` for the
+recorded phase, then re-enter there with the counters as they stand. Confirm the
 worktree and branch still exist (`git -C <worktree> status`, `herdr agent list`)
 before prompting anything, and close panes left over from a dead session.
 
 ## Approvals
 
-- Repository-trust or folder-trust dialog on the worktree path: approve.
-- Any dialog whose action stays inside the worktree and inside the brief's
-  grants: approve.
-- Anything touching files outside the worktree, installing a global, or an
-  outward action past the grants: escalate, never approve.
+- Repository-trust or folder-trust dialog on the run's worktree: approve.
+- A dialog whose action stays inside the worktree, the run folder, and the
+  brief's grants: approve.
+- Anything touching files outside the worktree, installing a global, signing in
+  with a real credential, or acting past the grants: treat it as a blocker,
+  never approve.
+
+## Blockers and defaults
+
+A **blocker** is anything the brief, the repo, and a reasonable default cannot
+answer; each skill's `SKILL.md` names its usual ones. On a blocker, pause only
+the affected work, send the user one batched message — what is blocked, the
+options, your recommendation — and record the answer in `brief.md` and
+`state.json.blockers` so it is never asked twice. Everything short of a blocker
+is a **default**: pick the conventional choice, write it to
+`state.json.defaults` and `log.md` with one line of why, and keep going.
 
 ## Abort
 
-On user stop, killed session, or an abandoned run:
+On user stop, a killed session, or an abandoned run:
 
-1. Close worker panes (`herdr pane close`), leave the worktree and `.ship/` intact.
-2. Set `state.json.status = "aborted"` and append the reason to `log.md`.
-3. Write `handoff.md` with what shipped, what is half-done, and the phase to
-   resume from.
+1. Close worker panes (`herdr pane close`); leave the worktree and `<runs>/`
+   intact.
+2. Set `state.json.status` to `aborted` and append the reason to `log.md`.
+3. Tell the user what is done, what is half-done, and the phase to resume from
+   — in `handoff.md` when the skill has one.
 
 Resume re-enters that phase; nothing is re-derived from memory.

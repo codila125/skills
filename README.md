@@ -1,9 +1,10 @@
 # skills
 
 Agent skills by [codila125](https://github.com/codila125). This repository is a plugin
-marketplace named `codila125` for both **Claude Code** and **Codex**. The skills
-are plain Markdown with [Agent Skills](https://agentskills.io) frontmatter, so other
-agents can use them too.
+marketplace named `codila125` for both **Claude Code** and **Codex**. Every skill is a
+plain Markdown `SKILL.md` with [Agent Skills](https://agentskills.io) frontmatter. The
+four engineering skills add one Claude Code field, `disable-model-invocation`, which
+other runtimes ignore; `socratic-tutor` uses the spec's six fields only.
 
 ## Plugins
 
@@ -19,6 +20,9 @@ agents can use them too.
 | Claude Code | `claude plugin marketplace add codila125/skills`<br>`claude plugin install codila125-engineering@codila125`<br>`claude plugin install codila125-learning@codila125` | `claude plugin marketplace update codila125`, or turn on auto-update under `/plugin` → Marketplaces |
 | Codex | `codex plugin marketplace add codila125/skills`<br>`codex plugin add codila125-engineering@codila125`<br>`codex plugin add codila125-learning@codila125` | `codex plugin marketplace upgrade` |
 | Other agents | `npx skills add codila125/skills -g` | `npx skills update -g` |
+
+The four engineering skills read each other's files through `../ship`, `../qa`, and
+`../code-review`, so install all four or none. `socratic-tutor` stands alone.
 
 In Claude Code, plugin skills are namespaced: run `/codila125-engineering:ship`, `/codila125-engineering:ship-mini`, `/codila125-engineering:qa`, `/codila125-engineering:code-review`, or `/codila125-learning:socratic-tutor`.
 In Codex, mention `$ship`, `$ship-mini`, `$qa`, or `$code-review`.

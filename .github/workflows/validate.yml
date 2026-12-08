@@ -39,6 +39,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - name: Install the shellcheck version scripts/ci.sh pins
+        # actionlint lints the shell in workflow run: blocks only when
+        # shellcheck is on PATH, so this job installs it too.
+        run: |
+          v=$(sed -n 's/^SHELLCHECK_VERSION=//p' scripts/ci.sh)
+          curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v$v/shellcheck-v$v.linux.x86_64.tar.xz" | tar -xJ
+          sudo install "shellcheck-v$v/shellcheck" /usr/local/bin/shellcheck
+          rm -rf "shellcheck-v$v"
       - name: Install the actionlint version scripts/ci.sh pins
         run: |
           v=$(sed -n 's/^ACTIONLINT_VERSION=//p' scripts/ci.sh)
@@ -93,8 +101,11 @@ jobs:
         with:
           node-version: 22
       - name: Install Claude Code
-        # Pinned so a new release cannot turn CI red on an unchanged repo.
-        # Raise it deliberately, in its own commit.
-        run: npm install -g @anthropic-ai/claude-code@2.1.337
+        # Pinned in scripts/ci.sh so a local run and CI agree, and so a new
+        # release cannot turn CI red on an unchanged repo. Raise it there,
+        # deliberately, in its own commit.
+        run: |
+          v=$(sed -n 's/^CLAUDE_CODE_VERSION=//p' scripts/ci.sh)
+          npm install -g "@anthropic-ai/claude-code@$v"
       - name: Validate marketplace and plugins
         run: scripts/ci.sh plugin-validate

@@ -24,7 +24,9 @@ and Codex. Plugins live in `plugins/<plugin>/`: `engineering` (`ship`,
   the lead-judge step, and the review template.
 - **Agent-agnostic.** Skill content works in any Agent Skills runtime. Anything
   Claude- or Codex-specific belongs in the manifests and `agents/openai.yaml`.
-  Orchestrator skills set `disable-model-invocation: true`.
+  Orchestrator skills set `disable-model-invocation: true`, which makes them
+  plugin-only: claude.ai uploads, the Skills API, and `package_skill.py` accept
+  the spec's six frontmatter fields and reject any other.
 - **Deterministic.** A gate a script can check is a script (exit code plus
   `MISSING` lines), not a sentence. Scripts run on bash 3.2.
 

@@ -1,4 +1,4 @@
 interface:
   display_name: "Socratic Tutor"
   short_description: "Teaches a topic to mastery by asking questions"
-  default_prompt: "Use $socratic-tutor to teach me "
+  default_prompt: "Use $socratic-tutor to teach me about a topic."

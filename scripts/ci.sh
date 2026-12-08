@@ -11,9 +11,10 @@
 #   plugin-validate needs the `claude` CLI
 set -uo pipefail
 
-# The linter versions CI installs. A different local version may disagree.
+# The tool versions CI installs. A different local version may disagree.
 SHELLCHECK_VERSION=0.12.0
 ACTIONLINT_VERSION=1.7.12
+CLAUDE_CODE_VERSION=2.1.337
 
 cd "$(dirname "$0")/.." || exit 2
 
@@ -51,10 +52,14 @@ step_tests() {
 step_version_bump() { python3 scripts/check-version-bump.py "${BASE_REF:-main}"; }
 
 step_plugin_validate() {
-  command -v claude >/dev/null || { echo "claude CLI not installed"; return 1; }
+  command -v claude >/dev/null || { echo "claude CLI not installed (CI uses $CLAUDE_CODE_VERSION)"; return 1; }
+  local have
+  have=$(claude --version 2>/dev/null | awk '{print $1}')
+  [ "$have" = "$CLAUDE_CODE_VERSION" ] || echo "note: claude $have here, $CLAUDE_CODE_VERSION in CI"
+  # --strict: a warning fails, so an unrecognized manifest field cannot slip in.
   local p
-  claude plugin validate . || return 1
-  for p in plugins/*/; do claude plugin validate "$p" || return 1; done
+  claude plugin validate --strict . || return 1
+  for p in plugins/*/; do claude plugin validate --strict "$p" || return 1; done
 }
 
 all="validate shellcheck actionlint tests version-bump plugin-validate"

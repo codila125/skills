@@ -32,10 +32,11 @@ Every run lives in `.ship/<slug>/` at the repo root of the worktree (add `.ship/
 
 `evidence/` beside them holds gate logs, captures, and other proof.
 
-**Two rules make the run machine-checkable; every file obeys them:**
+**Three rules make the run machine-checkable; every file and phase obeys them:**
 
 1. **IDs.** Acceptance criteria are `AC-1` … `AC-n` in `brief.md`. Every later file references those IDs — a criterion no file names is a gap, and `check.sh` finds it.
 2. **Headers.** Every run file except `state.json` starts with the same three frontmatter fields — `status`, `blocking`, `open-questions` — exactly as its skeleton in `templates/` shows. Start each file from that skeleton; `state.json` is the resume point, so update it on every transition, and `log.md` records the story. When your own context is summarized, rebuild from `state.json`, `brief.md`, and `plan.md` — never from memory.
+3. **Phase entry.** Before starting any phase, run `<skill>/scripts/check.sh ready <run> <phase>`. Green means every earlier gate still holds; each `MISSING` line names the file and phase to return to. A phase never starts on a red `ready`, whatever `state.json` or memory says.
 
 ## 0. Preflight
 
@@ -43,7 +44,7 @@ Every run lives in `.ship/<slug>/` at the repo root of the worktree (add `.ship/
 2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
 3. Find the repo's own verification commands — whatever its build tool calls them (a JS repo usually has typecheck, lint, test, build; Go has vet and test; Rust has clippy and fmt) — from its manifest (`package.json` scripts, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`) or its docs, and its **verification entry point** if it has one: a `verify-*` skill, `scripts/verify.sh`, or a doctor/launch command that brings the app up and drives it. An entry point beats manifest parsing — it encodes how to launch and prove, which no manifest carries. A gate the repo does not have is recorded as `none`, never invented.
 4. Build the **crew** from [`CREW.md`](CREW.md): read the local roster it names, run each family's detect command, and let a family that fails detection sit out this run. Resolve every role's kind, model, and effort — including the substitutions a family's models force — and write the resolved table into `brief.md`.
-5. Choose the **slug** (kebab-case, from the request) and the base ref. Resume instead of starting fresh if the repo root's `.ship/*/state.json` holds a `running` or `aborted` run whose `request` matches. Otherwise create `.ship/<slug>/` at the repo root (`git rev-parse --show-toplevel`) with its `evidence/` folder, and copy `templates/state.json` in as its starting state.
+5. Choose the **slug** (kebab-case, from the request) and the base ref. List resumable runs with `<skill>/scripts/run-folder.sh list .ship ship` — it searches the repo root and every worktree for `running` or `aborted` runs — and resume one whose request matches. Otherwise create the run with `<skill>/scripts/run-folder.sh new .ship <slug> "<request>" <skill>/templates/state.json <skill>/templates/brief.md <skill>/templates/log.md`, which writes the request in, adds `evidence/`, and excludes `.ship/` from git.
 
 Done when: mode chosen, gate commands known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
 
@@ -57,7 +58,7 @@ Run the interview in [`references/grilling.md`](references/grilling.md) against 
 - **Delivery grants**: exactly which outward actions are pre-approved: local branch only / push branch / open a PR or MR / merge / publish build or release / deploy. Anything not granted stops at handoff; if still open after round 3, assume local branch only.
 - **Worker settings**: the crew from preflight (role → kind, model, effort, one-line why), and the permission mode workers start in. The user overrides here or not at all.
 
-Write `brief.md` from its template, show it, and get one explicit "go". Corrections at this point edit `brief.md` directly; they do not reopen grilling. That "go" is the durable authorization for everything in the brief.
+Write `brief.md` from its template, show it, and get one explicit "go". Corrections at this point edit `brief.md` directly; they do not reopen grilling. That "go" is the durable authorization for everything in the brief: record it by setting `brief.md` to `status: done`, which is what `check.sh ready` reads.
 
 Done when: `brief.md` has AC IDs, scope, constraints, delivery grants, worker settings, and the user said go.
 

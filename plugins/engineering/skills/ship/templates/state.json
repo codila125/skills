@@ -1,5 +1,6 @@
 {
   "request": "<the user's request, verbatim>",
+  "skill": "ship",
   "status": "running",
   "phase": "preflight",
   "branch": "<type>/<slug>",

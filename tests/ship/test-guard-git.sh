@@ -18,4 +18,20 @@ check "hook: reset --hard is blocked" 2 'BLOCKED'
 run 5 "$guard" < <(printf '%s' '{"tool_input":{"command":"ls"}}')
 check "hook: ls is allowed" 0
 
+
+# Bug 2: destructive commands the worker prompts forbid got through.
+for cmd in "git -C . push origin main" "git -c user.name=x push" "git commit --amend -m x" \
+           "git commit -m x --amend" "git rebase main" "git merge other" "git stash drop" \
+           "git stash clear" "git switch -f main" "git checkout -- src" "git checkout -f" \
+           "git restore ." "git clean -xdf" "cd x && git push"; do
+  run 5 "$guard" "$cmd" < /dev/null
+  check "argv: blocks: $cmd" 2 'BLOCKED'
+done
+for cmd in "git merge-base main HEAD" "git diff --name-only a...b" "git log --merges" \
+           "git restore --staged a.ts" "git commit -m 'add push button'" "git status" "git stash" \
+           "git checkout -b slice-2" "git switch slice-2"; do
+  run 5 "$guard" "$cmd" < /dev/null
+  check "argv: allows: $cmd" 0
+done
+
 finish

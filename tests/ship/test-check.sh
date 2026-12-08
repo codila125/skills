@@ -35,4 +35,62 @@ printf '\n## Round 2\n\n| AC | Check | Result | Evidence |\n|--|--|--|--|\n| AC-
 run 5 "$check_sh" qa "$run_dir"
 check "qa: a later round's PASS overrides round 1's FAIL" 0 'CHECK_OK qa'
 
+
+# Bug 1: clean counted BLOCKING bullets from every review round.
+review() {
+  cat > "$run_dir/review-primary.md" <<R
+---
+status: done
+blocking: 0
+open-questions: 0
+---
+## Round 1
+
+### BLOCKING
+
+$1
+
+### NOTE
+
+## Security pass
+
+| Area | Finding |
+|------|---------|
+
+## Round 2
+
+### BLOCKING
+
+$2
+
+### NOTE
+
+- fixed in abc123
+R
+}
+review '- `a.ts:3` — null deref — guard it — breaks AC-1' ''
+run 5 "$check_sh" clean "$run_dir" review-primary.md
+check "clean: a finding fixed in round 2 no longer blocks" 0 'CHECK_OK clean'
+
+review '' '- `a.ts:9` — still broken — fix — breaks AC-1'
+run 5 "$check_sh" clean "$run_dir" review-primary.md
+check "clean: a finding open in the latest round still blocks" 1 'found 1'
+
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\n### BLOCKING\n\n- `x` — y\n' > "$run_dir/spec.md"
+run 5 "$check_sh" clean "$run_dir" spec.md
+check "clean: a file without rounds counts its BLOCKING section" 1 'found 1'
+
+# Bug 5: acceptance accepted a row with PASS anywhere in it.
+printf '| AC-1 | user sees PASS badge | `evidence/a` | FAIL |\n| AC-2 | b | `evidence/b` | PASS |\n' > "$run_dir/acceptance.md"
+run 5 "$check_sh" acceptance "$run_dir"
+check "acceptance: PASS in the criterion text does not pass a FAIL row" 1 'PASS for AC-1'
+
+printf '| AC-1 | a | `evidence/a` | PASS |\n| AC-2 | b | `evidence/b` | PASS |\n\n## Fails routed back\n\n| AC | Owning phase | Round |\n|--|--|--|\n| AC-1 | build | 1 |\n' > "$run_dir/acceptance.md"
+run 5 "$check_sh" acceptance "$run_dir"
+check "acceptance: every AC with a PASS result is green" 0 'CHECK_OK acceptance'
+
+printf '| AC-1 | a | `evidence/a` | PASS |\n| AC-1 | a again | `evidence/c` | FAIL |\n| AC-2 | b | `evidence/b` | PASS |\n' > "$run_dir/acceptance.md"
+run 5 "$check_sh" acceptance "$run_dir"
+check "acceptance: an AC with any FAIL row is red" 1 'no FAIL for AC-1'
+
 finish

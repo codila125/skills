@@ -22,6 +22,7 @@ errors = []
 SHARED_COPIES = [
     ["plugins/engineering/skills/ship/scripts/gate.sh", "plugins/engineering/skills/qa/scripts/gate.sh"],
     ["plugins/engineering/skills/ship/scripts/guard-git.sh", "plugins/engineering/skills/qa/scripts/guard-git.sh"],
+    ["plugins/engineering/skills/ship/scripts/run-folder.sh", "plugins/engineering/skills/qa/scripts/run-folder.sh"],
 ]
 
 

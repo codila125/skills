@@ -27,10 +27,11 @@ Every run lives in `.qa/<slug>/` at the repo root of the checkout under test (ad
 
 `evidence/` beside them holds captures, logs, and gate output.
 
-**Two rules make the run machine-checkable; every file obeys them:**
+**Three rules make the run machine-checkable; every file and phase obeys them:**
 
 1. **IDs.** Acceptance criteria are `AC-1` … `AC-n` in `brief.md`. `test-plan.md` and `qa-report.md` name every one — a criterion a file misses is a gap, and `check.sh ac` finds it.
 2. **Headers.** Every run file except `state.json` starts with the `status` / `blocking` / `open-questions` frontmatter of its skeleton in [`templates/`](templates/). Update `state.json` on every transition. After any context loss, rebuild from `state.json` and `brief.md` — never from memory.
+3. **Phase entry.** Before starting a phase (`plan`, `execute`, `report`), run `<skill>/scripts/check.sh ready <run> <phase>`. Green means every earlier gate still holds; each `MISSING` line names what to go back for. A phase never starts on a red `ready`.
 
 ## 0. Preflight
 
@@ -38,7 +39,7 @@ Every run lives in `.qa/<slug>/` at the repo root of the checkout under test (ad
 2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
 3. Find how to **run** and **prove** the software. Its **verification entry point** comes first: a `verify-*` skill, `scripts/verify.sh`, or a doctor/launch command that brings the app up and drives it. Then the run command and the test commands from the manifest (`package.json` scripts, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`) or the docs. A command the repo lacks is recorded as `none`, never invented.
 4. Build the **crew** from [`CREW.md`](CREW.md): read the local roster, run each family's detect command, and let a family that fails detection sit out. Resolve both roles' kind, model, and effort, including forced substitutions and the vision requirement.
-5. Choose the **slug** (kebab-case, from the target). Resume instead of starting fresh if `.qa/*/state.json` at the repo root holds a `running` or `aborted` run whose `request` matches. Otherwise create `.qa/<slug>/evidence/` and copy `templates/state.json` in.
+5. Choose the **slug** (kebab-case, from the target). List resumable runs with `<skill>/scripts/run-folder.sh list .qa qa` (repo root and every worktree, `running` or `aborted`) and resume one whose request matches. Otherwise create the run with `<skill>/scripts/run-folder.sh new .qa <slug> "<request>" <skill>/templates/state.json <skill>/templates/brief.md <skill>/templates/log.md`.
 
 Done when: mode chosen, run and test commands known, both roles have a kind, model, and effort, and a fresh or resumed run folder exists.
 
@@ -55,7 +56,7 @@ The brief covers every branch the later phases need:
 - **Report grants**: where the report may go beyond the run folder — nowhere / a comment on the PR. Default: nowhere.
 - **Worker settings**: the crew from preflight (role → kind, model, effort, one-line why) and the permission mode workers start in.
 
-Write `brief.md` from its template, show it, and get one explicit "go". Corrections edit `brief.md` directly. That "go" is the durable authorization for everything in the brief.
+Fill `brief.md`, show it, and get one explicit "go". Corrections edit `brief.md` directly. That "go" is the durable authorization for everything in the brief: record it by setting `brief.md` to `status: done`, which is what `check.sh ready` reads.
 
 Done when: `brief.md` has a target, AC IDs, environment, severity bar, grants, and worker settings, and the user said go.
 

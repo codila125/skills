@@ -9,9 +9,13 @@
 #   check.sh scope      <run> <slice> <changed-files-list>
 #                                         changed files stay inside the slice's
 #                                         Files list in plan.md
+#   check.sh ready      <run> <phase>     every gate before <phase> is green, so
+#                                         the phase may start; the run's skill
+#                                         (state.json "skill", default ship)
+#                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|acceptance|qa|scope> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|acceptance|qa|scope|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -41,7 +45,9 @@ case "$kind" in
       if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
       grep -qE '^status: *done' "$run/$file" || require "status: done in $file"
       declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$run/$file")
-      bullets=$(awk '/^### BLOCKING/{f=1; next} /^#{2,3} /{f=0} f && /^- /{c++} END{print c+0}' "$run/$file")
+      # Count BLOCKING bullets in the latest round only: a re-review appends
+      # round n+1, and findings fixed since an earlier round stay on record.
+      bullets=$(awk '/^## Round /{c=0} /^### BLOCKING/{f=1; next} /^#{2,3} /{f=0} f && /^- /{c++} END{print c+0}' "$run/$file")
       [ "$declared" = "0" ] || require "blocking: 0 in $file (declares $declared)"
       [ "$bullets" = "0" ] || require "no BLOCKING bullet in $file (found $bullets)"
       grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"
@@ -50,8 +56,16 @@ case "$kind" in
   acceptance)
     [ -f "$run/acceptance.md" ] || require "acceptance.md (absent)"
     if [ -f "$run/acceptance.md" ]; then
+      # Judge the Result cell (the row's last cell), never text elsewhere in
+      # the row: a criterion that mentions PASS must not pass a FAIL row.
+      results=$(awk -F'|' 'NF > 3 {
+          ac=$2; res=$(NF-1)
+          gsub(/^[ \t`]+|[ \t`]+$/, "", ac); gsub(/^[ \t`]+|[ \t`]+$/, "", res)
+          if (ac ~ /^AC-[0-9]+$/ && (res == "PASS" || res == "FAIL")) print ac, res
+        }' "$run/acceptance.md")
       while read -r id; do
-        grep -qE "\|[[:space:]]*${id}[[:space:]]*\|.*PASS" "$run/acceptance.md" || require "PASS for $id in acceptance.md"
+        grep -qx "$id PASS" <<< "$results" || require "PASS for $id in acceptance.md"
+        grep -qx "$id FAIL" <<< "$results" && require "no FAIL for $id in acceptance.md"
       done < <(acceptance_ids)
     fi
     ;;
@@ -97,6 +111,53 @@ case "$kind" in
         [ "$inside" -eq 1 ] || require "scope: $file outside slice $slice"
       done < "$changed"
     fi
+    ;;
+  ready)
+    phase="${3:-}"
+    [ -n "$phase" ] || usage
+    skill=$(sed -n 's/^[[:space:]]*"skill":[[:space:]]*"\([^"]*\)".*/\1/p' "$run/state.json" 2>/dev/null | head -1)
+    # Each phase, in order, with the gate that must be green to leave it.
+    case "${skill:-ship}" in
+      ship)
+        order="intake research spec plan build review qa acceptance delivery" ;;
+      ship-mini)
+        order="intake spec build review acceptance delivery" ;;
+      *) echo "check.sh: no phase order for skill ${skill}" >&2; exit 2 ;;
+    esac
+    case " $order " in *" $phase "*) ;; *) echo "check.sh: ${skill:-ship} has no phase $phase (phases: $order)" >&2; exit 2 ;; esac
+
+    # sub <check args...>: run one gate and keep only its MISSING lines.
+    sub() {
+      local result
+      result=$("$0" "$1" "$run" "${@:2}" 2>&1) && return
+      printf '%s\n' "$result" | grep '^MISSING' || printf 'MISSING %s\n' "$result"
+      failed=1
+    }
+    slices_done() {
+      local total done_count
+      total=$(grep -cE '^- Status:' "$run/plan.md" 2>/dev/null)
+      done_count=$(grep -cE '^- Status:[[:space:]]*`?done`?[[:space:]]*$' "$run/plan.md" 2>/dev/null)
+      if [ "${total:-0}" -eq 0 ]; then require "slices with a Status line in plan.md"
+      elif [ "$total" != "$done_count" ]; then require "every slice done in plan.md ($done_count of $total)"; fi
+    }
+    leave() {   # the gate that closes phase $1 for this skill
+      case "${skill:-ship}:$1" in
+        *:intake)        grep -qE '^status: *done' "$run/brief.md" || require "status: done in brief.md (the user's go)"
+                         [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md" ;;
+        ship:research)   sub ac research.md ;;
+        ship:spec)       sub ac spec.md test-plan.md; sub clean spec.md test-plan.md ;;
+        ship:plan)       sub ac plan.md ;;
+        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md ;;
+        *:build)         slices_done ;;
+        *:review)        sub clean review-primary.md review-cross.md ;;
+        ship:qa)         sub qa ;;
+        *:acceptance)    sub acceptance ;;
+      esac
+    }
+    for p in $order; do
+      [ "$p" = "$phase" ] && break
+      leave "$p"
+    done
     ;;
   *) usage ;;
 esac

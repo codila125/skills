@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# qa: ready gate and the shared run-folder copy.
+. "$(dirname "$0")/../lib.sh"
+check_sh="$SKILLS/qa/scripts/check.sh"
+
+run_dir=$(fixture)
+printf '{\n  "skill": "qa"\n}\n' > "$run_dir/state.json"
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\n| AC-1 | a |\n' > "$run_dir/brief.md"
+run 5 "$check_sh" ready "$run_dir" execute
+check "execute waits for the test plan" 1 'test-plan.md \(absent\)'
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\nAC-1 check\n' > "$run_dir/test-plan.md"
+run 5 "$check_sh" ready "$run_dir" execute
+check "execute is ready after the plan gate" 0 'CHECK_OK ready'
+run 5 "$check_sh" ready "$run_dir" report
+check "report waits for a complete qa-report" 1 'qa-report.md \(absent\)'
+run 5 "$check_sh" ready "$run_dir" build
+check "qa has no build phase" 2 'no phase build'
+
+repo=$(fixture)
+git -C "$repo" init -q && cd "$repo" || exit 1
+T="$SKILLS/qa/templates"
+run 5 "$SKILLS/qa/scripts/run-folder.sh" new .qa checkout "QA the checkout" "$T/state.json" "$T/brief.md" "$T/log.md"
+check "run-folder: creates a .qa run" 0 '/.qa/checkout$'
+run 5 "$SKILLS/qa/scripts/run-folder.sh" list .qa qa
+check "run-folder: lists it as a running qa run" 0 'checkout	running	preflight	QA the checkout'
+
+finish

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# check.sh ready: a phase may start only when every earlier gate is green.
+. "$(dirname "$0")/../lib.sh"
+check_sh="$SKILLS/ship/scripts/check.sh"
+
+new_run() {   # new_run <skill>
+  run_dir=$(fixture)
+  printf '{\n  "request": "r",\n  "skill": "%s",\n  "status": "running"\n}\n' "$1" > "$run_dir/state.json"
+  printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\n| AC-1 | a |\n' > "$run_dir/brief.md"
+}
+done_file() {   # done_file <name> [body]
+  printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\ncovers AC-1\n%s\n' "${2:-}" > "$run_dir/$1"
+}
+
+new_run ship
+run 5 "$check_sh" ready "$run_dir" intake
+check "ship: intake is always ready" 0 'CHECK_OK ready'
+run 5 "$check_sh" ready "$run_dir" research
+check "ship: research waits for the user's go" 1 "status: done in brief.md"
+sed -i.bak 's/^status: draft/status: done/' "$run_dir/brief.md"
+run 5 "$check_sh" ready "$run_dir" research
+check "ship: research is ready after go" 0 'CHECK_OK ready'
+run 5 "$check_sh" ready "$run_dir" build
+check "ship: build names every missing earlier gate" 1 'research.md \(absent\)'
+check "ship: … including the plan" 1 'plan.md \(absent\)'
+
+done_file research.md; done_file spec.md; done_file test-plan.md
+done_file plan.md '## Slice 1
+- Status: `done`
+## Slice 2
+- Status: `pending`'
+run 5 "$check_sh" ready "$run_dir" build
+check "ship: build is ready once spec, test plan, and plan pass" 0 'CHECK_OK ready'
+run 5 "$check_sh" ready "$run_dir" review
+check "ship: review waits for every slice" 1 'every slice done in plan.md \(1 of 2\)'
+sed -i.bak 's/`pending`/`done`/' "$run_dir/plan.md"
+done_file review-primary.md; done_file review-cross.md
+run 5 "$check_sh" ready "$run_dir" acceptance
+check "ship: acceptance waits for QA" 1 'qa-report.md \(absent\)'
+
+new_run ship-mini
+sed -i.bak 's/^status: draft/status: done/' "$run_dir/brief.md"
+run 5 "$check_sh" ready "$run_dir" build
+check "ship-mini: build needs spec and plan, no research" 1 'spec.md \(absent\)'
+run 5 bash -c "'$check_sh' ready '$run_dir' build | grep -c research"
+check "ship-mini: … and never asks for research" 1 '^0$'
+run 5 "$check_sh" ready "$run_dir" qa
+check "ship-mini: has no QA phase" 2 'no phase qa'
+
+finish

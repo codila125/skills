@@ -18,7 +18,8 @@ This is `ship` with two phases cut: no researcher (the architect researches insi
 | Crew modes, Herdr recipes, worktrees, gate runs, git guard, resume, approvals, abort | `<ship>/ORCHESTRATION.md` — read before step 2; skip its research and QA timeouts |
 | Model, tier, effort policy | `<ship>/CREW.md`, with the role table in [`ROLES.md`](ROLES.md) replacing its Role defaults |
 | Procedures (grilling, tdd, code-review, diagnosing-bugs, prototype, domain-modeling, wizard) | `<ship>/references/` |
-| Gates | `<ship>/scripts/check.sh` (`ac`, `clean`, `scope`, `acceptance`) and `<ship>/scripts/gate.sh` |
+| Gates | `<ship>/scripts/check.sh` (`ac`, `clean`, `scope`, `acceptance`, `ready`) and `<ship>/scripts/gate.sh` |
+| Run folders | `<ship>/scripts/run-folder.sh` (`new`, `list`) |
 | Templates `brief`, `plan`, `review`, `log` | `<ship>/templates/` |
 | Templates `spec`, `acceptance`, `handoff`, `state.json` | `<skill>/templates/` — these differ from ship's |
 
@@ -26,11 +27,11 @@ This is `ship` with two phases cut: no researcher (the architect researches insi
 
 `.ship/<slug>/` at the repo root of the worktree, exactly as in ship (add `.ship/` to `.git/info/exclude`), holding: `state.json`, `brief.md`, `spec.md`, `plan.md`, `review-primary.md`, `review-cross.md`, `acceptance.md`, `handoff.md`, `log.md`, and `evidence/`.
 
-The two rules hold: acceptance criteria are `AC-1` … `AC-n` and every later file names them; every run file except `state.json` starts with the `status` / `blocking` / `open-questions` frontmatter of its skeleton. Rebuild from `state.json`, `brief.md`, and `plan.md` after any context loss — never from memory.
+The three rules hold: acceptance criteria are `AC-1` … `AC-n` and every later file names them; every run file except `state.json` starts with the `status` / `blocking` / `open-questions` frontmatter of its skeleton; and no phase starts until `<ship>/scripts/check.sh ready <run> <phase>` is green — it reads `"skill": "ship-mini"` and uses this skill's phases (`intake spec build review acceptance delivery`). Rebuild from `state.json`, `brief.md`, and `plan.md` after any context loss — never from memory.
 
 ## 0. Preflight
 
-As ship's step 0, with three differences: the crew has only the roles in [`ROLES.md`](ROLES.md); copy `<skill>/templates/state.json` (its `"skill": "ship-mini"` field marks the run); and resume only a `running` or `aborted` run whose `skill` is `ship-mini` and whose `request` matches.
+As ship's step 0, with three differences: the crew has only the roles in [`ROLES.md`](ROLES.md); create the run with `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <skill>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md` (its state's `"skill": "ship-mini"` marks the run); and resume only a run that `<ship>/scripts/run-folder.sh list .ship ship-mini` prints and whose request matches.
 
 Done when: mode chosen, gate commands known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
 
@@ -38,7 +39,7 @@ Done when: mode chosen, gate commands known, every role has a kind, model, and e
 
 Run `<ship>/references/grilling.md` for **at most two rounds**: every branch without prerequisites in round 1, follow-ups only in round 2. Anything still open takes your recommended answer under **Assumed** in `brief.md`. Cover outcome, acceptance criteria (observable from outside, Given/When/Then), scope and constraints, delivery grants (unset → local branch only), and worker settings — as ship's step 1 lists them.
 
-Write `brief.md` from `<ship>/templates/brief.md`, show it, and get one explicit "go". Corrections edit `brief.md`; they do not reopen grilling. That "go" authorizes everything in the brief.
+Show `brief.md` and get one explicit "go". Corrections edit `brief.md`; they do not reopen grilling. That "go" authorizes everything in the brief: record it by setting `brief.md` to `status: done`.
 
 Done when: `brief.md` has AC IDs, scope, constraints, delivery grants, worker settings, and the user said go.
 

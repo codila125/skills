@@ -102,7 +102,12 @@ herdr pane wait-output <gate_pane> --regex 'GATE_DONE regression-r<n> = [0-9]+' 
 
 Read only the `GATE_DONE` line when it is green; on red, read the `GATE_EXIT`
 lines to name the failing command, and hand the log path to the runner. Record
-`gates.regression-r<n>` in `state.json`.
+`gates.regression-r<n>` in `state.json`. The log ends with the same `GATE_DONE`
+line, so in a mode without panes, read the log's last line.
+
+Gate commands read stdin from `/dev/null`, and each may run `GATE_TIMEOUT`
+seconds (default 1200, `0` for no limit) before it is stopped with code 124. A
+slow suite raises the limit for that run and logs why.
 
 Mechanical gates use `<skill>/scripts/check.sh`; a `MISSING` line names exactly
 what to send back to the owning worker.
@@ -120,8 +125,10 @@ clearing at a phase boundary is cheap.
 QA workers never commit, push, merge, or rewrite history. Where the harness has
 hooks, enforce that instead of only instructing it: wire
 `<skill>/scripts/guard-git.sh` as the pre-tool hook for shell commands. It reads
-the command from argv or from a hook's JSON on stdin, and exits 2 to block a
-push, a history rewrite, or a working-tree reset.
+the command from argv or from a hook's JSON on stdin, and exits 2 to block push,
+merge, rebase, `commit --amend`, working-tree resets and discards, and history
+rewrites — after any `git -C <dir>` or `-c` options, anywhere in a compound
+command.
 
 ```bash
 <skill>/scripts/guard-git.sh "$command"                                    # argv form
@@ -133,11 +140,13 @@ push, a history rewrite, or a working-tree reset.
 `state.json` is the resume point; `log.md` is the story. On a new session:
 
 ```bash
-cd "$(git rev-parse --show-toplevel)" && grep -l '"status": "running"' .qa/*/state.json
+<skill>/scripts/run-folder.sh list .qa qa
 ```
 
-Match the user's request against the `request` field, then re-enter at `phase`
-with the counters as they stand. Confirm the worktree still exists
+It prints one tab-separated line per `running` or `aborted` qa run — path,
+status, phase, request — from the repo root and every worktree. Match the user's
+request against the request column, run `check.sh ready <run> <phase>`, then
+re-enter at `phase` with the counters as they stand. Confirm the worktree still exists
 (`git -C <worktree> status`, `herdr agent list`) before prompting anything, and
 close panes left over from a dead session.
 

@@ -12,4 +12,19 @@ check "a failing command makes the gate red with its code" 3 '^GATE_DONE red = 3
 run 5 grep -c '^GATE_EXIT' "$run_dir/r.log"
 check "every command gets its own GATE_EXIT line" 0 '^3$'
 
+
+# Bug 3: commands inherited the pane's stdin and could wait on a prompt.
+run 10 "$gate" prompt "$run_dir/p.log" 'read -r answer; echo "got [$answer]"' < <(sleep 30)
+check "a command that reads stdin gets EOF instead of hanging" 0 '^GATE_DONE prompt = 0$'
+
+# Bug 4: GATE_DONE went to stdout only, never to the log.
+run 5 tail -1 "$run_dir/g.log"
+check "the log ends with the GATE_DONE line" 0 '^GATE_DONE green = 0$'
+
+# Per-command timeout, so a hung test fails with its name.
+GATE_TIMEOUT=1 run 10 "$gate" slow "$run_dir/s.log" 'sleep 20' 'true'
+check "GATE_TIMEOUT stops a hung command with code 124" 124 '^GATE_DONE slow = 124$'
+run 5 grep 'GATE_EXIT' "$run_dir/s.log"
+check "the timed-out command is named in the log" 0 'GATE_EXIT sleep 20 = 124 \(timed out after 1s\)'
+
 finish

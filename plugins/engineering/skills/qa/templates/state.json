@@ -1,5 +1,6 @@
 {
   "request": "<the user's request, verbatim>",
+  "skill": "qa",
   "status": "running",
   "phase": "preflight",
   "mode": null,

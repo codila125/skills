@@ -24,8 +24,41 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
-      - name: Shellcheck skill scripts
-        run: find plugins -name '*.sh' -print0 | xargs -0 shellcheck --severity=error
+      - name: Shellcheck skill scripts and tests
+        run: find plugins tests -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
+
+  script-tests:
+    name: Script tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bash 5, Linux
+            os: ubuntu-latest
+            bash: bash
+          - name: bash 3.2, macOS
+            os: macos-latest
+            bash: /bin/bash
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - name: Run tests/run.sh
+        env:
+          BASH_BIN: ${{ matrix.bash }}
+        run: tests/run.sh
+
+  version-bump:
+    name: Plugin version bump
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 0
+      - name: Changed plugins raise their version
+        run: python3 scripts/check-version-bump.py "origin/${{ github.base_ref }}"
 
   claude-plugin:
     name: Claude plugin validate
@@ -37,7 +70,9 @@ jobs:
         with:
           node-version: 22
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        # Pinned so a new release cannot turn CI red on an unchanged repo.
+        # Raise it deliberately, in its own commit.
+        run: npm install -g @anthropic-ai/claude-code@2.1.337
       - name: Validate marketplace and plugins
         run: |
           claude plugin validate .

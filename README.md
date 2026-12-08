@@ -56,7 +56,8 @@ tests/<skill>/test-*.sh           one file per script under test
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Every push and pull request runs
+See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md),
+and the [security policy](SECURITY.md) for reporting vulnerabilities. Every push and pull request runs
 [`validate.yml`](.github/workflows/validate.yml). It has these checks:
 
 - **Skill files**: runs `scripts/validate.py`. It checks that each skill's frontmatter

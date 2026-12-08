@@ -81,11 +81,10 @@ Procedure files in `skills/<skill>/references/`:
    Copy all three from `plugins/engineering/` and edit. `scripts/validate.py`
    fails when they disagree, and `scripts/check-version-bump.py` requires all
    three to move together.
-3. Add `assets/icon.png`: a square PNG, 512 to 2048 px, under 2 MB.
-4. List the plugin in **both** `.claude-plugin/marketplace.json` and
+3. List the plugin in **both** `.claude-plugin/marketplace.json` and
    `.agents/plugins/marketplace.json`, with a `description`, `displayName`, and
    `tags` so `/plugin` has something to show.
-5. Add a row for the plugin to the root README.
+4. Add a row for the plugin to the root README.
 
 ## Before you push
 

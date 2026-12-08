@@ -65,3 +65,7 @@ finish() {
   printf -- '-- %s: %s passed, %s failed\n' "$(basename "$0")" "$passed" "$failed"
   [ "$failed" -eq 0 ]
 }
+
+# skeleton <template>: the template's ## headings, to append to a hand-made
+# fixture so it passes check.sh shape and the test stays about its own gate.
+skeleton() { printf '\n'; grep -E '^## ' "$SKILLS/$1"; }

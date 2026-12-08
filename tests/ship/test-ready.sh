@@ -7,9 +7,15 @@ new_run() {   # new_run <skill>
   run_dir=$(fixture)
   printf '{\n  "request": "r",\n  "skill": "%s",\n  "status": "running",\n  "phase": "preflight"\n}\n' "$1" > "$run_dir/state.json"
   printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\n| AC-1 | a |\n' > "$run_dir/brief.md"
+  skeleton ship/templates/brief.md >> "$run_dir/brief.md"
 }
 done_file() {   # done_file <name> [body]
   printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\ncovers AC-1\n%s\n' "${2:-}" > "$run_dir/$1"
+  case "$1" in
+    test-plan.md) skeleton qa/templates/test-plan.md ;;
+    review-*)     skeleton code-review/templates/review.md ;;
+    *)            skeleton "ship/templates/$1" ;;
+  esac >> "$run_dir/$1"
 }
 
 new_run ship
@@ -47,6 +53,7 @@ done
 run 5 "$check_sh" ready "$run_dir" acceptance
 check "ship: acceptance waits for QA" 1 'qa-report.md \(absent\)'
 printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\n## Round 1\n| AC | Check | Result | Evidence |\n| AC-1 | a | PASS | `evidence/a.png` |\n' > "$run_dir/qa-report.md"
+skeleton qa/templates/qa-report.md >> "$run_dir/qa-report.md"
 run 5 "$check_sh" ready "$run_dir" acceptance
 check "ship: acceptance waits for a complete QA report, evidence included" 1 'evidence file evidence/a.png'
 

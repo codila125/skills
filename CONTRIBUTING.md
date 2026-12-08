@@ -65,11 +65,12 @@ Procedure files in `skills/<skill>/references/`:
 scripts/ci.sh
 ```
 
-It runs every check CI runs: `validate.py`, shellcheck at warning level, the
+It runs every check CI runs: `validate.py`, shellcheck at warning level,
+actionlint on the workflows, the
 script and template-contract tests (on macOS also under the bash 3.2 the skills
 promise to support), the version bump check below, and `claude plugin validate`.
 `scripts/ci.sh <step>` runs one step. CI calls the same script, one step per job,
-on pinned runner images and the shellcheck version `ci.sh` names. To block
+on pinned runner images and the shellcheck and actionlint versions `ci.sh` names. To block
 merging when a check fails, mark the `Validate skills` jobs as required status
 checks in the branch protection rule for `main`.
 

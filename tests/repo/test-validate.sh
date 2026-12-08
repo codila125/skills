@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# scripts/validate.py and scripts/check-version-bump.py: each rule fails on the
+# mistake it exists for, with an ERROR line that names it.
+. "$(dirname "$0")/../lib.sh"
+
+# copy: a fresh copy of the tracked repo, printed as its path.
+copy() {
+  local dir
+  dir=$(fixture)
+  (cd "$REPO" && git ls-files -z | xargs -0 tar -cf -) | (cd "$dir" && tar -xf -)
+  rm -rf "$dir/evidence"
+  printf '%s\n' "$dir"
+}
+validate() { run 30 python3 "$REPO/scripts/validate.py" "$1"; }
+E="plugins/engineering/skills"
+
+c=$(copy); validate "$c"
+check "validate: the repo as committed is clean" 0 'OK: 0 problem'
+
+c=$(copy); sed -i.bak 's/^name: qa$/name: q-a/' "$c/$E/qa/SKILL.md"; rm "$c/$E/qa/SKILL.md.bak"; validate "$c"
+check "validate: frontmatter name must equal the folder" 1 "frontmatter name 'q-a' must equal folder name 'qa'"
+
+c=$(copy); rm "$c/$E/qa/agents/openai.yaml"; validate "$c"
+check "validate: every skill has agents/openai.yaml" 1 'missing agents/openai.yaml'
+
+c=$(copy); printf '\nRead `<ship>/references/nope.md`.\n' >> "$c/$E/qa/SKILL.md"; validate "$c"
+check "validate: a <skill>/ path must exist" 1 '<ship>/references/nope.md does not exist'
+
+c=$(copy); printf '\nAdapted from someone else.\n' >> "$c/$E/qa/SKILL.md"; validate "$c"
+check "validate: credit text stays out of skill files" 1 "credit or license text \('Adapted from'\)"
+
+c=$(copy)
+sentence='The orchestrator reads every gate log by name before it sends any fix prompt to a builder.'
+printf '\n%s\n' "$sentence" >> "$c/$E/qa/SKILL.md"; printf '\n%s\n' "$sentence" >> "$c/$E/ship/SKILL.md"; validate "$c"
+check "validate: a long sentence lives in one skill file" 1 'repeats a sentence from'
+
+c=$(copy); printf '\nRun `check.sh frobnicate <run>`.\n' >> "$c/$E/qa/SKILL.md"; validate "$c"
+check "validate: prose names only real check.sh subcommands" 1 "check.sh has no subcommand 'frobnicate'"
+
+c=$(copy); printf '\nThen `run-folder.sh delete .qa x`.\n' >> "$c/$E/qa/SKILL.md"; validate "$c"
+check "validate: … and real run-folder.sh subcommands" 1 "run-folder.sh has no subcommand 'delete'"
+
+c=$(copy); sed -i.bak "s/this skill's phases: \`intake plan execute report\`/this skill's phases: \`intake execute plan report\`/" "$c/$E/qa/SKILL.md"; validate "$c"
+check "validate: a SKILL.md phase list matches check.sh" 1 'phases `intake execute plan report` differ'
+
+c=$(copy); printf '{' > "$c/$E/qa/templates/state.json"; validate "$c"
+check "validate: JSON files parse" 1 'invalid JSON'
+
+c=$(copy); chmod -x "$c/$E/ship/scripts/gate.sh"; validate "$c"
+check "validate: scripts are executable" 1 'gate.sh: shell script is not executable'
+
+# check-version-bump.py diffs HEAD against a base ref in its own repo.
+bump_repo() {
+  local dir
+  dir=$(copy)
+  git -C "$dir" init -q
+  git -C "$dir" add -A
+  git -C "$dir" -c user.name=t -c user.email=t@t commit -qm base
+  git -C "$dir" tag base
+  printf '%s\n' "$dir"
+}
+commit() { git -C "$1" add -A && git -C "$1" -c user.name=t -c user.email=t@t commit -qm change; }
+set_version() {   # set_version <repo> <manifest> <version>
+  sed -i.bak "s/\"version\": \"[^\"]*\"/\"version\": \"$3\"/" "$1/plugins/engineering/$2"
+  rm "$1/plugins/engineering/$2.bak"
+}
+bump() { run 30 python3 "$1/scripts/check-version-bump.py" base; }
+
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"; commit "$r"; bump "$r"
+check "version-bump: a skill change without a bump fails" 1 'plugins/engineering: 1 file\(s\) changed but version is still'
+
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"
+set_version "$r" .claude-plugin/plugin.json 99.0.0; set_version "$r" .codex-plugin/plugin.json 99.0.0; commit "$r"; bump "$r"
+check "version-bump: a bump in both manifests passes" 0 'ok plugins/engineering: .* -> 99.0.0'
+
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"
+set_version "$r" .claude-plugin/plugin.json 99.0.0; commit "$r"; bump "$r"
+check "version-bump: manifests that disagree fail" 1 'manifests disagree'
+
+r=$(bump_repo); printf '\nx\n' >> "$r/plugins/engineering/README.md"; commit "$r"; bump "$r"
+check "version-bump: a README-only change needs no bump" 0
+
+r=$(bump_repo); run 30 python3 "$r/scripts/check-version-bump.py" nope
+check "version-bump: an unknown base ref is a usage error" 2 'base ref nope not found'
+
+finish

@@ -61,6 +61,8 @@ Gate: `check.sh acceptance <run>` is green.
 
 Deliver as ship's step 10, then write `handoff.md` from `<skill>/templates/handoff.md`. Its **Not verified** section is not optional: name what tests and review could not see.
 
+Gate: `<ship>/scripts/check.sh shape <run> handoff.md <skill>/templates/handoff.md` is green.
+
 Report as ship's step 11, adding what was not verified. In the retro, a bug a reviewer caught that a test should have is first in line.
 
 ## Usual blockers

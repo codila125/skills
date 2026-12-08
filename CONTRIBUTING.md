@@ -71,11 +71,21 @@ Procedure files in `skills/<skill>/references/`:
 ## Add a plugin
 
 1. Create `plugins/<plugin>/` with a `skills/` folder.
-2. Add `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. Both must use
-   the same `name`. Copy them from `plugins/engineering/` and edit.
-3. List the plugin in **both** `.claude-plugin/marketplace.json` and
-   `.agents/plugins/marketplace.json`.
-4. Add a row for the plugin to the root README.
+2. Add three manifests that agree on `name`, `version`, and `description`, so no
+   host keeps a stale copy:
+   - `plugin.json`, the portable [Agent Plugins](https://agent-plugins.org)
+     manifest: it sets `"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"`
+     and `"skills": "./skills/"`.
+   - `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`.
+
+   Copy all three from `plugins/engineering/` and edit. `scripts/validate.py`
+   fails when they disagree, and `scripts/check-version-bump.py` requires all
+   three to move together.
+3. Add `assets/icon.png`: a square PNG, 512 to 2048 px, under 2 MB.
+4. List the plugin in **both** `.claude-plugin/marketplace.json` and
+   `.agents/plugins/marketplace.json`, with a `description`, `displayName`, and
+   `tags` so `/plugin` has something to show.
+5. Add a row for the plugin to the root README.
 
 ## Before you push
 

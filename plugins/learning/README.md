@@ -17,6 +17,14 @@ You can also call it directly:
 | Claude Code (plugin) | `/codila125-learning:socratic-tutor teach me Bayesian statistics` |
 | Codex | `$socratic-tutor teach me Bayesian statistics` |
 
+## Install
+
+```sh
+/plugin install codila125-learning --marketplace codila125/skills
+```
+
+The [root README](../../README.md#install) covers Codex, other agents, and a manual install.
+
 ## Credits
 
 `socratic-tutor` is copied unchanged from

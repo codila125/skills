@@ -4,9 +4,11 @@
 Usage: python3 scripts/check-version-bump.py <base-ref>
 
 For every plugin whose files changed between <base-ref> and HEAD (its README
-alone does not count), both manifests must carry the same version, and it must
-be higher than the version at <base-ref>. Installed copies only update when the
-version moves, so a behaviour change without a bump never reaches users.
+alone does not count), all three manifests -- Claude Code, Codex, and the
+portable Agent Plugins one at the plugin root -- must carry the same version,
+and it must be higher than the version at <base-ref>. Installed copies only
+update when the version moves, so a behaviour change without a bump never
+reaches users.
 """
 import json
 import os
@@ -14,7 +16,7 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json")
+MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "plugin.json")
 
 
 def git(*args):
@@ -51,8 +53,9 @@ def main():
             continue
         old = version_at(base, f"{rel}/{MANIFESTS[0]}")
         new = [version_at(None, f"{rel}/{m}") for m in MANIFESTS]
-        if new[0] != new[1]:
-            problems.append(f"{rel}: manifests disagree ({MANIFESTS[0]} {new[0]}, {MANIFESTS[1]} {new[1]})")
+        if len(set(new)) > 1:
+            held = ", ".join(f"{m} {v}" for m, v in zip(MANIFESTS, new))
+            problems.append(f"{rel}: manifests disagree ({held})")
         elif old is not None and parse(new[0]) <= parse(old):
             problems.append(f"{rel}: {len(changed)} file(s) changed but version is still {new[0]} (was {old}); raise it in both manifests")
         else:

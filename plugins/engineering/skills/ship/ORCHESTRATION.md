@@ -66,6 +66,29 @@ Pick the first mode the environment supports; record it in `state.json` and
 most: write the test plan before reading the spec or the diff, and review from
 the diff and `spec.md`, not from memory of writing the code.
 
+## Preflight
+
+Every skill's step 0 is these five moves; the skill names only its delta.
+
+1. Pick the crew mode (`Crew modes` above) and resolve the sibling skills it needs.
+2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
+3. Find the repo commands the skill's phases use (`Repo commands` above).
+4. Build the crew: read the local roster `<ship>/CREW.md` names, run each family's detect command, let a family that fails detection sit out, and resolve every role in the skill's `ROLES.md` Crew table.
+5. Choose the slug (kebab-case, from the request). Resume a matching run that `<ship>/scripts/run-folder.sh list <runs> <skill name>` prints; otherwise create one with the `run-folder.sh new` command the skill's step 0 gives.
+
+Done when: mode chosen, the repo commands the skill needs are known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
+
+## Draft-first intake
+
+Skills whose target already speaks for itself (`qa`, `code-review`) draft before
+they ask. Read what the target says about itself — the PR body and linked issue
+(`gh pr view`), the branch's commit messages, the feature's docs — and draft the
+brief from it. Then send **one** batched message holding the draft and only the
+questions the sources left open. Anything still open after the reply takes your
+recommended answer, recorded under **Assumed**. Fill the brief, show it, and get
+one explicit "go"; corrections edit the brief directly. That "go" is the durable
+authorization for everything in the brief.
+
 ## Worker preamble
 
 Every role prompt opens with this, with the placeholders filled:

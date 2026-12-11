@@ -25,7 +25,7 @@ This is `ship` with two phases cut: no researcher (the architect researches insi
 
 ## 0. Preflight
 
-As ship, with two differences: the crew is the table in [`ROLES.md`](ROLES.md), and the run is `.ship` runs of `ship-mini` — resume one `<ship>/scripts/run-folder.sh list .ship ship-mini` prints, or create one with `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <skill>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
+Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.ship`, the skill name is `ship-mini`, the sibling skills are `<ship>` and `<code-review>` (no `<qa>`), and the repo commands are the verification entry point, the gate commands, and the run command. The crew is [`ROLES.md`](ROLES.md) plus the reviewers from `<code-review>/ROLES.md`. A new run is `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <skill>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
 
 ## 1. Intake (the user's first touchpoint)
 

@@ -68,9 +68,8 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
 
 - macOS, Linux, or WSL, with git and bash 3.2+ (`grep`, `awk`).
 - A way to run worker agents, chosen automatically in this order:
-  1. Herdr panes, when `HERDR_ENV=1`
-  2. the agent's subagent tool
-  3. sequential mode in a single agent
+  1. the agent's subagent tool
+  2. sequential mode in a single agent
 - Optional: a **crew roster** that lists the model families, tiers, and effort levels
   you have. Ship reads it from `$SHIP_CREW`, then `~/.agents/crew.local.md`, then
   `~/.config/ship/crew.local.md`. Without a roster, every worker runs on the
@@ -98,7 +97,7 @@ skills/ship/
   ORCHESTRATION.md    shared by all three: run-folder rules, crew modes, worker
                       preamble, handoffs, gate runs, git guard, resume, abort
   CREW.md             shared model/tier/effort policy
-  LAYOUT.md           integration and slice worktrees, the checkout under test, panes
+  LAYOUT.md           integration and slice worktrees, the checkout under test, the gate directory
   ROLES.md            ship's crew table and role prompts
   references/         procedures the phases follow
   scripts/            check.sh (every gate, ready for each skill), gate.sh,

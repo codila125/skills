@@ -1,8 +1,8 @@
 ---
 name: ship
-description: Take one request from idea to delivered software through a Herdr-orchestrated crew of agents (intake, research, spec, plan, build, review, QA, acceptance, delivery) with one human touchpoint at the start and one at the end.
+description: Take one request from idea to delivered software through an orchestrated crew of agents (intake, research, spec, plan, build, review, QA, acceptance, delivery) with one human touchpoint at the start and one at the end.
 disable-model-invocation: true
-compatibility: macOS, Linux, or WSL, with an agent runtime that supports Agent Skills, git, and bash 3.2+ with grep and awk. Needs the qa and code-review skills installed beside it (../qa, ../code-review) for its test plan, QA, and review phases. Worker agents need Herdr (HERDR_ENV=1), a subagent tool, or sequential mode. Provide a local crew roster for the machines and plans you actually have (path in CREW.md); without one the run stays on the orchestrator's family.
+compatibility: macOS, Linux, or WSL, with an agent runtime that supports Agent Skills, git, and bash 3.2+ with grep and awk. Needs the qa and code-review skills installed beside it (../qa, ../code-review) for its test plan, QA, and review phases. Worker agents need a subagent tool, or run in sequential mode. Provide a local crew roster for the machines and plans you actually have (path in CREW.md); without one the run stays on the orchestrator's family.
 ---
 
 You are the **orchestrator**. The user hands you one request; you return a **delivered** result: built, reviewed, QA'd, accepted against its criteria, and handed over through the delivery channel the user chose. The user speaks twice: at **intake**, and at **handoff**. Between those, the work runs **hands-off**.
@@ -59,9 +59,9 @@ Done when: `brief.md` has AC IDs, scope, constraints, severity bar, delivery gra
 
 ## 2. Set up the crew
 
-Create the integration worktree, move the run folder into it, and open the gate pane, as [`LAYOUT.md`](LAYOUT.md) describes. Start each worker when its phase starts and close it when the phase ends.
+Create the integration worktree, move the run folder into it, and settle the gate directory, as [`LAYOUT.md`](LAYOUT.md) describes. Start each worker when its phase starts and close it when the phase ends.
 
-Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `state.json`, and the gate pane is ready.
+Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `state.json`, and the gate directory is set.
 
 ## 3. Research
 
@@ -89,7 +89,7 @@ Build the **frontier**, up to the live-agent cap, **one slice worktree per slice
 
 1. Builder commits in its slice worktree, test-first ([`references/tdd.md`](references/tdd.md)).
 2. Scope: `git diff --name-only <merge-base>...<slice tip>` into a file, then `check.sh scope <run> <slice> <file>`. Files outside the slice's list go back as a fix, not to review.
-3. Re-run every gate command yourself, in the gate pane, through `gate.sh`.
+3. Re-run every gate command yourself, in the gate directory, through `gate.sh`.
 4. Merge the slice into the integration branch, one merge at a time, and re-gate the merge commit.
 5. Red: rule out **state before code** — is the slice based on the current integration tip, is a merge half-applied, does `state.json` disagree with git? A stale worktree is the most common false red. Then send the builder a fix prompt pointing at the gate log by name; it reads the failures, you do not. Each red applies the builder-red rule in [`ROLES.md`](ROLES.md).
 

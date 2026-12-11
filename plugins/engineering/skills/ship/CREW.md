@@ -30,21 +30,16 @@ never used.
 
 ## Kinds
 
-A **kind** is the CLI a worker agent runs on. Model and effort args go after `--`
-in `herdr agent start`:
+A **kind** is the CLI a worker agent runs on, with its model and effort flags:
 
 | Kind     | Model flag              | Effort flag                  |
 |----------|-------------------------|------------------------------|
 | `claude` | `--model <id>`          | `--effort <level>`           |
 | `pi`     | `--model <provider/id>` | `--thinking <level>`         |
 
-Those two are examples, not the set: Herdr launches any of its kinds (`codex`,
-`gemini`, `cursor`, `opencode`, `copilot`, …) by running that CLI, so a worker is
-only as reachable as the CLI the user has installed and signed in.
-
-For any other kind, read its `--help` for the model and effort flags before
-spawning it; `herdr agent` prints the kind list the installed binary accepts, and
-that list is the authority, not this table. Which families a kind reaches here,
+Those two are examples, not the set: a worker is only as reachable as the CLI
+the user has installed and signed in. For any other kind, read its `--help` for
+the model and effort flags before spawning it. Which families a kind reaches here,
 and which levels its models accept, come from the local roster: never assume a
 kind can reach a family, and never pass a level the effort table does not list
 for that model.
@@ -85,7 +80,7 @@ re-resolving it against an edited roster.
 ## Escalation and fallback
 
 - **Lead spawns** in a family the local roster gives a fallback flag carry it.
-- **Budget exhausted**: a rate-limit or out-of-credit message in a worker pane (`herdr agent read`) moves that role to the same tier in another family with a plan, or one tier down in its own family, whichever keeps every Vision role on a vision-capable model. Log the move.
+- **Budget exhausted**: a rate-limit or out-of-credit message in a worker's reply moves that role to the same tier in another family with a plan, or one tier down in its own family, whichever keeps every Vision role on a vision-capable model. Log the move.
 - **No family has capacity** for a role: that role is a blocker.
 
 A skill's `ROLES.md` adds its own escalations, such as a builder going red or a

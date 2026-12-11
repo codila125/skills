@@ -41,4 +41,4 @@ body:
     id: environment
     attributes:
       label: Agent, crew mode, and OS
-      placeholder: "Claude Code 2.1.x, herdr mode, macOS 15 (bash 3.2)"
+      placeholder: "Claude Code 2.1.x, subagents mode, macOS 15 (bash 3.2)"

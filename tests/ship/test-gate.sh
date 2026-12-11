@@ -13,7 +13,7 @@ run 5 grep -c '^GATE_EXIT' "$run_dir/r.log"
 check "every command gets its own GATE_EXIT line" 0 '^3$'
 
 
-# Bug 3: commands inherited the pane's stdin and could wait on a prompt.
+# Bug 3: commands inherited the terminal's stdin and could wait on a prompt.
 run 10 "$gate" prompt "$run_dir/p.log" 'read -r answer; echo "got [$answer]"' < <(sleep 30)
 check "a command that reads stdin gets EOF instead of hanging" 0 '^GATE_DONE prompt = 0$'
 

@@ -5,9 +5,6 @@ How every orchestrated skill in this plugin runs a crew — `ship`, `ship-mini`,
 mechanics; its `ROLES.md` holds its crew table and role prompts; a `LAYOUT.md`
 holds where its work happens — `<ship>/LAYOUT.md` for all of them.
 
-The installed `herdr` binary is the authority for syntax. If a command here
-fails, run `herdr <group>` to print its real usage before improvising.
-
 ## Paths
 
 | Placeholder | Means |
@@ -62,9 +59,8 @@ Pick the first mode the environment supports; record it in `state.json` and
 
 | Mode | When | How |
 |------|------|-----|
-| `herdr` | `test "${HERDR_ENV:-}" = 1` passes | worker agents in panes, as below |
 | `subagents` | the agent has a subagent/task dispatch tool | one dispatch per role, given its prompt, `brief.md`, and its input files, on the role's model and effort where the tool accepts them; the orchestrator writes the returned text to the run file |
-| `sequential` | neither exists | one role at a time in this context: read its prompt, do the work, write its file, then move on |
+| `sequential` | no subagent tool exists | one role at a time in this context: read its prompt, do the work, write its file, then move on |
 
 `sequential` loses cross-family independence. Keep the two places it matters
 most: write the test plan before reading the spec or the diff, and review from
@@ -89,52 +85,36 @@ choose under a "Defaults" heading. Reply BLOCKED <reason> only when none of thos
 When finished, set status: done, write <file>, and reply with only: REPLY DONE <file>
 ```
 
-## Spawn
+## Dispatch
 
-```bash
-herdr agent start <role> --kind <kind> --pane <pane> -- <model args> <effort args>
-```
+Dispatch each role with its prompt, on the model and effort
+[`CREW.md`](CREW.md) resolves for it, where the subagent tool accepts them. The
+timeout is the role's Timeout column in the skill's `ROLES.md`.
 
-Model and effort flags per kind come from [`CREW.md`](CREW.md).
+Roles a skill marks as parallel dispatch together, in one batch, when the tool
+runs dispatches concurrently; otherwise one after another. A role that reports
+`BLOCKED` or times out while a sibling still works is read on its own; the
+group's gate opens only when every file is written.
 
-## Handoff
-
-Confirm the target is ready before prompting — `--wait` matches the completion
-of a turn already in flight, so a stale `done` can be mistaken for the new one.
-The timeout is the role's Timeout column in the skill's `ROLES.md`.
-
-```bash
-herdr agent get <role>            # expect state idle or done
-herdr agent prompt <role> "<role prompt>" --wait --until done --until blocked --timeout <ms>
-```
-
-Roles a skill marks as parallel dispatch together: spawn every pane, send each
-prompt with `--wait` in the background, then `wait`. Waiting inside the loop
-serializes them and spends each later role's timeout for nothing. A role that
-reports `blocked` or times out while a sibling still works is read on its own;
-the group's gate opens only when every file is written.
-
-| State | Meaning | Orchestrator move |
+| Reply | Meaning | Orchestrator move |
 |-------|---------|-------------------|
-| `idle` / `done` + `REPLY DONE <file>` or `<sha>` | output written | read the file's frontmatter, then run its gate |
+| `REPLY DONE <file>` or `<sha>` | output written | read the file's frontmatter, then run its gate |
 | `BLOCKED <reason>` | none of brief, repo, default answered it | answer it, or treat it as a blocker |
-| `blocked` (dialog) | approval prompt | see Approvals |
-| timeout / stall | unknown — not proof the prompt was lost | `herdr agent read <role> --lines 20` before acting; never resend blind |
+| approval request | a permission prompt the worker cannot pass | see Approvals |
+| timeout / no reply | unknown — not proof the work was lost | read the role's file and `git -C <worktree> status` before acting; never redispatch blind |
 
 ## Gate runs
 
-Run every gate yourself: a worker's "tests pass" is a claim, and your gate run
-is the evidence. `herdr pane run` types into a pane and returns no exit status,
-so `gate.sh` writes markers and the marker is what you read:
+Run every gate yourself, from the gate directory: a worker's "tests pass" is a
+claim, and your gate run is the evidence. `gate.sh` writes markers to its log,
+and the marker is what you read:
 
 ```bash
-herdr pane run <gate_pane> "<ship>/scripts/gate.sh <label> <run>/evidence/gate-<label>.log \
-  '<gate 1>' '<gate 2>'"
-herdr pane wait-output <gate_pane> --regex 'GATE_DONE <label> = [0-9]+' --lines 5 --timeout 1200000
+<ship>/scripts/gate.sh <label> <run>/evidence/gate-<label>.log '<gate 1>' '<gate 2>'
 ```
 
-The log ends with the same `GATE_DONE` line, so outside Herdr, read its last
-line. Read only that line when it is green; on red, read the `GATE_EXIT` lines
+The log ends with a `GATE_DONE <label> = <code>` line. Read only that line when
+it is green; on red, read the `GATE_EXIT` lines
 to name the failing command, and hand the log path to the worker who fixes it.
 Record `gates.<label>` in `state.json`.
 
@@ -191,8 +171,8 @@ It prints one tab-separated line per `running` or `aborted` run of that skill �
 path, status, phase, request — from the repo root and every worktree. Match the
 user's request against the request column, run `check.sh ready` for the
 recorded phase, then re-enter there with the counters as they stand. Confirm the
-worktree and branch still exist (`git -C <worktree> status`, `herdr agent list`)
-before prompting anything, and close panes left over from a dead session.
+worktree and branch still exist (`git -C <worktree> status`)
+before dispatching anything.
 
 ## Approvals
 
@@ -220,8 +200,7 @@ is a **default**: pick the conventional choice, write it to
 
 On user stop, a killed session, or an abandoned run:
 
-1. Close worker panes (`herdr pane close`); leave the worktree and `<runs>/`
-   intact.
+1. Stop dispatching workers; leave the worktree and `<runs>/` intact.
 2. Set `state.json.status` to `aborted` and append the reason to `log.md`.
 3. Tell the user what is done, what is half-done, and the phase to resume from
    — in `handoff.md` when the skill has one.

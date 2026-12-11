@@ -29,16 +29,19 @@ Templates are in [`templates/`](templates/), except `log.md` in `<ship>/template
 
 ## 0. Preflight
 
-1. Pick the crew mode and resolve `<ship>`.
-2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent) and the standards files they name: the maintainability reviewer checks against them first.
-3. Build the **crew**: read the local roster `<ship>/CREW.md` names, run each family's detect command, let a family that fails detection sit out, and resolve both reviewers.
-4. Choose the **slug** (kebab-case, from the target). Resume a matching run that `<ship>/scripts/run-folder.sh list .code-review code-review` prints; otherwise create one with `<ship>/scripts/run-folder.sh new .code-review <slug> "<request>" <code-review>/templates/state.json <code-review>/templates/brief.md <ship>/templates/log.md`.
+Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.code-review`, the skill name is `code-review`, the sibling skill is `<ship>`, and there are no repo commands to find — review runs no gates. Both reviewers in `ROLES.md` resolve. Also read the standards files the repo's agent instructions name: the maintainability reviewer checks against them first. A new run is `<ship>/scripts/run-folder.sh new .code-review <slug> "<request>" <code-review>/templates/state.json <code-review>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, both reviewers have a kind, model, and effort, and a fresh or resumed run folder exists.
 
 ## 1. Intake (the user's first touchpoint)
 
-Draft first, ask second. Read what the target says about itself — the PR body and linked issue (`gh pr view`), the branch's commit messages — and draft the brief: the **target** and its base ref, the **acceptance criteria** `AC-1` … `AC-n` it promises, the **focus** where a mistake costs most, what is out of scope, **report grants** (default: run folder only), and the **worker settings**. Send **one** message holding the draft and only the questions the sources left open; anything still open after the reply takes your recommended answer under **Assumed**.
+Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers:
+
+- **Target** and its base ref.
+- **Acceptance criteria** `AC-1` … `AC-n` it promises.
+- **Focus** where a mistake costs most, and what is out of scope.
+- **Report grants** (default: run folder only).
+- **Worker settings**.
 
 Show `brief.md` and get one explicit "go". Corrections edit `brief.md` directly.
 

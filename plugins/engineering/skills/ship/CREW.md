@@ -30,19 +30,12 @@ never used.
 
 ## Kinds
 
-A **kind** is the CLI a worker agent runs on, with its model and effort flags:
-
-| Kind     | Model flag              | Effort flag                  |
-|----------|-------------------------|------------------------------|
-| `claude` | `--model <id>`          | `--effort <level>`           |
-| `pi`     | `--model <provider/id>` | `--thinking <level>`         |
-
-Those two are examples, not the set: a worker is only as reachable as the CLI
-the user has installed and signed in. For any other kind, read its `--help` for
-the model and effort flags before spawning it. Which families a kind reaches here,
-and which levels its models accept, come from the local roster: never assume a
-kind can reach a family, and never pass a level the effort table does not list
-for that model.
+A **kind** is the CLI a worker agent runs on. A worker is only as reachable as
+the CLI the user has installed and signed in. Read its `--help` for the model
+and effort flags before spawning it. Which families a kind reaches here, and
+which levels its models accept, come from the local roster: never assume a kind
+can reach a family, and never pass a level the effort table does not list for
+that model.
 
 ## Orchestrator
 

@@ -34,11 +34,7 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt,
 
 ## 0. Preflight
 
-1. Pick the crew mode and resolve `<qa>` and `<code-review>`.
-2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
-3. Find the repo commands: verification entry point, gate commands, run command.
-4. Build the **crew**: read the local roster [`CREW.md`](CREW.md) names, run each family's detect command, let a family that fails detection sit out, and resolve every role in all three Crew tables.
-5. Choose the **slug** (kebab-case, from the request) and the base ref. Resume a matching run that `<ship>/scripts/run-folder.sh list .ship ship` prints; otherwise create one with `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <ship>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
+Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.ship`, the skill name is `ship`, the sibling skills are `<qa>` and `<code-review>`, and the repo commands are the verification entry point, the gate commands, and the run command. Every role in all three Crew tables resolves (`ROLES.md`, `<qa>/ROLES.md`, `<code-review>/ROLES.md`). A new run is `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <ship>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, gate commands known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
 
@@ -158,14 +154,7 @@ Gate: `check.sh shape <run> handoff.md <ship>/templates/handoff.md` is green.
 
 Report in a few lines: outcome, link to the PR/MR or build, acceptance table, defaults you chose, and what is waiting on them. Name the next step the user should take, and if it is a manual procedure, say that [`references/wizard.md`](references/wizard.md) turns it into one script.
 
-Finish with a **retro**: every loop-back in this run is a candidate, and the categories are ordered by what fixes them most cheaply.
-
-1. **An automated check** that would have caught it — the default. A gate command, lint rule, or pre-commit hook beats any sentence, and a repo gate that exists but runs nowhere is the finding. A QA run that had to improvise launch or drive steps is the same finding one level up: the repo needs a verification entry point (launch, doctor, drive, prove) that QA and builders load instead of rediscovering. Name it concretely.
-2. **A navigation pointer** — the agent spent time finding something a one-line pointer would have named.
-3. **A coding standard** the reviewer enforces — judgement calls only, the ones no check could ever catch.
-4. **Tool economy and no-ops** — an expensive call that could be cheaper, an instruction that changes nothing.
-
-A note earns its place only if the agent would reliably get it wrong without it, and it is frequent or high-impact. Route each finding to the file that owns it — the repo's agent-instructions file, its standards file, or this skill — and apply it only with the user's ok.
+Finish with the retro in [`references/retro.md`](references/retro.md): every loop-back in this run is a candidate.
 
 ## Usual blockers
 

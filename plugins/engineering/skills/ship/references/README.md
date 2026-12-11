@@ -11,3 +11,4 @@ phase starts; nothing here is loaded by default.
 | `tdd.md` | builder | red → green loop |
 | `diagnosing-bugs.md` | builder, second red | a feedback loop before any more code |
 | `wizard.md` | orchestrator, handoff | a script that walks a human through manual steps |
+| `retro.md` | orchestrator, handoff | turns loop-backs into cheap fixes |

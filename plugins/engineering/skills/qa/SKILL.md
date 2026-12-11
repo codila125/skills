@@ -29,19 +29,13 @@ Bugs leave this skill as report rows; fixing them is the user's next move, or a 
 
 ## 0. Preflight
 
-1. Pick the crew mode and resolve `<ship>`.
-2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
-3. Find the repo commands: verification entry point, run command, and test commands — the tests are the regression gate.
-4. Build the **crew**: read the local roster `<ship>/CREW.md` names, run each family's detect command, let a family that fails detection sit out, and resolve both roles.
-5. Choose the **slug** (kebab-case, from the target). Resume a matching run that `<ship>/scripts/run-folder.sh list .qa qa` prints; otherwise create one with `<ship>/scripts/run-folder.sh new .qa <slug> "<request>" <qa>/templates/state.json <qa>/templates/brief.md <ship>/templates/log.md`.
+Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.qa`, the skill name is `qa`, the sibling skill is `<ship>`, and the repo commands are the verification entry point, the run command, and the test commands — the tests are the regression gate. Both roles in `ROLES.md` resolve. A new run is `<ship>/scripts/run-folder.sh new .qa <slug> "<request>" <qa>/templates/state.json <qa>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, run and test commands known, both roles have a kind, model, and effort, and a fresh or resumed run folder exists.
 
 ## 1. Intake (the user's first touchpoint)
 
-Draft first, ask second. Read what the target already says about itself — the PR body and linked issue (`gh pr view`), the branch's commit messages, the feature's docs — and draft the brief from it. Then send **one** batched message holding the draft and only the questions the sources left open. Anything still open after the user's reply takes your recommended answer, recorded under **Assumed**.
-
-The brief covers every branch the later phases need:
+Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers every branch the later phases need:
 
 - **Target**: what is under test — the current checkout, another branch or PR (tested in its own worktree), or a feature with no diff — plus the base ref for a change.
 - **Acceptance criteria**: `AC-1` … `AC-n`, each observable from outside the code; a Given/When/Then line is the easy form. These are the contract.

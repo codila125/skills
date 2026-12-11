@@ -63,4 +63,4 @@ Leave the app stopped when you finish.
 
 Re-test prompt: `Fix commits <shas> are now in the checkout. Re-test only the checks for <AC ids>, the bugs <bug ids>, and the regression result <GATE_DONE line>. Append the results as ## Round <n> in qa-report.md, keeping earlier rounds intact; mark each re-tested bug fixed or leave its status, and file anything new.`
 
-Stall prompt: `The last two attempts could not <launch | reach screen X>: <what herdr agent read showed>. Find one command that reliably brings the app to that state and name it in qa-report.md under Defaults before running any checks.`
+Stall prompt: `The last two attempts could not <launch | reach screen X>: <what the last reply showed>. Find one command that reliably brings the app to that state and name it in qa-report.md under Defaults before running any checks.`

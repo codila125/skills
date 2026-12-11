@@ -1,6 +1,6 @@
 {
   "name": "codila125-engineering",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Take a request from idea to delivered software through an orchestrated crew of agents",
   "author": {
     "name": "codila125"
@@ -9,7 +9,6 @@
   "keywords": [
     "orchestration",
     "delivery",
-    "herdr",
     "tdd",
     "code-review"
   ],

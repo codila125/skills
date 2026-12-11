@@ -1,6 +1,6 @@
 ---
 name: qa
-description: QA a change or feature against the running software through a Herdr-orchestrated crew — a cross-family test plan written blind to the code, then an executor that drives the app and records evidence — with one human touchpoint at the start and one at the end.
+description: QA a change or feature against the running software through an orchestrated crew — a cross-family test plan written blind to the code, then an executor that drives the app and records evidence — with one human touchpoint at the start and one at the end.
 disable-model-invocation: true
 compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, scripts, and the log template live there. Same runtime needs as ship. Runs on its own; ship also uses its roles and templates.
 ---
@@ -56,9 +56,9 @@ Done when: `brief.md` has a target, AC IDs, environment, severity bar, grants, a
 
 ## 2. Set up
 
-Prepare the checkout under test, move the run folder into it, and open the gate pane, as `<ship>/LAYOUT.md` describes.
+Prepare the checkout under test, move the run folder into it, and settle the gate directory, as `<ship>/LAYOUT.md` describes.
 
-Done when: the checkout under test is ready, the run folder sits in it, and the gate pane exists.
+Done when: the checkout under test is ready, the run folder sits in it, and the gate directory is set.
 
 ## 3. Test plan
 
@@ -70,7 +70,7 @@ Gate: `<ship>/scripts/check.sh ac <run> test-plan.md` and `check.sh clean <run> 
 
 ## 4. Execute
 
-Run the repo's test commands yourself, in the gate pane, through `gate.sh` — this is the **regression** evidence. A red here becomes a bug row, not a stop.
+Run the repo's test commands yourself, in the gate directory, through `gate.sh` — this is the **regression** evidence. A red here becomes a bug row, not a stop.
 
 Spawn **qa-runner** with the regression gate's `GATE_DONE` line and log path. It writes `qa-report.md`.
 

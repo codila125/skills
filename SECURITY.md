@@ -22,7 +22,7 @@ shell. In scope:
   instructions make easier.
 - Secrets that end up in run folders, logs, or PR bodies the skills write.
 
-Out of scope: problems in the agents themselves (Claude Code, Codex, Herdr), and
+Out of scope: problems in the agents themselves (Claude Code, Codex), and
 anything that needs a user to grant the action at intake first.
 
 ## Supported versions

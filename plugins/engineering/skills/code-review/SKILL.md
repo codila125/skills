@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a branch or PR through a Herdr-orchestrated pair of reviewers on different model families — correctness and security on one, performance and maintainability on the other — with every blocking finding checked against the code before it counts, and one human touchpoint at the start and one at the end.
+description: Review a branch or PR through an orchestrated pair of reviewers on different model families — correctness and security on one, performance and maintainability on the other — with every blocking finding checked against the code before it counts, and one human touchpoint at the start and one at the end.
 disable-model-invocation: true
 compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, layout, scripts, and the log template live there. Same runtime needs as ship. Runs on its own; ship and ship-mini also use its roles, procedure, and template.
 ---

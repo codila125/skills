@@ -9,7 +9,7 @@
 # only line the orchestrator reads.
 #
 # Commands read stdin from /dev/null, so one that prompts ("Ok to proceed?",
-# a watch mode) gets EOF instead of waiting on the pane. Each command may run
+# a watch mode) gets EOF instead of waiting on the terminal. Each command may run
 # GATE_TIMEOUT seconds (default 1200; 0 turns the limit off); past that its
 # whole process group is stopped and it exits 124.
 set -uo pipefail
@@ -39,7 +39,7 @@ run_one() {
   local waited=0
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$waited" -ge "$limit" ]; then
-      disown "$pid" 2>/dev/null   # no "Terminated" job notice in the pane
+      disown "$pid" 2>/dev/null   # no "Terminated" job notice in the terminal
       kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
       sleep 1
       kill -KILL -- "-$pid" 2>/dev/null

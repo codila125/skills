@@ -127,8 +127,8 @@ it.
 
 ## Releasing
 
-Raise `version` in both plugin manifests when a plugin's behaviour changes.
+Raise `version` in all three plugin manifests when a plugin's behaviour changes.
 Claude Code uses this version to decide whether installed copies need an update.
 `scripts/check-version-bump.py <base>` enforces it on pull requests: any change
 under `plugins/<plugin>/` other than its README needs a higher, matching version
-in both manifests.
+in all three manifests.

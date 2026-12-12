@@ -44,8 +44,41 @@ require() { printf 'MISSING %s\n' "$1"; failed=1; }
 acceptance_ids() { grep -oE 'AC-[0-9]+' "$run/brief.md" | sort -u; }
 report="$run/qa-report.md"
 
+# front <file> <key>: <key>'s value in the file's leading --- frontmatter
+# block, trimmed, or nothing. Body lines never count.
+front() {
+  awk -v k="$2" '
+    NR == 1 && !/^---$/ {exit}
+    NR > 1 && /^---$/ {exit}
+    NR > 1 && index($0, k ":") == 1 {
+      v = substr($0, length(k) + 2); gsub(/^[ \t]+|[ \t\r]+$/, "", v); print v; exit
+    }' "$1"
+}
+
+# state_key <key>: print state.json's top-level <key> when its value is a
+# string; fail when the key is absent. Parses the JSON with python3 when it
+# can; otherwise reads only top-level keys, at two-space indentation.
+state_key() {
+  local f="$run/state.json" rc
+  [ -f "$f" ] || return 1
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -I -c 'import json, sys
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    sys.exit(3)
+if not isinstance(d, dict) or sys.argv[2] not in d:
+    sys.exit(1)
+if isinstance(d[sys.argv[2]], str):
+    print(d[sys.argv[2]])' "$f" "$1"
+    rc=$?
+    [ "$rc" -eq 3 ] || return "$rc"
+  fi
+  grep -qE '^  "'"$1"'"[[:space:]]*:' "$f" || return 1
+  sed -n 's/^  "'"$1"'"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$f" | head -1
+}
 # state_field <key>: a top-level string value of state.json, or nothing.
-state_field() { sed -n 's/^[[:space:]]*"'"$1"'":[[:space:]]*"\([^"]*\)".*/\1/p' "$run/state.json" 2>/dev/null | head -1; }
+state_field() { state_key "$1" || true; }
 skill=$(state_field skill)
 # Each skill's phases, in order. A run starts in preflight and ends in done.
 phase_order() {
@@ -69,6 +102,7 @@ case "$kind" in
   ac)
     shift 2
     [ "$#" -gt 0 ] || usage
+    [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md"
     for file in "$@"; do
       if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
       while read -r id; do
@@ -81,14 +115,14 @@ case "$kind" in
     [ "$#" -gt 0 ] || usage
     for file in "$@"; do
       if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
-      grep -qE '^status: *done' "$run/$file" || require "status: done in $file"
-      declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$run/$file")
+      [ "$(front "$run/$file" status)" = "done" ] || require "status: done in $file"
+      declared=$(front "$run/$file" blocking)
       # Count BLOCKING bullets in the latest round only: a re-review appends
       # round n+1, and findings fixed since an earlier round stay on record.
       bullets=$(awk '/^## Round /{c=0} /^### BLOCKING/{f=1; next} /^#{2,3} /{f=0} f && /^- /{c++} END{print c+0}' "$run/$file")
       [ "$declared" = "0" ] || require "blocking: 0 in $file (declares $declared)"
       [ "$bullets" = "0" ] || require "no BLOCKING bullet in $file (found $bullets)"
-      grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"
+      [ "$(front "$run/$file" open-questions)" = 0 ] || require "open-questions: 0 in $file"
     done
     ;;
   review|reviewed)
@@ -96,8 +130,8 @@ case "$kind" in
     [ "$#" -gt 0 ] || usage
     for file in "$@"; do
       if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
-      grep -qE '^status: *done' "$run/$file" || require "status: done in $file"
-      [ "$kind" = review ] && { grep -qE '^open-questions: *0' "$run/$file" || require "open-questions: 0 in $file"; }
+      [ "$(front "$run/$file" status)" = "done" ] || require "status: done in $file"
+      [ "$kind" = review ] && { [ "$(front "$run/$file" open-questions)" = 0 ] || require "open-questions: 0 in $file"; }
       # Open critical issues: rows of the Critical issues table whose last
       # cell (Status) is open. Fixed and rejected rows stay on record.
       open_ids=$(awk -F'|' '
@@ -109,7 +143,7 @@ case "$kind" in
         }' "$run/$file")
       open_count=0
       [ -n "$open_ids" ] && open_count=$(printf '%s\n' "$open_ids" | wc -l | tr -d ' ')
-      declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$run/$file")
+      declared=$(front "$run/$file" blocking)
       [ "$declared" = "$open_count" ] || require "blocking: $open_count in $file (declares $declared)"
       verdict=$(awk '/^## Verdict/{f=1; next} /^## /{f=0} f && NF {print; exit}' "$run/$file")
       if [ "$kind" = reviewed ]; then
@@ -147,9 +181,9 @@ case "$kind" in
     if [ ! -f "$report" ]; then
       require "qa-report.md (absent)"
     else
-      grep -qE '^status: *done' "$report" || require "status: done in qa-report.md"
-      grep -qE '^open-questions: *0' "$report" || require "open-questions: 0 in qa-report.md"
-      declared=$(awk -F': *' '/^blocking:/{print $2; exit}' "$report")
+      [ "$(front "$report" status)" = "done" ] || require "status: done in qa-report.md"
+      [ "$(front "$report" open-questions)" = 0 ] || require "open-questions: 0 in qa-report.md"
+      declared=$(front "$report" blocking)
       counted=$(blocking_bugs)
       [ "$declared" = "$counted" ] || require "blocking: $counted in qa-report.md (declares $declared)"
       # shellcheck disable=SC2016 # backticks are literal markdown
@@ -186,8 +220,11 @@ case "$kind" in
     slice="${1:-}"
     changed="${2:-}"
     [ -n "$slice" ] && [ -n "$changed" ] || usage
+    [ -f "$run/plan.md" ] || { echo "check.sh: no plan.md in $run" >&2; exit 2; }
+    [ -f "$changed" ] || { echo "check.sh: no changed-files list: $changed" >&2; exit 2; }
     section=$(awk -v s="$slice" 'match($0, "^## Slice " s "([^0-9]|$)") {on=1; next} /^## / {on=0} on' "$run/plan.md")
-    patterns=$(printf '%s\n' "$section" | grep -i 'files' | grep -oE '`[^`]+`' | tr -d '`')
+    # Paths on the slice's "- Files touched:" line; a trailing slash is a folder.
+    patterns=$(printf '%s\n' "$section" | grep -E '^[[:space:]]*- Files[^:]*:' | grep -oE '`[^`]+`' | tr -d '`' | sed -E 's#(.)/+$#\1#')
     if [ -z "$patterns" ]; then
       require "Files list for slice $slice in plan.md"
     else
@@ -233,8 +270,11 @@ case "$kind" in
     if [ ! -f "$run/state.json" ]; then
       require "state.json (absent)"
     else
+      if command -v python3 >/dev/null 2>&1 && ! python3 -I -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$run/state.json" 2>/dev/null; then
+        require "valid JSON in state.json"
+      fi
       for key in request status phase; do
-        grep -qE "^[[:space:]]*\"$key\":" "$run/state.json" || require "\"$key\" in state.json"
+        state_key "$key" > /dev/null || require "\"$key\" in state.json"
       done
       grep -qF "<the user's request, verbatim>" "$run/state.json" && require "the request in state.json (still the placeholder)"
       status=$(state_field status)
@@ -262,7 +302,7 @@ case "$kind" in
     # sub <check args...>: run one gate and keep only its MISSING lines.
     sub() {
       local result
-      result=$("$0" "$1" "$run" "${@:2}" 2>&1) && return
+      result=$("${BASH:-bash}" "$0" "$1" "$run" "${@:2}" 2>&1) && return
       printf '%s\n' "$result" | grep '^MISSING' || printf 'MISSING %s\n' "$result"
       failed=1
     }
@@ -286,17 +326,17 @@ case "$kind" in
     shaped() { local f; for f in "$@"; do [ -f "$run/$f" ] && sub shape "$f" "$(template_for "$f")"; done; }
     leave() {   # the gate that closes phase $1 for this skill
       case "${skill:-ship}:$1" in
-        *:intake)        grep -qE '^status: *done' "$run/brief.md" || require "status: done in brief.md (the user's go)"
+        *:intake)        [ "$(front "$run/brief.md" status)" = "done" ] || require "status: done in brief.md (the user's go)"
                          [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md"
                          shaped brief.md ;;
-        ship:research)   sub ac research.md; shaped research.md ;;
+        ship:research)   sub ac research.md; sub clean research.md; shaped research.md ;;
         ship:spec)       sub ac spec.md test-plan.md; sub clean spec.md test-plan.md; shaped spec.md test-plan.md ;;
-        ship:plan)       sub ac plan.md; shaped plan.md ;;
-        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md; shaped spec.md plan.md ;;
+        ship:plan)       sub ac plan.md; sub clean plan.md; shaped plan.md ;;
+        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md plan.md; shaped spec.md plan.md ;;
         *:build)         slices_done ;;
         code-review:review) sub reviewed review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;
         *:review)        sub review review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;
-        ship:qa)         sub report; sub qa; shaped qa-report.md ;;
+        ship:qa)         sub ac qa-report.md; sub report; sub qa; shaped qa-report.md ;;
         qa:plan)         sub ac test-plan.md; sub clean test-plan.md; shaped test-plan.md ;;
         qa:execute)      sub ac qa-report.md; sub report; shaped qa-report.md ;;
         *:acceptance)    sub acceptance; shaped acceptance.md ;;

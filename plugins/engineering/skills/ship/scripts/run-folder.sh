@@ -10,7 +10,8 @@
 #       each of its worktrees, one per line: path, status, phase, request,
 #       separated by tabs. A state.json without a skill field counts as ship.
 #
-# <runs> is the run-folder name: `.ship` for ship and ship-mini, `.qa` for qa.
+# <runs> is the run-folder name: `.ship` for ship and ship-mini, `.qa` for qa,
+# `.code-review` for code-review.
 set -uo pipefail
 
 usage() {
@@ -18,7 +19,36 @@ usage() {
   exit 2
 }
 
-field() { sed -n 's/^[[:space:]]*"'"$1"'":[[:space:]]*"\(.*\)",\{0,1\}[[:space:]]*$/\1/p' "$2" | head -1; }
+# field <key> <state.json>: a top-level string value, still JSON-escaped, or
+# nothing. Parses the JSON with python3 when it can; otherwise reads only
+# top-level keys, at two-space indentation.
+field() {
+  local rc
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -I -c 'import json, sys
+try:
+    d = json.load(open(sys.argv[2], encoding="utf-8"))
+except Exception:
+    sys.exit(3)
+v = d.get(sys.argv[1]) if isinstance(d, dict) else None
+if isinstance(v, str):
+    print(json.dumps(v, ensure_ascii=False)[1:-1])' "$1" "$2"
+    rc=$?
+    [ "$rc" -eq 3 ] || return 0
+  fi
+  sed -n 's/^  "'"$1"'"[[:space:]]*:[[:space:]]*"\(.*\)",\{0,1\}[[:space:]]*$/\1/p' "$2" | head -1
+}
+# shown <escaped>: a JSON-escaped value for display; \" and \\ unescaped, so
+# the line stays one line.
+shown() {
+  printf '%s' "$1" | awk 'BEGIN{ORS=""} {
+    n = length($0)
+    for (i = 1; i <= n; i++) {
+      c = substr($0, i, 1)
+      if (c == "\\" && i < n && (substr($0, i + 1, 1) == "\\" || substr($0, i + 1, 1) == "\"")) { i++; c = substr($0, i, 1) }
+      print c
+    } }'
+}
 
 root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "run-folder.sh: not inside a git repository" >&2; exit 2; }
 
@@ -39,7 +69,21 @@ case "${1:-}" in
 
     mkdir -p "$dir/evidence"
     # JSON-escape the request for state.json; markdown files take it verbatim.
-    json_request=$(printf '%s' "$request" | awk 'BEGIN{ORS=""} {gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); gsub(/\t/,"\\t"); if (NR>1) print "\\n"; print}')
+    # Control characters become \t \r \n or \u00XX. The trailing "." keeps a
+    # final newline, which awk would otherwise drop with the last record.
+    json_request=$(printf '%s.' "$request" | awk 'BEGIN { ORS = ""; for (i = 1; i < 32; i++) ctl[sprintf("%c", i)] = i }
+      { if (NR > 1) print "\\n"
+        n = length($0)
+        for (i = 1; i <= n; i++) {
+          c = substr($0, i, 1)
+          if (c == "\\") print "\\\\"
+          else if (c == "\"") print "\\\""
+          else if (c == "\t") print "\\t"
+          else if (c == "\r") print "\\r"
+          else if (c in ctl) printf "\\u%04x", ctl[c]
+          else print c
+        } }')
+    json_request="${json_request%.}"
     for t in "$@"; do
       name=$(basename "$t")
       if [ "$name" = state.json ]; then value="$json_request"; else value="$request"; fi
@@ -67,7 +111,7 @@ case "${1:-}" in
         case "$status" in running|aborted) ;; *) continue ;; esac
         run_skill=$(field skill "$state")
         [ "${run_skill:-ship}" = "$skill" ] || continue
-        printf '%s\t%s\t%s\t%s\n' "$(dirname "$state")" "$status" "$(field phase "$state")" "$(field request "$state")"
+        printf '%s\t%s\t%s\t%s\n' "$(dirname "$state")" "$status" "$(field phase "$state")" "$(shown "$(field request "$state")")"
       done
     done
     ;;

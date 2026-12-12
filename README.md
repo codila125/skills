@@ -81,7 +81,7 @@ and the [security policy](SECURITY.md) for reporting vulnerabilities. Every push
   skills support. Each test runs under a time limit, so a hang fails the test
   instead of stalling the job.
 - **Plugin version bump** (pull requests): a plugin whose files changed must raise
-  its version in both manifests, or installed copies never update.
+  its version in all three manifests, or installed copies never update.
 - **Claude plugin validate**: runs `claude plugin validate`, with a pinned Claude
   Code version, on the marketplace and on each plugin.
 

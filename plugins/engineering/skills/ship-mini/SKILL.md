@@ -41,7 +41,7 @@ Spawn **architect** with the spec prompt; it writes `spec.md`, including the **P
 
 Check the Proof table yourself: every AC has a named test, and each test drives the outermost layer the suite reaches. A gap goes back to the architect, named.
 
-Gate: `check.sh ac <run> spec.md plan.md` and `check.sh clean <run> spec.md` are green; every slice fits one worker turn with its files listed; no two slices that could run in parallel list the same file; every Proof test lands in some slice's "Tests to write first".
+Gate: `check.sh ac <run> spec.md plan.md` and `check.sh clean <run> spec.md plan.md` are green; every slice fits one worker turn with its files listed; no two slices that could run in parallel list the same file; every Proof test lands in some slice's "Tests to write first".
 
 ## 4. Build
 

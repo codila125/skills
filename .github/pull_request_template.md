@@ -18,5 +18,5 @@ before/after diff, or a few lines of pseudocode. -->
 
 - [ ] `scripts/ci.sh` passes locally
 - [ ] A bug fix comes with the test that failed before it
-- [ ] A change under `plugins/<plugin>/` raises its version in both manifests
+- [ ] A change under `plugins/<plugin>/` raises its version in all three manifests
 - [ ] Shared behaviour is changed in its owner skill, not copied (see CONTRIBUTING)

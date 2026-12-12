@@ -48,4 +48,27 @@ run 5 "$rf" list .ship ship-mini
 check "list: filters by skill" 0 "mini	running"
 rm -rf "$repo.wt"
 
+# The request's control characters made state.json invalid, and list printed
+# it still JSON-escaped.
+ctl_request=$(printf 'a\rb\001c\037d\te\\f"g\n')
+ctl_request="$ctl_request
+"
+run 5 "$rf" new .ship ctl "$ctl_request" "$T/state.json"
+check "new: a request with control characters creates the run" 0 "/.ship/ctl$"
+run 5 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["request"] == sys.argv[2])' .ship/ctl/state.json "$ctl_request"
+check "new: state.json stays valid JSON holding the exact request" 0 '^True$'
+run 5 "$rf" list .ship ship
+check "list: the request shows quotes and backslashes unescaped" 0 'rate-limit	running	preflight	add "rate limiting" to C:\\api\\nsecond line$'
+
+# list read the first "key": line anywhere, so a nested status counted, and
+# compact JSON or "key" : was not read at all.
+mkdir -p .ship/nested && printf '{\n  "request": "n",\n  "slices": {\n    "1": {\n      "status": "running"\n    }\n  },\n  "status": "done",\n  "phase": "build"\n}\n' > .ship/nested/state.json
+mkdir -p .ship/compact && printf '{"request": "c", "status": "running", "phase": "build"}\n' > .ship/compact/state.json
+mkdir -p .ship/spaced && printf '{\n  "request" : "s",\n  "status" : "running",\n  "phase" : "build"\n}\n' > .ship/spaced/state.json
+run 5 "$rf" list .ship ship
+check "list: reads compact JSON" 0 "compact	running	build	c"
+check "list: reads a space before the colon" 0 "spaced	running	build	s"
+run 5 bash -c "'$rf' list .ship ship | grep -c nested"
+check "list: a nested status is not the run's status" 1 '^0$'
+
 finish

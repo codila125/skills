@@ -172,10 +172,11 @@ Workers never push, merge, or rewrite history; the orchestrator owns all three.
 Where the harness has hooks, enforce that instead of only instructing it: wire
 `<ship>/scripts/guard-git.sh` as the pre-tool hook for worker shell commands. It
 reads the command from argv or from a hook's JSON on stdin, and exits 2 to block
-push, merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, `branch -D`,
-forced or discarding `checkout`/`switch`/`restore`, `stash drop`/`clear`, and
-history rewrites — after any `git -C <dir>` or `-c` option, anywhere in a
-compound command.
+push, merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, a forced
+branch delete (`branch -D`, `-df`), forced or discarding `checkout`/`switch`,
+any `restore` but `restore --staged`, `stash drop`/`clear`, and history
+rewrites — for `git` or a path to it, after any global option (`-C <dir>`,
+`-c`, `--git-dir <dir>`), anywhere in a compound or multi-line command.
 
 ```bash
 <ship>/scripts/guard-git.sh "$command"                                    # argv form

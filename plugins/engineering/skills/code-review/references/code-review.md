@@ -30,10 +30,11 @@ Cover your assigned dimensions fully, and only those.
 A finding is **critical** — merge-stopping — only with a **basis** you can write
 down: a **failure scenario** (this input or state → this wrong result, crash, or
 leak), a **quoted rule** from a repo file that applies to this path, or an **AC
-id** with the line it misses — in `spec.md`, or in `brief.md` when the run has no spec. No basis, no critical: it is a suggestion.
-Never critical: what existed before this branch; what a formatter, linter, or
-type checker enforces; a rule the code explicitly silences; style without a
-repo rule behind it. If you are not certain it is real, it is not critical.
+id** with the line it misses — in `spec.md`, or in `brief.md` when the run has
+no spec. No basis, no critical: it is a suggestion. Never critical: what existed
+before this branch; what a formatter, linter, or type checker enforces; a rule
+the code explicitly silences; style without a repo rule behind it. If you are
+not certain it is real, it is not critical.
 
 Severity is a column of the Critical issues table, so both levels are
 merge-stopping: 🔴 Critical — wrong results, data loss, a security hole, an AC

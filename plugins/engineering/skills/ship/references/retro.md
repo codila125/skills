@@ -20,3 +20,9 @@ A note earns its place only if the agent would reliably get it wrong without it,
 and it is frequent or high-impact. Route each finding to the file that owns it —
 the repo's agent-instructions file, its standards file, or this skill — and
 apply it only with the user's ok.
+
+Write one `retro` row in `log.md` per loop-back: the loop-back, the fix, and the
+file that owns it. List each proposed fix under "Waiting on you" in
+`handoff.md`.
+
+Done when: every loop-back in `log.md` has a `retro` row.

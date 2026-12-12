@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review a branch or PR through an orchestrated pair of reviewers on different model families — correctness and security on one, performance and maintainability on the other — with every blocking finding checked against the code before it counts, and one human touchpoint at the start and one at the end.
+description: Review a branch or PR through an orchestrated pair of reviewers on different model families — correctness and security on one, performance and maintainability on the other — with every blocking finding checked against the code before it counts.
 disable-model-invocation: true
 compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, layout, scripts, and the log template live there. Same runtime needs as ship.
 ---
@@ -25,11 +25,11 @@ Findings leave this skill as review rows; fixing them is the user's next move, o
 | `review-primary.md` | reviewer-primary | performance and maintainability: critical issues, suggestions, verdict |
 | `log.md`            | orchestrator     | append-only narrative: phases, defaults, rejected findings |
 
-Templates are in [`templates/`](templates/), except `log.md` in `<ship>/templates/`. Its `state.json` says `"skill": "code-review"`, which gives `check.sh ready` this skill's phases: `intake review report`.
+Templates are in [`templates/`](templates/), except `log.md` in `<ship>/templates/`. This skill's `state.json` says `"skill": "code-review"`, which gives `check.sh ready` this skill's phases: `intake review report`.
 
 ## 0. Preflight (`preflight`)
 
-Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.code-review`, the skill name is `code-review`, the sibling skill is `<ship>`, and there are no repo commands to find — review runs no gates. Both reviewers in `ROLES.md` resolve. Also read the standards files the repo's agent instructions name: the maintainability reviewer checks against them first. A new run is `<ship>/scripts/run-folder.sh new .code-review <slug> "<request>" <code-review>/templates/state.json <code-review>/templates/brief.md <ship>/templates/log.md`.
+Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.code-review`, the skill name is `code-review`, the sibling skill is `<ship>`, and there are no repo commands to find — review runs no gates. Both reviewers in `ROLES.md` resolve. A new run is `<ship>/scripts/run-folder.sh new .code-review <slug> "<request>" <code-review>/templates/state.json <code-review>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, both reviewers have a kind, model, and effort, and a fresh or resumed run folder exists.
 

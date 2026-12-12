@@ -11,6 +11,16 @@ stages in order, and for each: where the human gets the value, where it is
 written, and whether it is secret. Confirm the list with the user before writing
 code.
 
+Define these helpers at the top of the script:
+
+- `stage <title>`: clear the screen and show the title with its n/N position.
+- `say <text>`: print one instruction line.
+- `open_url <url>`: open the URL in the browser, or print it when none opens.
+- `ask_secret <prompt>`: read a value with input hidden, and print it.
+- `write_env <name> <value>`: set the name in the repo's `.env`, replacing any old value.
+- `set_secret <name> <value>`: store the value as a CI secret with the CI's CLI.
+- `confirm <text>`: show the text and continue only on an explicit yes.
+
 One `stage` per step, in dependency order:
 
 ```bash

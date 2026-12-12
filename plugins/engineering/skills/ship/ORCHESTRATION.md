@@ -2,8 +2,8 @@
 
 How every orchestrated skill in this plugin runs a crew — `ship`, `ship-mini`,
 `qa`, and `code-review`. Each skill's `SKILL.md` holds its phases and points here for the
-mechanics; its `ROLES.md` holds its crew table and role prompts; a `LAYOUT.md`
-holds where its work happens — `<ship>/LAYOUT.md` for all of them.
+mechanics; its `ROLES.md` holds its crew table and role prompts;
+`<ship>/LAYOUT.md` holds where each skill's work happens.
 
 ## Paths
 
@@ -161,23 +161,22 @@ The orchestrator accumulates verdicts, not content:
 
 - Open a file for its frontmatter and only the section a gate named; its
   `blocking` and `open-questions` counts say how much is inside first.
-- At each **phase boundary** choose in this order: continue; start a fresh
+- At each **phase boundary** take the first that fits: continue; start a fresh
   session, when nothing here matters next; delegate to a subagent, when the work
-  is scoped and can run unattended; write a handoff document; or compress the
-  context, where the harness offers that. A handoff document is only for work
+  is scoped and can run unattended; write a transfer note; or compress the
+  context, where the harness offers that. A transfer note is only for work
   leaving this harness: state, decisions, the next step, and pointers to run
   files and shas rather than copies, secrets redacted. Compress at a boundary,
   never mid-phase.
-- Past roughly 150k tokens the reasoning gets worse before the window fills.
+- Well before the context window fills, clear it at the next boundary.
   `state.json` survives a clear, so clearing is cheap; a confident guess about a
   decision the summary flattened is not.
 
 ## Git guard
 
-Workers never push, merge, or rewrite history; the orchestrator owns all three.
-Where the harness has hooks, enforce that instead of only instructing it: wire
-`<ship>/scripts/guard-git.sh` as the pre-tool hook for worker shell commands. It
-reads the command from argv or from a hook's JSON on stdin, and exits 2 to block
+Where the harness has hooks, enforce the preamble's git rule instead of only
+instructing it: wire `<ship>/scripts/guard-git.sh` as the pre-tool hook for
+worker shell commands. It reads the command from argv or from a hook's JSON on stdin, and exits 2 to block
 push, merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, a forced
 branch delete (`branch -D`, `-df`), forced or discarding `checkout`/`switch`,
 any `restore` but `restore --staged`, `stash drop`/`clear`, and history

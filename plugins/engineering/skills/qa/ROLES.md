@@ -1,9 +1,8 @@
 # QA roles
 
-The QA crew and its role prompts. The `qa` skill runs them on their own, and
-`ship` runs them for its test plan and QA phases. Every prompt opens with the
-worker preamble in `<ship>/ORCHESTRATION.md`; `<template>` is the file's
-skeleton in `<qa>/templates/`.
+The QA crew and its role prompts. Every prompt opens with the worker preamble
+in `<ship>/ORCHESTRATION.md`; `<template>` is the file's skeleton in
+`<qa>/templates/`.
 
 ## Crew
 
@@ -47,16 +46,15 @@ Gap prompt: `The plan misses or under-specifies: <AC ids and what is missing>. A
 Execute prompt:
 
 ```
-Execute test-plan.md against the running software, not the source. Use the repo's verification entry
-point when it has one (a verify-* skill, a verify script, a doctor command); otherwise launch it with
-the run command in brief.md and drive it like a user.
+Execute test-plan.md against the running software, not the source. Launch and drive it with the Run:
+line in brief.md.
 The orchestrator ran the regression suite: <GATE_DONE line>, log at <log path>. File each failing test
 there as a bug; leave the suite itself to the orchestrator.
 Walk the sweep order in test-plan.md, then explore past the plan: invalid/empty/huge input,
 interruption, offline, navigation edge cases, accessibility.
 Save evidence under <run>/evidence/ — a screenshot, an output capture, or a request log per check — and
 record one PASS or FAIL row per check in qa-report.md, with the evidence path in backticks.
-Every FAIL row links a bug. Each bug gets its reproduction steps, expected vs actual, evidence, a
+Every FAIL row names its bug's Id in its Bug cell. Each bug gets its reproduction steps, expected vs actual, evidence, a
 severity judged against the brief's severity bar, and a status: BLOCKING or open.
 Leave the app stopped when you finish.
 ```

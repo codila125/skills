@@ -54,8 +54,7 @@ Tick what is pre-approved; delivery stops at the last ticked step.
 |------|------|-------|--------|-----|
 | …    | …    | …     | …      | …   |
 
-Resolved at preflight from the local crew roster. A resumed run inherits this
-table, not the roster it came from.
+Resolved at preflight from the local crew roster.
 
 Worker permission mode: `<mode>`
 

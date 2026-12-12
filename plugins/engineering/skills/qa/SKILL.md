@@ -25,7 +25,7 @@ Bugs leave this skill as report rows; fixing them is the user's next move, or a 
 | `qa-report.md`  | qa-runner    | one PASS/FAIL row per check, per round; bugs with evidence    |
 | `log.md`        | orchestrator | append-only narrative: phases, defaults chosen, loop-backs    |
 
-`evidence/` beside them holds captures, logs, and gate output. Templates are in [`templates/`](templates/), except `log.md` in `<ship>/templates/`. Its `state.json` says `"skill": "qa"`, which gives `check.sh ready` this skill's phases: `intake plan execute report`.
+`evidence/` beside them holds captures, logs, and gate output. Templates are in [`templates/`](templates/), except `log.md` in `<ship>/templates/`. This skill's `state.json` says `"skill": "qa"`, which gives `check.sh ready` this skill's phases: `intake plan execute report`.
 
 ## 0. Preflight (`preflight`)
 
@@ -41,10 +41,8 @@ Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers every
 - **Acceptance criteria**: `AC-1` … `AC-n`, each observable from outside the code; a Given/When/Then line is the easy form. These are the contract.
 - **Environment**: where the software runs (local launch, a staging URL the user names), the data and test accounts to use (from the repo's seed or fixture files), and what is out of scope.
 - **Severity bar**: which bugs make the verdict NO-SHIP; the template's default stands unless the user changes it.
-- **Report grants**: where the report may go beyond the run folder — nowhere / a comment on the PR. Default: nowhere.
+- **Report grants**: where the report may go beyond the run folder — run folder only / a comment on the PR. Default: run folder only.
 - **Worker settings**: the crew from preflight (role → kind, model, effort, one-line why) and the permission mode workers start in.
-
-Fill `brief.md`, show it, and get one explicit "go". Corrections edit `brief.md` directly. That "go" is the durable authorization for everything in the brief.
 
 Done when: `brief.md` has a target, AC IDs, environment, severity bar, grants, and worker settings, and the user said go.
 

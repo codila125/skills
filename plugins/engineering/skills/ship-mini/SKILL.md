@@ -13,7 +13,7 @@ This is `ship` with two phases cut: no researcher (the architect researches insi
 
 | Need | Where |
 |------|-------|
-| Procedures (grilling, tdd, diagnosing-bugs, prototype, domain-modeling, wizard) | `<ship>/references/` |
+| Procedures | `<ship>/references/` (README lists them) |
 | Reviewers, review procedure, `review` template | `<code-review>/` |
 | Gates and run folders | `<ship>/scripts/` |
 | Templates `brief`, `plan`, `log` | `<ship>/templates/` |
@@ -21,7 +21,7 @@ This is `ship` with two phases cut: no researcher (the architect researches insi
 
 ## The run folder
 
-`.ship/<slug>/`, holding `state.json`, `brief.md`, `spec.md`, `plan.md`, `review-primary.md`, `review-cross.md`, `acceptance.md`, `handoff.md`, `log.md`, and `evidence/`. Its `state.json` says `"skill": "ship-mini"`, which gives `check.sh ready` this skill's phases: `intake spec build review acceptance delivery`.
+`.ship/<slug>/`, holding `state.json`, `brief.md`, `spec.md`, `plan.md`, `review-primary.md`, `review-cross.md`, `acceptance.md`, `handoff.md`, `log.md`, and `evidence/`. Its `state.json` says `"skill": "ship-mini"`, which gives `<ship>/scripts/check.sh ready` this skill's phases: `intake spec build review acceptance delivery`.
 
 ## 0. Preflight (`preflight`)
 
@@ -29,7 +29,7 @@ Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.ship`, the ski
 
 ## 1. Intake (`intake`, the user's first touchpoint)
 
-As ship, with **at most two rounds** of `<ship>/references/grilling.md` — every branch without prerequisites in round 1, follow-ups only in round 2; anything still open after round 2 takes your recommended answer under **Assumed** — and the severity bar written as `none`.
+As ship, with **at most two rounds** of `<ship>/references/grilling.md` — anything still open after round 2 takes your recommended answer under **Assumed** — and the severity bar written as `none`.
 
 ## 2. Set up the crew (still `intake`)
 
@@ -37,7 +37,7 @@ As ship.
 
 ## 3. Spec and plan (`spec`)
 
-Spawn **architect** with the spec prompt; it writes `spec.md`, including the **Proof** table. Then the plan prompt; it writes `plan.md` as tracer-bullet slices with blocked-by edges and exclusive files. A question the spec cannot settle on paper runs as a prototype first.
+Spawn **architect** with the spec prompt; it writes `spec.md`, including the **Proof** table. Then the plan prompt; it writes `plan.md` as tracer-bullet slices with blocked-by edges and exclusive files.
 
 Check the Proof table yourself: each test drives the outermost layer the suite reaches. A gap goes back to the architect, named.
 
@@ -49,7 +49,7 @@ As ship's step 6.
 
 ## 5. Review (`review`)
 
-As ship's step 7. With no QA, reviewer-cross also checks every Proof test: one that would pass with its AC broken is a critical issue.
+As ship's step 7; reviewer-cross takes the Proof-test addition in [`ROLES.md`](ROLES.md).
 
 ## 6. Acceptance (`acceptance`)
 
@@ -59,7 +59,7 @@ Gate: `check.sh acceptance <run>` is green.
 
 ## 7. Delivery and handoff (`delivery`, the user's second touchpoint)
 
-Deliver as ship's step 10, then write `handoff.md` from `<skill>/templates/handoff.md`. Its **Not verified** section is not optional: name what tests and review could not see.
+Deliver as ship's step 10; its final gate is step 6's `evidence/gate-final.log` unless the integration tip has moved since. Write `handoff.md` from `<skill>/templates/handoff.md`, and fill its **Not verified** list with every behaviour tests and review could not see.
 
 Gate: `<ship>/scripts/check.sh shape <run> handoff.md <skill>/templates/handoff.md` is green.
 
@@ -69,4 +69,4 @@ Done when: the user has the report, and `state.json` says `status: done` and `ph
 
 ## Usual blockers
 
-Ship's, less the QA ones.
+Ship's (`<ship>/SKILL.md` Usual blockers).

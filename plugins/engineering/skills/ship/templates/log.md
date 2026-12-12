@@ -9,7 +9,9 @@ open-questions: 0
 Append-only, newest last. `state.json` is the resume point; this file is the
 story a human reads at handoff.
 
-| Time | Phase | Event |
-|------|-------|-------|
-| …    | default | <what was assumed> — <why> |
-| …    | blocker | <what> → user chose <answer> (recorded in brief.md) |
+Kind is `phase`, `default`, `blocker`, `loop-back`, or `retro`.
+
+| Time | Phase | Kind | Event |
+|------|-------|------|-------|
+| …    | <phase> | default | <what was assumed> — <why> |
+| …    | <phase> | blocker | <what> → user chose <answer> (recorded in brief.md) |

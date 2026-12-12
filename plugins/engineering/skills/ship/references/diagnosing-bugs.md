@@ -6,7 +6,7 @@ that is mechanical; without it, no amount of staring at the diff helps.
 
 ## Build the loop
 
-In roughly this order, and refuse to give up early:
+In roughly this order:
 
 1. A failing test at the seam that reaches the bug.
 2. A CLI invocation with a fixture input, diffed against known-good output.

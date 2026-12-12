@@ -28,7 +28,7 @@ Map the codebase this request touches, then fill spec.md. These rules carry it:
 - Codebase and External facts: cite code as path:line, and check every external API against the docs
   for the exact version the repo pins, citing URL plus version. Never state an API fact from memory.
 - Proof: name one test per AC id that proves it, driving the outermost layer the repo's test suite
-  reaches (route, CLI, rendered component). There is no QA phase; this test is the only proof.
+  reaches (route, CLI, rendered component).
 ```
 
 Plan prompt: ship's, reading `spec.md` wherever it names `research.md` (External facts live in the spec here), plus:
@@ -52,7 +52,7 @@ The reviewer and re-review prompts from `<code-review>/ROLES.md`, with this line
 added to reviewer-cross's:
 
 ```
-There is no QA phase. For each Proof test in spec.md, check that it actually exercises its AC at the
-layer named. A test that would pass with the feature broken is a critical issue: its Basis is the change
+For each Proof test in spec.md, check that it actually exercises its AC at the layer named. A test
+that would pass with the feature broken is a critical issue: its Basis is the change
 that breaks the AC while the test stays green.
 ```

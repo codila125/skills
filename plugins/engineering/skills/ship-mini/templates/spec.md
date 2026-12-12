@@ -24,15 +24,13 @@ Prior art: <how this repo already solves a similar problem: `path:line`>
 
 ### <AC-id> — <short name>
 
-States: `<discriminated union of loading / empty / error / success>`.
+States: <the states this behaviour can be in, e.g. loading / empty / error / success for a UI>
 Edge cases: <…>
 Failure states: <…>
 
 ## Proof
 
-The test that proves each criterion. With no QA phase, this table is the only
-check that the behaviour works, so each test drives the outermost layer the
-repo's test suite reaches (route, CLI, rendered component), not a helper.
+One test per AC, at the outermost layer the suite reaches.
 
 | AC    | Test (file › name) | Layer it drives |
 |-------|--------------------|-----------------|
@@ -40,7 +38,7 @@ repo's test suite reaches (route, CLI, rendered component), not a helper.
 
 ## Interfaces
 
-<types, signatures, public surface: functions, CLI flags, routes, props, storage shapes>
+<types, signatures, public surface — whatever this repo exposes: functions, CLI flags, routes, props, storage shapes>
 
 ## Data
 
@@ -51,6 +49,7 @@ repo's test suite reaches (route, CLI, rendered component), not a helper.
 - Performance: <budget from the brief>
 - Accessibility: <level from the brief>
 - Security: <…>
+- Offline: <when it applies>
 
 ## Risks
 
@@ -60,11 +59,9 @@ repo's test suite reaches (route, CLI, rendered component), not a helper.
 
 ## Decisions (ADRs)
 
-### ADR-1 — <title>
-
-- Context: <…>
-- Decision: <…>
-- Consequence: <…>
+<each decision that passes the ADR test in the ship skill's
+`references/domain-modeling.md`: the path of its ADR file, or, when the repo has
+no ADR folder, the ADR itself in that file's format>
 
 ## Defaults
 

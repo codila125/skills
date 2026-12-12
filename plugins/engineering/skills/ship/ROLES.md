@@ -47,6 +47,8 @@ Read research.md, then fill spec.md. These rules carry it:
   test and format in <ship>/references/domain-modeling.md.
 - A question you cannot settle on paper is answered with a throwaway prototype
   (<ship>/references/prototype.md), not an opinion; record only the decision it produced.
+- Write ADR files and GLOSSARY.md changes into the repo as domain-modeling.md says, and commit them on
+  the integration branch; they are the only repo files you touch.
 ```
 
 Plan prompt:
@@ -54,8 +56,7 @@ Plan prompt:
 ```
 Turn spec.md into plan.md: tracer-bullet slices, each a narrow but COMPLETE path through whatever layers
 this repo has (storage, transport, UI, tests — a small repo may have one) that is demoable on its own.
-Fill every field of every slice in the template: the blocked-by edges and the exclusively owned files are
-what make parallel building safe.
+Fill every field of every slice in the template.
 For an unfamiliar domain (a native module, a third-party SDK, a new library), the constraints must already
 be in research.md under External facts. If they are not, make the spike the first slice: name it as a
 slice that reads the versioned docs and writes the facts down. Never plan against a guessed API.
@@ -77,6 +78,6 @@ Add no new dependency without recording it under Defaults.
 Run the gate commands from brief.md before replying. Reply REPLY DONE <sha> once the slice is committed.
 ```
 
-Fix prompt: `Fix these findings: <the accepted open critical issues from review-primary.md and review-cross.md, or the bugs from qa-report.md>. Write a failing test that reproduces each one first. Gate, commit, reply REPLY DONE <sha>.`
+Fix prompt: `Fix these findings: <the accepted open critical issues from review-primary.md and review-cross.md, or the bugs from qa-report.md>. For each behavioural finding, write a failing test that reproduces it first. Gate, commit, reply REPLY DONE <sha>.`
 
 Second-red prompt: `The gates are still red on slice <n>. Work through <ship>/references/diagnosing-bugs.md first: get one command that goes red on this failure, and only then change code. Name that command and what it proved in your next reply.`

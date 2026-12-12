@@ -26,7 +26,7 @@ The four engineering skills read each other's files through `../ship`, `../qa`, 
 `../code-review`, so install all four or none. `socratic-tutor` stands alone.
 
 In Claude Code, plugin skills are namespaced: run `/codila125-engineering:ship`, `/codila125-engineering:ship-mini`, `/codila125-engineering:qa`, `/codila125-engineering:code-review`, or `/codila125-learning:socratic-tutor`.
-In Codex, mention `$ship`, `$ship-mini`, `$qa`, or `$code-review`.
+In Codex, mention `$ship`, `$ship-mini`, `$qa`, `$code-review`, or `$socratic-tutor`.
 
 ### Manual install
 
@@ -58,7 +58,9 @@ plugins/<plugin>/
 scripts/validate.py               file checks run in CI
 scripts/check-version-bump.py     version bump check run on pull requests
 tests/run.sh                      script tests, run in CI on bash 5 and bash 3.2
-tests/<skill>/test-*.sh           one file per script under test
+tests/<skill>/test-*.sh           a skill's script tests, one file per script or gate
+tests/contract/test-templates.sh  templates and gates agree, every skill walked through its phases
+tests/repo/test-validate.sh       scripts/validate.py and check-version-bump.py catch what they exist for
 ```
 
 ## Contributing

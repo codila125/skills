@@ -15,6 +15,15 @@ run 5 "$check_sh" ready "$run_dir" execute
 check "execute is ready after the plan gate" 0 'CHECK_OK ready'
 run 5 "$check_sh" ready "$run_dir" report
 check "report waits for a complete qa-report" 1 'qa-report.md \(absent\)'
+touch "$run_dir/evidence/a.png"
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\n## Round 1\n| AC | Check | Result | Evidence | Bug |\n| AC-1 | login | PASS | `evidence/a.png` | none |\n' > "$run_dir/qa-report.md"
+skeleton qa/templates/qa-report.md >> "$run_dir/qa-report.md"
+run 5 "$check_sh" ready "$run_dir" report
+check "report is ready on a complete qa-report" 0 'CHECK_OK ready'
+sed -i.bak 's/"phase": "intake"/"phase": "build"/' "$run_dir/state.json"
+run 5 "$check_sh" state "$run_dir"
+check "state: a phase from another skill is rejected" 1 'MISSING a qa phase in state.json \(says: build'
+sed -i.bak 's/"phase": "build"/"phase": "intake"/' "$run_dir/state.json"
 run 5 "$check_sh" ready "$run_dir" build
 check "qa has no build phase" 2 'no phase build'
 

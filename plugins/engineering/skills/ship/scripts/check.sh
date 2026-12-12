@@ -9,6 +9,9 @@
 #                                         its Verdict is Approve
 #   check.sh reviewed   <run> <file>...   a review is complete: done, blocking
 #                                         declared truly, and it has a Verdict
+#   check.sh facts      <run> <file>...   every row of the External facts table
+#                                         that names an API fills its Version
+#                                         and Doc cells
 #   check.sh acceptance <run>             every AC has a PASS row
 #   check.sh report     <run>             qa-report.md is complete: done, 0 open,
 #                                         blocking count true, evidence files exist
@@ -36,7 +39,7 @@
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|proof|scope|shape|state|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|reviewed|facts|acceptance|report|qa|proof|scope|shape|state|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -164,6 +167,32 @@ case "$kind" in
         "") require "a Verdict in $file" ;;
         *) require "Verdict: Approve in $file (says: ${verdict%% —*})" ;;
       esac
+    done
+    ;;
+  facts)
+    shift 2
+    [ "$#" -gt 0 ] || usage
+    for file in "$@"; do
+      if [ ! -f "$run/$file" ]; then require "$file (absent)"; continue; fi
+      # The header row names the columns; a row whose API cell is empty, a
+      # placeholder, or none names no API and is skipped.
+      while IFS=$'\t' read -r api column; do
+        require "$column for $api in $file's External facts"
+      done < <(awk -F'|' '
+        function cell(i,  c) { c = $i; gsub(/^[ \t`]+|[ \t`]+$/, "", c); return c }
+        /^## External facts/{f=1; seen=0; v=0; d=0; next} /^## /{f=0}
+        !f || NF < 4 {next}
+        !seen {
+          seen = 1
+          for (i = 2; i < NF; i++) { h = cell(i); if (h ~ /^Version/) v = i; if (h ~ /^Doc/) d = i }
+          next
+        }
+        {
+          api = cell(2)
+          if (api == "" || api == "…" || api ~ /^:?-+:?$/ || tolower(api) == "none") next
+          x = cell(v); if (v == 0 || x == "" || x == "…") print api "\tVersion pinned"
+          x = cell(d); if (d == 0 || x == "" || x == "…") print api "\tDoc URL"
+        }' "$run/$file")
     done
     ;;
   acceptance)
@@ -371,10 +400,10 @@ case "$kind" in
         *:intake)        [ "$(front "$run/brief.md" status)" = "done" ] || require "status: done in brief.md (the user's go)"
                          [ -n "$(acceptance_ids)" ] || require "AC ids in brief.md"
                          shaped brief.md ;;
-        ship:research)   sub ac research.md; sub clean research.md; shaped research.md ;;
+        ship:research)   sub ac research.md; sub clean research.md; sub facts research.md; shaped research.md ;;
         ship:spec)       sub ac spec.md test-plan.md; sub clean spec.md test-plan.md; shaped spec.md test-plan.md ;;
         ship:plan)       sub ac plan.md; sub clean plan.md; shaped plan.md ;;
-        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md plan.md; sub proof; shaped spec.md plan.md ;;
+        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md plan.md; sub facts spec.md; sub proof; shaped spec.md plan.md ;;
         *:build)         slices_done ;;
         code-review:review) sub reviewed review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;
         *:review)        sub review review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;

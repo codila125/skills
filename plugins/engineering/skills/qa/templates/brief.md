@@ -52,8 +52,7 @@ Everything else is `open`.
 | qa-runner  | …    | …     | …      | …   |
 | re-test    | …    | …     | …      | …   |
 
-Resolved at preflight from the local crew roster. A resumed run or a re-test
-inherits this table, not the roster it came from.
+Resolved at preflight from the local crew roster.
 
 Worker permission mode: `<mode>`
 

@@ -32,6 +32,7 @@ run 5 "$check_sh" report "$run_dir"
 check "report: complete, blocking count matches" 0 'CHECK_OK report'
 run 5 "$check_sh" qa "$run_dir"
 check "qa: FAIL and BLOCKING give NO-SHIP" 1 'no BLOCKING bug'
+check "qa: … naming the failed check" 1 'MISSING PASS for AC-1: login in qa-report.md \(latest round is FAIL\)'
 
 new_report 0 FAIL BLOCKING
 run 5 "$check_sh" report "$run_dir"

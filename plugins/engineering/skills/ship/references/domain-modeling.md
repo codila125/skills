@@ -8,7 +8,8 @@ does.
 
 When a term is fuzzy or overloaded, split it: "you say 'session' — the login session,
 or the editing session?" Check the code against the claim; if the code disagrees,
-surface it instead of writing the spec around the contradiction. A resolved term
+record the contradiction and its resolution under Defaults in `spec.md`, or reply
+`BLOCKED` when no default settles it. A resolved term
 goes into `GLOSSARY.md` when the repo has one, in one line, with no
 implementation detail.
 

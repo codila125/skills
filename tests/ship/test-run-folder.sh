@@ -30,6 +30,10 @@ run 5 "$rf" new .ship Bad_Slug "x" "$T/state.json"
 check "new: refuses a slug that is not kebab-case" 2 'kebab-case'
 run 5 "$rf" new .ship no-state "x" "$T/brief.md"
 check "new: refuses a run without state.json" 2 'state.json must be one'
+run 5 "$rf" new .ship no-template "x" "$T/state.json" "$T/nope.md"
+check "new: refuses a template that does not exist" 2 'no template .*/nope.md'
+run 5 test -e .ship/no-template
+check "new: … and creates nothing" 1
 
 sed -i.bak 's/"status": "running"/"status": "aborted"/' .ship/other/state.json
 mkdir -p .ship/old && printf '{\n  "request": "legacy",\n  "status": "running",\n  "phase": "build"\n}\n' > .ship/old/state.json
@@ -70,5 +74,9 @@ check "list: reads compact JSON" 0 "compact	running	build	c"
 check "list: reads a space before the colon" 0 "spaced	running	build	s"
 run 5 bash -c "'$rf' list .ship ship | grep -c nested"
 check "list: a nested status is not the run's status" 1 '^0$'
+
+outside=$(fixture)
+run 5 bash -c "cd '$outside' && GIT_CEILING_DIRECTORIES='$(dirname "$outside")' '$rf' list .ship ship"
+check "outside a git repository is an error" 2 'not inside a git repository'
 
 finish

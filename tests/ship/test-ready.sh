@@ -79,6 +79,14 @@ sed -i.bak 's/^status: done/status: blocked/' "$run_dir/research.md"
 run 5 "$check_sh" ready "$run_dir" spec
 check "ship: a blocked research.md holds spec" 1 'MISSING status: done in research.md'
 done_file research.md
+done_file research.md '## External facts
+
+| API / library | Version pinned | Fact relied on | Doc URL |
+|---|---|---|---|
+| redis | | TTL in seconds | https://redis.io/docs |'
+run 5 "$check_sh" ready "$run_dir" spec
+check "ship: a fact without its version holds spec" 1 'MISSING Version pinned for redis in research.md'
+done_file research.md
 for edit in 's/^status: done/status: draft/' 's/^blocking: 0/blocking: 3/' 's/^open-questions: 0/open-questions: 2/'; do
   done_file plan.md '## Slice 1
 - Status: `done`'

@@ -45,8 +45,7 @@ What the change promises, as the reviewers check it.
 | reviewer-cross   | …    | …     | …      | …   |
 | reviewer-primary | …    | …     | …      | …   |
 
-Resolved at preflight from the local crew roster. A resumed run or a re-review
-inherits this table, not the roster it came from.
+Resolved at preflight from the local crew roster.
 
 Worker permission mode: `<mode>`
 

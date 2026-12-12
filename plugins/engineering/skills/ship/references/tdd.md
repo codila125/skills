@@ -29,6 +29,6 @@ breaks on refactors that changed nothing.
 
 - Red first, and red for the right reason: run the test and read the failure.
 - One seam, one test, one minimal implementation per cycle.
-- Refactoring is not part of the loop; it belongs to review. Finish the slice
-  green, then improve the shape.
+- Once the slice is green, refactor inside its files with the tests still
+  green, then commit.
 - No speculative features: the next test decides what comes next.

@@ -10,7 +10,7 @@ open-questions: 0
 
 ### <AC-id> — <short name>
 
-States: `<discriminated union of loading / empty / error / success>`.
+States: <the states this behaviour can be in, e.g. loading / empty / error / success for a UI>
 Edge cases: <…>
 Failure states: <…>
 
@@ -27,15 +27,13 @@ Failure states: <…>
 - Performance: <budget from the brief>
 - Accessibility: <level from the brief>
 - Security: <…>
-- Offline: <…>
+- Offline: <when it applies>
 
 ## Decisions (ADRs)
 
-### ADR-1 — <title>
-
-- Context: <…>
-- Decision: <…>
-- Consequence: <…>
+<each decision that passes the ADR test in the ship skill's
+`references/domain-modeling.md`: the path of its ADR file, or, when the repo has
+no ADR folder, the ADR itself in that file's format>
 
 ## Defaults
 

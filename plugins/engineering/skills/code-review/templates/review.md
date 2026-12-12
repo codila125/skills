@@ -16,12 +16,12 @@ Diff: `<merge-base>...<tip>` · Focus from the brief: <hot path, personal data, 
 
 Merge-stopping. `blocking` in the frontmatter is the number of rows whose Status
 is `open`. Status is `open`, `fixed` (a later round saw the fix), or `rejected`
-(the lead judge ruled it out; the reason is in `log.md`). Update a row's Status in
-place; a later round adds rows with its own Round number.
+(the lead judge ruled it out; the reason is in `log.md`). Update a row's Status
+in place; a later round adds rows with its own Round number.
 
 Every row needs a Basis: a failure scenario (input or state → wrong result), a
-quoted repo rule with its file, or the line an AC misses (`spec.md`, else `brief.md`). A finding
-without one belongs under Suggestions.
+quoted repo rule with its file, or the line an AC misses (`spec.md`, else
+`brief.md`). A finding without one belongs under Suggestions.
 
 | # | File | Line | Issue and fix expected | Severity | Dimension | Basis | AC | Round | Status |
 |---|------|------|------------------------|----------|-----------|-------|----|-------|--------|

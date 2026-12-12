@@ -138,6 +138,42 @@ run 5 "$check_sh" scope "$scope_dir" 2 "$scope_dir/changed"
 check "scope: only the Files line counts, not other lines that mention files" 1 'MISSING scope: lib/b.ts outside slice 2'
 
 
+# facts: every API named in the External facts table cites its version and doc.
+facts_dir=$(fixture)
+printf '| AC-1 | a |\n' > "$facts_dir/brief.md"
+cat > "$facts_dir/research.md" <<'F'
+## External facts
+
+| API / library | Version pinned | Fact relied on | Doc URL |
+|---------------|----------------|----------------|---------|
+| …             | …              | …              | …       |
+| stripe-node   | 14.2.0         | idempotency key header | https://docs.stripe.com/api/idempotent_requests |
+
+## Prior art
+F
+run 5 "$check_sh" facts "$facts_dir" research.md
+check "facts: a cited row and the template's placeholder row pass" 0 'CHECK_OK facts'
+printf '| redis | | TTL in seconds | … |\n' > "$facts_dir/row"
+sed -i.bak "/^| stripe-node/r $facts_dir/row" "$facts_dir/research.md"
+run 5 "$check_sh" facts "$facts_dir" research.md
+check "facts: a row without a version is named" 1 'MISSING Version pinned for redis in research.md'
+check "facts: … and so is one without a doc URL" 1 'MISSING Doc URL for redis in research.md'
+run 5 bash -c "'$check_sh' facts '$facts_dir' research.md | grep -c stripe"
+check "facts: a complete row is never named" 1 '^0$'
+run 5 "$check_sh" facts "$facts_dir" nope.md
+check "facts: an absent file is named" 1 'MISSING nope.md \(absent\)'
+
+# Usage errors exit 2 before any gate runs.
+run 5 "$check_sh"
+check "usage: no arguments is a usage error" 2 'usage: check.sh'
+run 5 "$check_sh" ac "$facts_dir/missing" spec.md
+check "usage: a missing run folder is a usage error" 2 'no run folder'
+no_brief=$(fixture)
+run 5 "$check_sh" ac "$no_brief" spec.md
+check "usage: a run without brief.md is a usage error" 2 'no brief.md'
+run 5 "$check_sh" bogus "$facts_dir"
+check "usage: an unknown check is a usage error" 2 'usage: check.sh'
+
 # proof (ship-mini): every AC has a Proof test, and each lands in exactly one slice.
 proof_dir=$(fixture)
 printf '| AC-1 | a |\n| AC-2 | b |\n' > "$proof_dir/brief.md"

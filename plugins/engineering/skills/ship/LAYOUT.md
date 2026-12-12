@@ -15,6 +15,13 @@ repo=$(git rev-parse --show-toplevel)
 git -C "$repo" worktree add -b <type>/<slug> <path> <base_ref>
 ```
 
+| Placeholder | Means |
+|-------------|-------|
+| `<type>` | `feat`, `fix`, or `chore`, from the request |
+| `<path>` | where the new worktree goes, outside the user's checkout |
+| `<base_ref>` | the default branch, unless the brief names another |
+| `<slice-worktree>` | a slice's own worktree path, beside `<path>` |
+
 Record `base_ref`, `merge_base`
 (`git -C <worktree> merge-base <base_ref> HEAD`), `worktree`, and `branch` in
 `state.json`, then move `.ship/<slug>/` into the worktree. The user's checkout
@@ -23,14 +30,15 @@ stays untouched.
 ## Checkout under test
 
 `qa` and `code-review` work on the current checkout in place. For another branch
-or a PR, create a worktree from the **repo root** on branch `<runs name>/<slug>`
+or a PR, create a worktree from the **repo root** on branch `<skill name>/<slug>`
 (`qa/<slug>`, `code-review/<slug>`):
 
 ```bash
 repo=$(git rev-parse --show-toplevel)
 # a PR: fetch its head without touching the user's checkout, then use that sha
+# (GitHub: pull/<n>/head; GitLab: merge-requests/<n>/head)
 git -C "$repo" fetch origin "pull/<n>/head" && target_ref=$(git -C "$repo" rev-parse FETCH_HEAD)
-git -C "$repo" worktree add -b <runs name>/<slug> <path> <target_ref>
+git -C "$repo" worktree add -b <skill name>/<slug> <path> <target_ref>
 ```
 
 Record `target.ref`, `target.base_ref`, `merge_base`

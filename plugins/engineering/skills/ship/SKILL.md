@@ -15,32 +15,32 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt,
 
 `.ship/<slug>/`, holding:
 
-| File               | Written by   | Holds                                                          |
-|--------------------|--------------|----------------------------------------------------------------|
-| `state.json`       | orchestrator | machine state: phase, slice, rounds, reds, gates               |
-| `brief.md`         | orchestrator | the request, acceptance criteria, constraints, severity bar, delivery grants |
-| `research.md`      | researcher   | codebase map, prior art, versioned API facts, risks            |
-| `spec.md`          | architect    | behaviour, edge cases, interfaces, data, non-functionals, ADRs |
-| `test-plan.md`     | qa-planner   | one check per acceptance criterion, written before code exists |
-| `plan.md`          | architect    | task graph: slices, blocking edges, owned files                 |
-| `review-cross.md`  | reviewer-cross | correctness and security: critical issues, suggestions, verdict |
-| `review-primary.md`| reviewer-primary | performance and maintainability: critical issues, suggestions, verdict |
-| `qa-report.md`     | qa-runner    | evidence per test-plan check, bugs found                       |
-| `acceptance.md`    | orchestrator | each acceptance criterion → evidence → PASS/FAIL               |
-| `handoff.md`       | orchestrator | what shipped, how to use it, what was decided, what remains    |
-| `log.md`           | orchestrator | append-only narrative: phases, defaults chosen, loop-backs     |
+| File                | Written by       | Holds |
+|---------------------|------------------|-------|
+| `state.json`        | orchestrator     | machine state: phase, slice, rounds, reds, gates |
+| `brief.md`          | orchestrator     | the request, acceptance criteria, constraints, severity bar, delivery grants |
+| `research.md`       | researcher       | codebase map, prior art, versioned API facts, risks |
+| `spec.md`           | architect        | behaviour, edge cases, interfaces, data, non-functionals, ADRs |
+| `test-plan.md`      | qa-planner       | one check per acceptance criterion, written before code exists |
+| `plan.md`           | architect        | task graph: slices, blocking edges, owned files |
+| `review-cross.md`   | reviewer-cross   | correctness and security: critical issues, suggestions, verdict |
+| `review-primary.md` | reviewer-primary | performance and maintainability: critical issues, suggestions, verdict |
+| `qa-report.md`      | qa-runner        | evidence per test-plan check, bugs found |
+| `acceptance.md`     | orchestrator     | each acceptance criterion → evidence → PASS/FAIL |
+| `handoff.md`        | orchestrator     | what shipped, how to use it, what was decided, what remains |
+| `log.md`            | orchestrator     | append-only narrative: phases, defaults chosen, loop-backs, retro |
 
-`evidence/` beside them holds gate logs, captures, and other proof. Templates are in `<ship>/templates/`, except `test-plan.md` and `qa-report.md` in `<qa>/templates/` and the review files' `review.md` in `<code-review>/templates/`.
+`evidence/` beside them holds gate logs, captures, and other proof. Templates are in `<ship>/templates/`, except `test-plan.md` and `qa-report.md` in `<qa>/templates/`, and both review files from `<code-review>/templates/review.md`.
 
 ## 0. Preflight (`preflight`)
 
 Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.ship`, the skill name is `ship`, the sibling skills are `<qa>` and `<code-review>`, and the repo commands are the verification entry point, the gate commands, and the run command. Every role in all three Crew tables resolves (`ROLES.md`, `<qa>/ROLES.md`, `<code-review>/ROLES.md`). A new run is `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <ship>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
 
-Done when: mode chosen, gate commands known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
+Done when: `ORCHESTRATION.md` "Preflight" is done.
 
 ## 1. Intake (`intake`, the user's first touchpoint)
 
-Run the interview in [`references/grilling.md`](references/grilling.md) against the request, with one difference: stop after **at most three rounds**, so the user answers once and walks away. Put every branch without prerequisites into round 1; later rounds only follow up on what earlier answers opened. Any question still open after round 3 takes your recommended answer, recorded in `brief.md` under **Assumed** so the user reviews it at "go". Cover every branch the later phases need:
+Run the interview in [`references/grilling.md`](references/grilling.md) against the request, with one difference: stop after **at most three rounds**, so the user answers once and walks away. Any question still open after round 3 takes your recommended answer, recorded in `brief.md` under **Assumed** so the user reviews it at "go". Cover every branch the later phases need:
 
 - **Outcome**: who uses it, what they can do afterwards that they cannot do now.
 - **Acceptance criteria**: numbered `AC-1` … `AC-n`, each observable from outside — a Given/When/Then line is the easy way to test that. These are the contract every later gate checks.
@@ -51,7 +51,7 @@ Run the interview in [`references/grilling.md`](references/grilling.md) against 
 
 Write `brief.md` from its template, show it, and get one explicit "go". Corrections at this point edit `brief.md` directly; they do not reopen grilling. That "go" is the durable authorization for everything in the brief.
 
-Done when: `brief.md` has AC IDs, scope, constraints, severity bar, delivery grants, worker settings, and the user said go.
+Done when: `brief.md` covers every branch above, the user said go, and `<ship>/scripts/check.sh ready <run> research` is green.
 
 ## 2. Set up the crew (still `intake`)
 
@@ -63,25 +63,25 @@ Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `sta
 
 Spawn **researcher**, which writes `research.md`.
 
-Gate: `<ship>/scripts/check.sh ac <run> research.md` and `check.sh clean <run> research.md` are green, and every external API named in it cites its versioned doc.
+Gate: `check.sh ac <run> research.md`, `check.sh clean <run> research.md`, and `check.sh facts <run> research.md` are green.
 
 ## 4. Spec and test plan, in parallel (`spec`)
 
 Spawn **architect** (writes `spec.md`) and **qa-planner** (writes `test-plan.md`, from `<qa>/ROLES.md`) as a parallel pair, both from `brief.md` + `research.md`. The planner never sees the spec, so the test plan is an independent reading of what "done" means.
 
-Then cross-check them yourself: anything the spec covers that the test plan misses, or the reverse, goes back to its owner with the gap named. Decisions with lasting consequences become ADRs in the repo's ADR folder, if it has one.
+Then cross-check them yourself: anything the spec covers that the test plan misses, or the reverse, goes back to its owner with the gap named.
 
 Gate: `check.sh ac <run> spec.md test-plan.md` and `check.sh clean <run> spec.md test-plan.md` are green.
 
 ## 5. Plan (`plan`)
 
-Architect turns the spec into `plan.md`: **tracer-bullet** slices, each declaring its **blocked by** edges and the files it exclusively owns. The edges make the plan a task graph, so the **frontier** — every slice whose blockers are done — is what builds in parallel. A design question the spec could not settle on paper runs as a [prototype](references/prototype.md) first, and only the decision it produced folds into the plan.
+Architect turns the spec into `plan.md`: **tracer-bullet** slices, each declaring its **blocked by** edges and the files it exclusively owns. The edges make the plan a task graph, so the **frontier** — every slice whose blockers are done — is what builds in parallel.
 
 Gate: `check.sh ac <run> plan.md` and `check.sh clean <run> plan.md` are green, every slice fits one worker turn with its files listed, every slice names a domain skill when one applies and a crew override when it deviates, and no two slices that could run in parallel list the same file.
 
 ## 6. Build (`build`)
 
-Build the **frontier**, up to the live-agent cap, **one slice worktree per slice** ([`LAYOUT.md`](LAYOUT.md)), **one slice per builder prompt**. For each finished slice:
+Build the **frontier**, up to the live-workers cap, **one slice worktree per slice** ([`LAYOUT.md`](LAYOUT.md)), **one slice per builder prompt**. For each finished slice:
 
 1. Builder commits in its slice worktree, test-first ([`references/tdd.md`](references/tdd.md)).
 2. Scope: `git -C <worktree> diff --name-only <type>/<slug>...<slug>/slice-<n> > <run>/evidence/scope-<n>.txt`, then `check.sh scope <run> <n> <run>/evidence/scope-<n>.txt`. Files outside the slice's list go back as a fix, not to review.
@@ -114,7 +114,7 @@ Gate: `check.sh ac <run> qa-report.md`, `check.sh report <run>`, and `check.sh q
 
 ## 9. Acceptance (`acceptance`)
 
-You, not a worker, fill `acceptance.md`: each AC → the evidence that proves it → PASS/FAIL. Any FAIL routes back to the phase that owns it (spec gap → 4, bug → 6).
+You, not a worker, fill `acceptance.md`: each AC → the evidence that proves it → PASS/FAIL. Any FAIL routes back to the phase that owns it (spec gap → 4, bug → 6): re-enter at that phase, and every later phase re-runs. At most two acceptance loop-backs; then blocker.
 
 Gate: `check.sh acceptance <run>` is green.
 
@@ -122,30 +122,14 @@ Gate: `check.sh acceptance <run>` is green.
 
 Do exactly what the brief's delivery grants allow, in this order, stopping at the last granted step:
 
-1. Docs: README/changelog/in-app copy the change needs.
-2. Final gate run on a clean state.
+1. Docs: when the change needs README, changelog, or in-app copy, append a docs slice to `plan.md` and build it through step 6.
+2. Final gate: `git -C <worktree> status --porcelain` is empty, then the gates run green on the integration tip.
 3. Push the branch.
-4. Open the PR or MR with this body, evidence pulled from `evidence/` and `acceptance.md`:
-
-```markdown
-## Summary
-
-<the smallest view that makes the change obvious: a tree, a call flow, a
-before/after, or a few lines of pseudocode for the logic>
-
-## Evidence
-
-- **Before:** <screenshot, output, failing run>
-  **After:** <screenshot, output, passing run>
-
-## Merge Danger
-
-**Door:** <one-way, when reverting is expensive or impossible | two-way>
-
-**Blast Radius:** <one word>
-```
+4. Open the PR or MR with the repo's own PR template when it has one, else [`templates/pr-body.md`](templates/pr-body.md), evidence pulled from `evidence/` and `acceptance.md`.
 5. Merge / publish build / publish release / deploy, using the repo's own scripts.
 6. Post-delivery smoke check: the delivered artifact works (the build installs, the deploy responds, the published channel serves it).
+
+Then run the retro in [`references/retro.md`](references/retro.md): every loop-back in this run is a candidate.
 
 Then write `handoff.md` from its template: what shipped and where, how to try it, decisions made on the user's behalf (from `log.md`), what is out of scope or deferred, and the next action that needs the user. Reference `spec.md`, `plan.md`, and the commits by path or sha rather than restating them, and leave the worktree in place.
 
@@ -154,8 +138,6 @@ Gate: `check.sh shape <run> handoff.md <ship>/templates/handoff.md` is green.
 ## 11. Handoff (still `delivery`, the user's second touchpoint)
 
 Report in a few lines: outcome, link to the PR/MR or build, acceptance table, defaults you chose, and what is waiting on them. Name the next step the user should take, and if it is a manual procedure, say that [`references/wizard.md`](references/wizard.md) turns it into one script.
-
-Finish with the retro in [`references/retro.md`](references/retro.md): every loop-back in this run is a candidate.
 
 Done when: the user has the report, and `state.json` says `status: done` and `phase: done`.
 

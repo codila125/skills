@@ -11,9 +11,9 @@ path through every layer, demoable on its own, sized to one worker turn.
 `Blocked by` names the slices that must land first; the **frontier** is every
 slice whose blockers are done, and that is what may build in parallel.
 
-| Slice | Goal | Covers | Blocked by | Files (exclusive) |
-|-------|------|--------|------------|-------------------|
-| 1     | …    | <AC-id> | none      | `src/…`           |
+| Slice | Goal | Covers  | Blocked by |
+|-------|------|---------|------------|
+| 1     | …    | <AC-id> | none       |
 
 ## Slice 1
 

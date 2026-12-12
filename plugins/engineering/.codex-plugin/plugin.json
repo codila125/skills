@@ -1,6 +1,6 @@
 {
   "name": "codila125-engineering",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Take a request from idea to delivered software through an orchestrated crew of agents, or QA or review work that already exists",
   "skills": "./skills/",
   "author": {

@@ -49,6 +49,25 @@ review review-cross.md 1 open ''
 run 5 "$check_sh" reviewed "$run_dir" review-cross.md
 check "reviewed: a missing verdict is caught" 1 'a Verdict in review-cross.md'
 
+# A rejected row is on record but not open: it never counts toward blocking.
+review review-cross.md 1 open 'Request Changes — C1 breaks AC-1'
+printf '%s\n' '| C2 | `api.ts` | 50 | key from header | 🟠 High | Security | spoofed header | none | 1 | rejected |' > "$run_dir/row"
+sed -i.bak "/^| C1 /r $run_dir/row" "$run_dir/review-cross.md"
+run 5 "$check_sh" reviewed "$run_dir" review-cross.md
+check "reviewed: a partly rejected file counts only its open rows" 0 'CHECK_OK reviewed'
+sed -i.bak 's/^blocking: 1/blocking: 2/' "$run_dir/review-cross.md"
+run 5 "$check_sh" reviewed "$run_dir" review-cross.md
+check "reviewed: … so counting the rejected row is caught" 1 'blocking: 1 in review-cross.md \(declares 2\)'
+review review-cross.md 0 rejected 'Approve — C1 rejected by the lead judge'
+run 5 "$check_sh" review "$run_dir" review-cross.md
+check "review: a rejected row alone does not block" 0 'CHECK_OK review'
+
+review review-cross.md 0 fixed 'Needs Discussion — retention window is a product call'
+run 5 "$check_sh" reviewed "$run_dir" review-cross.md
+check "reviewed: a Needs Discussion review is complete" 0 'CHECK_OK reviewed'
+run 5 "$check_sh" review "$run_dir" review-cross.md
+check "review: … but is not an Approve" 1 'Verdict: Approve in review-cross.md \(says: Needs Discussion\)'
+
 run 5 "$check_sh" ready "$run_dir" build
 check "code-review has no build phase" 2 'no phase build'
 

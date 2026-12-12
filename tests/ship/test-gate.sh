@@ -27,4 +27,11 @@ check "GATE_TIMEOUT stops a hung command with code 124" 124 '^GATE_DONE slow = 1
 run 5 grep 'GATE_EXIT' "$run_dir/s.log"
 check "the timed-out command is named in the log" 0 'GATE_EXIT sleep 20 = 124 \(timed out after 1s\)'
 
+GATE_TIMEOUT=0 run 10 "$gate" nolimit "$run_dir/n.log" 'true'
+check "GATE_TIMEOUT=0 runs with no limit" 0 '^GATE_DONE nolimit = 0$'
+GATE_TIMEOUT=soon run 10 "$gate" bad "$run_dir/b.log" 'true'
+check "a non-numeric GATE_TIMEOUT is a usage error" 2 'GATE_TIMEOUT must be whole seconds'
+run 10 "$gate" none "$run_dir/x.log"
+check "no command is a usage error" 2 'needs at least one command'
+
 finish

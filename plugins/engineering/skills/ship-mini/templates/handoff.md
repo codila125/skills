@@ -41,8 +41,7 @@ real devices, real network:
 ## Waiting on you
 
 <the steps only a human can take — credentials, dashboard clicks, a release
-submission, an ungranted push. When the step is a procedure, say that ship's
-`references/wizard.md` turns it into one script the user can run.>
+submission, an ungranted push — and the retro's proposed fixes>
 
 ## Redactions
 

@@ -4,7 +4,8 @@ Agent skills by [codila125](https://github.com/codila125). This repository is a 
 marketplace named `codila125` for both **Claude Code** and **Codex**. Every skill is a
 plain Markdown `SKILL.md` with [Agent Skills](https://agentskills.io) frontmatter. The
 four engineering skills add one Claude Code field, `disable-model-invocation`, which
-other runtimes ignore; `socratic-tutor` uses the spec's six fields only.
+other runtimes ignore; it also keeps them off claude.ai uploads and the Skills API,
+which accept the spec's six fields only. `socratic-tutor` uses those six only.
 
 ## Plugins
 
@@ -66,16 +67,24 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), the [code of conduct](CODE_OF_CONDUCT.md
 and the [security policy](SECURITY.md) for reporting vulnerabilities. Every push and pull request runs
 [`validate.yml`](.github/workflows/validate.yml). It has these checks:
 
-- **Skill files**: runs `scripts/validate.py`. It checks that each skill's frontmatter
-  `name` matches its folder name, that each skill has a description of 1024 characters
-  or fewer, and that each skill has an `agents/openai.yaml`. It also checks that both
-  marketplaces list the same plugins, that every plugin has a Claude and a Codex
-  manifest, that all JSON parses, that relative Markdown links point to real files, and
-  that shell scripts are executable and have valid syntax. Between skills, it checks
-  that every `<ship>/…`, `<qa>/…`, or `<code-review>/…` path a skill names exists, and that no sentence
-  of a dozen words or more appears in two skill files: each procedure has one owner.
-- **Shellcheck**: runs `shellcheck` at warning level on every `*.sh` in `plugins/`
-  and `tests/`.
+- **Skill files**: runs `scripts/validate.py`. Per skill: its frontmatter `name`
+  matches its folder, it uses only the spec's six keys plus
+  `disable-model-invocation`, its description is 1–1024 characters and its
+  `compatibility` at most 500, its `agents/openai.yaml` has a display name, a short
+  description, and a default prompt naming the skill, its files carry no credit or
+  license text, and its plugin README links it. Per plugin: the portable, Claude,
+  and Codex manifests agree on name, version, and description, and the Claude
+  marketplace's description matches them. Both marketplaces list the same plugins
+  from the same sources, and every plugin folder is listed. All JSON parses,
+  relative Markdown links point to real files, and shell scripts are executable
+  with valid syntax. Between skills: every `<ship>/…`, `<qa>/…`, or
+  `<code-review>/…` path a skill names exists, every script subcommand the prose
+  names exists, each `SKILL.md` phase list matches `check.sh`, and no sentence of a
+  dozen words or more appears in two skill files: each procedure has one owner.
+- **Shellcheck**: runs `shellcheck` at warning level on every `*.sh` git tracks or
+  sees as untracked (ignored files excepted).
+- **Actionlint**: runs `actionlint` on the workflow files, shellcheck included for
+  their `run:` blocks.
 - **Script tests**: runs [`tests/run.sh`](tests/run.sh) on Linux (bash 5) and on
   macOS's `/bin/bash` 3.2, so the gate scripts are proven on the oldest bash the
   skills support. Each test runs under a time limit, so a hang fails the test

@@ -137,4 +137,49 @@ printf 'lib/b.ts\n' > "$scope_dir/changed"
 run 5 "$check_sh" scope "$scope_dir" 2 "$scope_dir/changed"
 check "scope: only the Files line counts, not other lines that mention files" 1 'MISSING scope: lib/b.ts outside slice 2'
 
+
+# proof (ship-mini): every AC has a Proof test, and each lands in exactly one slice.
+proof_dir=$(fixture)
+printf '| AC-1 | a |\n| AC-2 | b |\n' > "$proof_dir/brief.md"
+run 5 "$check_sh" proof "$proof_dir"
+check "proof: missing spec.md and plan.md are named" 1 'MISSING spec.md \(absent\)'
+cat > "$proof_dir/spec.md" <<'S'
+## Proof
+
+| AC    | Test (file › name) | Layer it drives |
+|-------|--------------------|-----------------|
+| AC-1 | `src/cart.test.ts` › "adds an item" | route |
+| AC-2 | `src/cart.test.ts` › "empties the cart" | route |
+
+## Interfaces
+S
+cat > "$proof_dir/plan.md" <<'P'
+## Slice 1
+
+- Goal: add
+- Tests to write first: `src/cart.test.ts` › "adds an item"
+- Files touched: `src/cart.ts`
+
+## Slice 2
+
+- Goal: empty, after "adds an item" works
+- Tests to write first:
+  - `src/cart.test.ts` › "empties the cart"
+- Files touched: `src/cart.ts`
+P
+run 5 "$check_sh" proof "$proof_dir"
+check "proof: each test in exactly one slice passes, sub-bullets included" 0 'CHECK_OK proof'
+sed -i.bak 's/"empties the cart"/"clears the cart"/' "$proof_dir/plan.md"
+run 5 "$check_sh" proof "$proof_dir"
+check "proof: a Proof test no slice writes first is named" 1 'MISSING Proof test "empties the cart" \(AC-2\) under Tests to write first'
+sed -i.bak 's/"clears the cart"/"empties the cart", "adds an item"/' "$proof_dir/plan.md"
+run 5 "$check_sh" proof "$proof_dir"
+check "proof: a test in two slices is named" 1 'MISSING Proof test "adds an item" \(AC-1\) in exactly one plan.md slice \(in slices: 1 2\)'
+sed -i.bak '/AC-2 | `src/d' "$proof_dir/spec.md"
+run 5 "$check_sh" proof "$proof_dir"
+check "proof: an AC without a Proof row is named" 1 'MISSING a Proof row for AC-2 in spec.md'
+sed -i.bak 's/| AC-1 | `src[^|]*|/| AC-1 |  |/' "$proof_dir/spec.md"
+run 5 "$check_sh" proof "$proof_dir"
+check "proof: an empty Test cell is named" 1 'MISSING a test for AC-1'
+
 finish

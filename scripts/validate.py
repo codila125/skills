@@ -15,14 +15,12 @@ import sys
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-# Every frontmatter key a skill may use: the Agent Skills spec's set, plus the
-# Claude Code fields documented beside it. A misspelled key is silently ignored
-# by every runtime, so an unknown one is an error here.
+# Every frontmatter key a skill may use: the Agent Skills spec's six, plus
+# disable-model-invocation, the one Claude-specific exception AGENTS.md allows.
+# A misspelled key is silently ignored by every runtime, so an unknown one is an
+# error here.
 SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
-CLAUDE_KEYS = {"when_to_use", "argument-hint", "arguments", "disable-model-invocation",
-               "user-invocable", "disallowed-tools", "model", "effort", "context", "agent",
-               "background", "hooks", "paths", "shell"}
-KNOWN_KEYS = SPEC_KEYS | CLAUDE_KEYS
+KNOWN_KEYS = SPEC_KEYS | {"disable-model-invocation"}
 COMPATIBILITY_MAX = 500
 AGENT_PLUGINS_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 OPENAI_YAML_KEYS = ("display_name", "short_description", "default_prompt")
@@ -123,6 +121,7 @@ def check_links(md_path):
 
 
 def check_plugin(plugin_dir, name):
+    """Check one plugin and return its Claude manifest."""
     manifests = {}
     for kind in (".claude-plugin", ".codex-plugin"):
         path = os.path.join(plugin_dir, kind, "plugin.json")
@@ -130,15 +129,27 @@ def check_plugin(plugin_dir, name):
         if manifest and manifest.get("name") != name:
             err(path, f"name must be '{name}'")
         manifests[kind] = manifest or {}
-    check_portable_manifest(plugin_dir, name, manifests[".claude-plugin"])
+    claude = manifests[".claude-plugin"]
+    for key in ("version", "description"):
+        if manifests[".codex-plugin"] and manifests[".codex-plugin"].get(key) != claude.get(key):
+            err(os.path.join(plugin_dir, ".codex-plugin", "plugin.json"),
+                f"{key} must match .claude-plugin/plugin.json ('{claude.get(key)}')")
+    check_portable_manifest(plugin_dir, name, claude)
     skills_root = os.path.join(plugin_dir, "skills")
     if not os.path.isdir(skills_root):
         err(plugin_dir, "plugin has no skills/ folder")
-        return
+        return claude
+    readme_path = os.path.join(plugin_dir, "README.md")
+    readme = open(readme_path).read() if os.path.isfile(readme_path) else ""
+    if not readme:
+        err(plugin_dir, "plugin has no README.md")
     for entry in sorted(os.listdir(skills_root)):
         path = os.path.join(skills_root, entry)
         if os.path.isdir(path):
             check_skill(path)
+            if readme and f"(skills/{entry}/SKILL.md)" not in readme:
+                err(readme_path, f"no row links skill '{entry}' as (skills/{entry}/SKILL.md)")
+    return claude
 
 
 def check_portable_manifest(plugin_dir, name, claude):
@@ -166,6 +177,7 @@ def check_marketplaces():
     if claude.get("name") != codex.get("name"):
         err(ROOT, "Claude and Codex marketplace names differ")
     claude_plugins = {p["name"]: p["source"] for p in claude.get("plugins", [])}
+    claude_descriptions = {p["name"]: p.get("description") for p in claude.get("plugins", [])}
     codex_plugins = {p["name"]: p["source"]["path"] for p in codex.get("plugins", [])}
     if set(claude_plugins) != set(codex_plugins):
         err(ROOT, f"marketplaces list different plugins: {sorted(claude_plugins)} vs {sorted(codex_plugins)}")
@@ -182,7 +194,10 @@ def check_marketplaces():
         if not os.path.isdir(path):
             err(ROOT, f"plugin '{name}' source {source} does not exist")
         else:
-            check_plugin(path, name)
+            manifest = check_plugin(path, name)
+            if manifest and name in claude_descriptions and claude_descriptions[name] != manifest.get("description"):
+                err(os.path.join(ROOT, ".claude-plugin", "marketplace.json"),
+                    f"plugin '{name}' description must match its plugin.json ('{manifest.get('description')}')")
 
 
 def walk_files():

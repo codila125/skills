@@ -61,4 +61,4 @@ Worker permission mode: `<mode>`
 
 ## Assumed
 
-- <question still open after intake round 3> → <the answer assumed> — <why>
+- <question still open after the last intake round> → <the answer assumed> — <why>

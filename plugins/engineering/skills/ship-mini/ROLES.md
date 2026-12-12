@@ -12,11 +12,11 @@ Model policy is `<ship>/CREW.md`; the builder-red rule is ship's.
 
 | Role             | Family  | Tier   | Effort | Vision | Timeout (ms) | Why |
 |------------------|---------|--------|--------|--------|--------------|-----|
-| architect        | primary | lead   | high   | no     | 900000       | carries the research too, and nothing re-checks the Proof table but review — so it stays at lead on a small run |
+| architect        | primary | lead   | high   | no     | 900000       | carries the research and the Proof table |
 | builder          | primary | worker | medium | no     | 1800000      | gate-checked |
-| reviewer-primary | primary | worker | high   | no     | 900000       | performance and maintainability, against the repo's own rules |
-| reviewer-cross   | cross   | lead   | high   | no     | 900000       | correctness, security, and the Proof tests: a different family has different blind spots than the builder |
-| re-review        | as its reviewer | as its reviewer | low | no | 600000 | only the fix diff |
+
+The reviewers' rows are in `<code-review>/ROLES.md`. Ship's Small-run rule does
+not apply: the architect's plan stays at the lead tier.
 
 ## architect → `spec.md`, then `plan.md`
 
@@ -31,7 +31,7 @@ Map the codebase this request touches, then fill spec.md. These rules carry it:
   reaches (route, CLI, rendered component). There is no QA phase; this test is the only proof.
 ```
 
-Plan prompt: ship's, plus:
+Plan prompt: ship's, reading `spec.md` wherever it names `research.md` (External facts live in the spec here), plus:
 
 ```
 Every Proof test in spec.md appears under "Tests to write first" in exactly one slice.

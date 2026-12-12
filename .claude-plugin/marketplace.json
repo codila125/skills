@@ -17,7 +17,7 @@
     {
       "name": "codila125-learning",
       "source": "./plugins/learning",
-      "description": "Learn a topic to mastery with a strict Socratic tutor: diagnostic placement, a skill map, spaced review, and a final assessment",
+      "description": "Learn a topic to mastery with a strict Socratic tutor",
       "displayName": "Learning",
       "category": "Education",
       "tags": ["tutoring", "socratic", "learning", "mastery"]

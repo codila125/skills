@@ -35,8 +35,10 @@ Never critical: what existed before this branch; what a formatter, linter, or
 type checker enforces; a rule the code explicitly silences; style without a
 repo rule behind it. If you are not certain it is real, it is not critical.
 
-Severity: 🔴 Critical — wrong results, data loss, a security hole, an AC not
-delivered. 🟠 High — contained breakage a user will hit. Cap at ten, ranked.
+Severity is a column of the Critical issues table, so both levels are
+merge-stopping: 🔴 Critical — wrong results, data loss, a security hole, an AC
+not delivered. 🟠 High — contained breakage a user will hit. Cap at ten, ranked
+by severity.
 
 ## Reporting
 

@@ -19,9 +19,9 @@ Model policy is `<ship>/CREW.md`.
 once at the lead tier, high effort, with the stall prompt; a third stall is a
 blocker.
 
-## Both roles
+## Every role
 
-QA is **read-only on the source**. After the preamble, both prompts add:
+QA is **read-only on the source**. After the preamble, every prompt adds:
 
 ```
 You observe the software; the source stays exactly as you found it. Write only inside <run>, and commit nothing.
@@ -62,5 +62,7 @@ Leave the app stopped when you finish.
 ```
 
 Re-test prompt: `Fix commits <shas> are now in the checkout. Re-test only the checks for <AC ids>, the bugs <bug ids>, and the regression result <GATE_DONE line>. Append the results as ## Round <n> in qa-report.md, keeping earlier rounds intact; mark each re-tested bug fixed or leave its status, and file anything new.`
+
+Evidence prompt: `These rows lack evidence that shows what they claim: <AC and check per row>. Re-run each check, save its evidence under <run>/evidence/, put the path in the row, and reply REPLY DONE qa-report.md.`
 
 Stall prompt: `The last two attempts could not <launch | reach screen X>: <what the last reply showed>. Find one command that reliably brings the app to that state and name it in qa-report.md under Defaults before running any checks.`

@@ -33,7 +33,7 @@ git -C "$repo" fetch origin "pull/<n>/head" && target_ref=$(git -C "$repo" rev-p
 git -C "$repo" worktree add -b <runs name>/<slug> <path> <target_ref>
 ```
 
-Record `target_ref`, `base_ref`, `merge_base`
+Record `target.ref`, `target.base_ref`, `merge_base`
 (`git -C <checkout> merge-base <base_ref> HEAD`, for a change), and `worktree` in
 `state.json`, then move the run folder into the checkout under test. Nothing in
 it is edited or committed.
@@ -61,6 +61,7 @@ git -C <worktree> merge --no-ff <slug>/slice-<n>
 ```
 
 A merge conflict is a plan defect, not a builder failure: two slices that touch
-the same file were not parallel work. Stop the second slice, add the edge to
-`plan.md`, and rebuild it against the updated frontier. Remove a slice worktree
+the same file were not parallel work. Run `git -C <worktree> merge --abort`, stop
+the second slice, add the missing blocked-by edge to `plan.md` yourself, and
+rebuild the slice against the updated frontier. Remove a slice worktree
 once its branch is merged.

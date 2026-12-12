@@ -59,7 +59,7 @@ Pick the first mode the environment supports; record it in `state.json` and
 
 | Mode | When | How |
 |------|------|-----|
-| `subagents` | the agent has a subagent/task dispatch tool | one dispatch per role, given its prompt, `brief.md`, and its input files, on the role's model and effort where the tool accepts them; the orchestrator writes the returned text to the run file |
+| `subagents` | the agent has a subagent/task dispatch tool | one dispatch per role, given its prompt, `brief.md`, and its input files, on the role's model and effort where the tool accepts them; the worker writes its own run file and replies as the preamble says |
 | `sequential` | no subagent tool exists | one role at a time in this context: read its prompt, do the work, write its file, then move on |
 
 `sequential` loses cross-family independence. Keep the two places it matters
@@ -73,7 +73,7 @@ Every skill's step 0 is these five moves; the skill names only its delta.
 1. Pick the crew mode (`Crew modes` above) and resolve the sibling skills it needs.
 2. Read the repo's agent instructions (`AGENTS.md`, `CLAUDE.md`, or equivalent).
 3. Find the repo commands the skill's phases use (`Repo commands` above).
-4. Build the crew: read the local roster `<ship>/CREW.md` names, run each family's detect command, let a family that fails detection sit out, and resolve every role in the skill's `ROLES.md` Crew table.
+4. Build the crew: read the local roster `<ship>/CREW.md` names, run each family's Detect command, let a family that fails detection sit out, and resolve every role in the skill's `ROLES.md` Crew table.
 5. Choose the slug (kebab-case, from the request). Resume a matching run that `<ship>/scripts/run-folder.sh list <runs> <skill name>` prints; otherwise create one with the `run-folder.sh new` command the skill's step 0 gives.
 
 Done when: mode chosen, the repo commands the skill needs are known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
@@ -100,12 +100,12 @@ Start <file> from the skeleton at <template> and keep its three frontmatter fiel
 (done|blocked), blocking (the count of open blocking items, as its template defines them), and
 open-questions (the count still unresolved). The orchestrator reads those counts before opening the
 file, so they must be true when you reply.
-Work only inside <worktree>, and touch only the files your prompt names. Procedures your prompt names
-are in <ship>/references/.
+Work only inside <worktree>, and touch only the files your prompt names.
 Never push, merge, rebase, reset, or amend. Commit only when your prompt tells you to.
 Settle your own questions from the brief, the repo, and conventional defaults; record each default you
 choose under a "Defaults" heading. Reply BLOCKED <reason> only when none of those can settle it.
 When finished, set status: done, write <file>, and reply with only: REPLY DONE <file>
+A builder writes no <file>: its output is the slice's commits, and its reply is REPLY DONE <sha>.
 ```
 
 ## Dispatch
@@ -113,6 +113,12 @@ When finished, set status: done, write <file>, and reply with only: REPLY DONE <
 Dispatch each role with its prompt, on the model and effort
 [`CREW.md`](CREW.md) resolves for it, where the subagent tool accepts them. The
 timeout is the role's Timeout column in the skill's `ROLES.md`.
+
+A role resolved to a kind other than the orchestrator's (a `cross` role, most
+often) dispatches as a **cli** worker in either mode: run that kind's CLI
+non-interactively from the worktree, with the role prompt as its input and the
+resolved model and effort as flags (read from its `--help`), and stop it when
+the role's Timeout passes. It writes its run file and replies like any worker.
 
 Roles a skill marks as parallel dispatch together, in one batch, when the tool
 runs dispatches concurrently; otherwise one after another. A role that reports
@@ -194,7 +200,8 @@ rewrites — for `git` or a path to it, after any global option (`-C <dir>`,
 It prints one tab-separated line per `running` or `aborted` run of that skill —
 path, status, phase, request — from the repo root and every worktree. Match the
 user's request against the request column, run `check.sh ready` for the
-recorded phase, then re-enter there with the counters as they stand. Confirm the
+recorded phase, set `status` back to `running` if it was `aborted`, then
+re-enter there with the counters as they stand. Confirm the
 worktree and branch still exist (`git -C <worktree> status`)
 before dispatching anything.
 
@@ -208,15 +215,15 @@ before dispatching anything.
   never approve.
 
 A report — a QA verdict, a review — leaves the run folder only where the
-brief's report grants allow, such as a comment on the PR.
+brief's report or delivery grants allow, such as a comment on the PR.
 
 ## Blockers and defaults
 
 A **blocker** is anything the brief, the repo, and a reasonable default cannot
 answer; each skill's `SKILL.md` names its usual ones. On a blocker, pause only
 the affected work, send the user one batched message — what is blocked, the
-options, your recommendation — and record the answer in `brief.md` and
-`state.json.blockers` so it is never asked twice. Everything short of a blocker
+options, your recommendation — and record the answer under **Assumed** in
+`brief.md` and in `state.json.blockers` so it is never asked twice. Everything short of a blocker
 is a **default**: pick the conventional choice, write it to
 `state.json.defaults` and `log.md` with one line of why, and keep going.
 

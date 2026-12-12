@@ -50,6 +50,7 @@ Everything else is `open`.
 |------------|------|-------|--------|-----|
 | qa-planner | …    | …     | …      | …   |
 | qa-runner  | …    | …     | …      | …   |
+| re-test    | …    | …     | …      | …   |
 
 Resolved at preflight from the local crew roster. A resumed run or a re-test
 inherits this table, not the roster it came from.

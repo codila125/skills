@@ -2,7 +2,7 @@
 name: qa
 description: QA a change or feature against the running software through an orchestrated crew — a cross-family test plan written blind to the code, then an executor that drives the app and records evidence — with one human touchpoint at the start and one at the end.
 disable-model-invocation: true
-compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, scripts, and the log template live there. Same runtime needs as ship. Runs on its own; ship also uses its roles and templates.
+compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, layout, scripts, and the log template live there. Same runtime needs as ship.
 ---
 
 You are the **orchestrator**. The user hands you one **target** — a branch, a PR, or a feature in the product as it stands — and you return a **verdict** on it: every acceptance criterion checked against the **running software**, with evidence, and every bug found with its reproduction and severity. The user speaks twice: at **intake**, and at the **report**. Between those, the work runs **hands-off**.
@@ -11,7 +11,7 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt 
 
 Bugs leave this skill as report rows; fixing them is the user's next move, or a `ship` run's.
 
-`<qa>` is this folder; `<ship>` is the ship skill beside it. Before step 2, read `<ship>/ORCHESTRATION.md` and `<ship>/LAYOUT.md`.
+`<qa>` is this folder; `<ship>` is the ship skill beside it. Before step 0, read `<ship>/ORCHESTRATION.md`, and before step 2, `<ship>/LAYOUT.md`.
 
 ## The run folder
 
@@ -27,13 +27,13 @@ Bugs leave this skill as report rows; fixing them is the user's next move, or a 
 
 `evidence/` beside them holds captures, logs, and gate output. Templates are in [`templates/`](templates/), except `log.md` in `<ship>/templates/`. Its `state.json` says `"skill": "qa"`, which gives `check.sh ready` this skill's phases: `intake plan execute report`.
 
-## 0. Preflight
+## 0. Preflight (`preflight`)
 
-Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.qa`, the skill name is `qa`, the sibling skill is `<ship>`, and the repo commands are the verification entry point, the run command, and the test commands — the tests are the regression gate. Both roles in `ROLES.md` resolve. A new run is `<ship>/scripts/run-folder.sh new .qa <slug> "<request>" <qa>/templates/state.json <qa>/templates/brief.md <ship>/templates/log.md`.
+Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.qa`, the skill name is `qa`, the sibling skill is `<ship>`, and the repo commands are the verification entry point, the run command, and the test commands — the tests are the regression gate. Every role in `ROLES.md` resolves. A new run is `<ship>/scripts/run-folder.sh new .qa <slug> "<request>" <qa>/templates/state.json <qa>/templates/brief.md <ship>/templates/log.md`.
 
-Done when: mode chosen, run and test commands known, both roles have a kind, model, and effort, and a fresh or resumed run folder exists.
+Done when: mode chosen, run and test commands known, every role has a kind, model, and effort, and a fresh or resumed run folder exists.
 
-## 1. Intake (the user's first touchpoint)
+## 1. Intake (`intake`, the user's first touchpoint)
 
 Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers every branch the later phases need:
 
@@ -48,13 +48,13 @@ Fill `brief.md`, show it, and get one explicit "go". Corrections edit `brief.md`
 
 Done when: `brief.md` has a target, AC IDs, environment, severity bar, grants, and worker settings, and the user said go.
 
-## 2. Set up
+## 2. Set up (still `intake`)
 
 Prepare the checkout under test, move the run folder into it, and settle the gate directory, as `<ship>/LAYOUT.md` describes.
 
 Done when: the checkout under test is ready, the run folder sits in it, and the gate directory is set.
 
-## 3. Test plan
+## 3. Test plan (`plan`)
 
 Spawn **qa-planner**. It writes `test-plan.md` **blind** to the change's diff and its implementation.
 
@@ -62,25 +62,27 @@ Then judge it yourself: every AC has at least one check that runs against the ru
 
 Gate: `<ship>/scripts/check.sh ac <run> test-plan.md` and `check.sh clean <run> test-plan.md` are green.
 
-## 4. Execute
+## 4. Execute (`execute`)
 
-Run the repo's test commands yourself, in the gate directory, through `gate.sh` — this is the **regression** evidence. A red here becomes a bug row, not a stop.
+Raise `rounds.qa` by one; that number is `<round>`. Run the repo's test commands yourself, in the gate directory, as `<ship>/scripts/gate.sh regression-<round> <run>/evidence/gate-regression-<round>.log '<test 1>' …` — this is the **regression** evidence. A red here becomes a bug row, not a stop.
 
 Spawn **qa-runner** with the regression gate's `GATE_DONE` line and log path. It writes `qa-report.md`.
 
-Then judge the report: open the evidence behind every `FAIL` row and every `BLOCKING` bug and confirm it shows what the row claims. A row without evidence goes back to the runner. Apply the severity bar from the brief to every bug, recording any severity you change in `log.md` with one line of why.
+Then judge the report: open the evidence behind every `FAIL` row and every `BLOCKING` bug and confirm it shows what the row claims. A row without evidence goes back to the runner with the evidence prompt. Apply the severity bar from the brief to every bug; when you change one, update its Status cell and the report's `blocking` count to match, and log each change in `log.md` with one line of why.
 
 Gate: `check.sh ac <run> qa-report.md` and `check.sh report <run>` are green — the report is complete and its evidence exists. Then `check.sh qa <run>` gives the **verdict**: green is SHIP, red is NO-SHIP, and its `MISSING` lines are the failing checks and blocking bugs. Record it in `state.json.verdict`.
 
-## 5. Report (the user's second touchpoint)
+## 5. Report (`report`, the user's second touchpoint)
 
-Report in a few lines: the **verdict**, the AC table (AC → PASS/FAIL → evidence path), each `BLOCKING` bug with its one-line reproduction, the count of `open` bugs below the bar, the defaults you chose, and the path to `qa-report.md`.
+Report in a few lines: the **verdict**, the AC table (AC → PASS/FAIL → evidence path), each `BLOCKING` bug with its one-line reproduction, the count of `open` bugs below the bar, the defaults you chose, and the path to `qa-report.md`. When the brief grants a PR comment, post the report there; otherwise hand the user the comment text to post.
 
 Close with what the run taught: if the runner had to improvise how to launch or drive the app, the repo needs a **verification entry point** (launch, doctor, drive, prove) — name it concretely as the top retro item. Apply nothing from the retro without the user's ok.
 
-Leave the worktree and run folder in place; they are the re-test starting point.
+Leave the worktree and run folder in place, with `state.json` at `status: running` and `phase: report`: they are the re-test starting point. Set `status: done` and `phase: done` only when the user closes the run.
 
-## 6. Re-test (on the user's word)
+Done when: the user has the report, and `state.json` is at `phase: report`.
+
+## 6. Re-test (on the user's word, back to `execute`)
 
 When the user says bugs are fixed, re-enter at step 4 with a new round: pull the fix commits into the checkout under test, re-run the regression gate, and send the runner the re-test prompt for the affected AC ids. Report again as in step 5. After three QA rounds on the same AC, say so in the report: the fix loop is not converging.
 

@@ -9,7 +9,7 @@ You are the **orchestrator**. The user hands you one request; you return a **del
 
 You coordinate; workers do. Each phase runs in a **worker** given a role prompt, on the kind, model, and effort its Crew table assigns. You hold the **run folder**, read worker output from files, enforce **gates**, and route failures back.
 
-`<ship>` is this folder; `<qa>` and `<code-review>` are the skills beside it. Before step 2, read [`ORCHESTRATION.md`](ORCHESTRATION.md) — paths, run-folder rules, crew modes, the worker preamble, handoffs, gate runs, context budget, git guard, resume, approvals, blockers, abort — and [`LAYOUT.md`](LAYOUT.md). Roles are in [`ROLES.md`](ROLES.md), `<qa>/ROLES.md`, and `<code-review>/ROLES.md`; model policy in [`CREW.md`](CREW.md). The procedures each phase names live in [`references/`](references/README.md) — read one when its phase starts.
+`<ship>` is this folder; `<qa>` and `<code-review>` are the skills beside it. Before step 0, read [`ORCHESTRATION.md`](ORCHESTRATION.md) — paths, run-folder rules, crew modes, preflight, the worker preamble, dispatch, gate runs, context budget, git guard, resume, approvals, blockers, abort — and before step 2, [`LAYOUT.md`](LAYOUT.md). Roles are in [`ROLES.md`](ROLES.md), `<qa>/ROLES.md`, and `<code-review>/ROLES.md`; model policy in [`CREW.md`](CREW.md). The procedures each phase names live in [`references/`](references/README.md) — read one when its phase starts.
 
 ## The run folder
 
@@ -32,13 +32,13 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt,
 
 `evidence/` beside them holds gate logs, captures, and other proof. Templates are in `<ship>/templates/`, except `test-plan.md` and `qa-report.md` in `<qa>/templates/` and the review files' `review.md` in `<code-review>/templates/`.
 
-## 0. Preflight
+## 0. Preflight (`preflight`)
 
 Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.ship`, the skill name is `ship`, the sibling skills are `<qa>` and `<code-review>`, and the repo commands are the verification entry point, the gate commands, and the run command. Every role in all three Crew tables resolves (`ROLES.md`, `<qa>/ROLES.md`, `<code-review>/ROLES.md`). A new run is `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <ship>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, gate commands known, every role has a kind, model, and effort, and a fresh or resumed run folder is chosen.
 
-## 1. Intake (the user's first touchpoint)
+## 1. Intake (`intake`, the user's first touchpoint)
 
 Run the interview in [`references/grilling.md`](references/grilling.md) against the request, with one difference: stop after **at most three rounds**, so the user answers once and walks away. Put every branch without prerequisites into round 1; later rounds only follow up on what earlier answers opened. Any question still open after round 3 takes your recommended answer, recorded in `brief.md` under **Assumed** so the user reviews it at "go". Cover every branch the later phases need:
 
@@ -53,19 +53,19 @@ Write `brief.md` from its template, show it, and get one explicit "go". Correcti
 
 Done when: `brief.md` has AC IDs, scope, constraints, severity bar, delivery grants, worker settings, and the user said go.
 
-## 2. Set up the crew
+## 2. Set up the crew (still `intake`)
 
 Create the integration worktree, move the run folder into it, and settle the gate directory, as [`LAYOUT.md`](LAYOUT.md) describes. Start each worker when its phase starts and close it when the phase ends.
 
 Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `state.json`, and the gate directory is set.
 
-## 3. Research
+## 3. Research (`research`)
 
 Spawn **researcher**, which writes `research.md`.
 
 Gate: `<ship>/scripts/check.sh ac <run> research.md` and `check.sh clean <run> research.md` are green, and every external API named in it cites its versioned doc.
 
-## 4. Spec and test plan, in parallel
+## 4. Spec and test plan, in parallel (`spec`)
 
 Spawn **architect** (writes `spec.md`) and **qa-planner** (writes `test-plan.md`, from `<qa>/ROLES.md`) as a parallel pair, both from `brief.md` + `research.md`. The planner never sees the spec, so the test plan is an independent reading of what "done" means.
 
@@ -73,51 +73,52 @@ Then cross-check them yourself: anything the spec covers that the test plan miss
 
 Gate: `check.sh ac <run> spec.md test-plan.md` and `check.sh clean <run> spec.md test-plan.md` are green.
 
-## 5. Plan
+## 5. Plan (`plan`)
 
 Architect turns the spec into `plan.md`: **tracer-bullet** slices, each declaring its **blocked by** edges and the files it exclusively owns. The edges make the plan a task graph, so the **frontier** — every slice whose blockers are done — is what builds in parallel. A design question the spec could not settle on paper runs as a [prototype](references/prototype.md) first, and only the decision it produced folds into the plan.
 
 Gate: `check.sh ac <run> plan.md` and `check.sh clean <run> plan.md` are green, every slice fits one worker turn with its files listed, every slice names a domain skill when one applies and a crew override when it deviates, and no two slices that could run in parallel list the same file.
 
-## 6. Build
+## 6. Build (`build`)
 
 Build the **frontier**, up to the live-agent cap, **one slice worktree per slice** ([`LAYOUT.md`](LAYOUT.md)), **one slice per builder prompt**. For each finished slice:
 
 1. Builder commits in its slice worktree, test-first ([`references/tdd.md`](references/tdd.md)).
-2. Scope: `git diff --name-only <merge-base>...<slice tip>` into a file, then `check.sh scope <run> <slice> <file>`. Files outside the slice's list go back as a fix, not to review.
-3. Re-run every gate command yourself, in the gate directory, through `gate.sh`.
-4. Merge the slice into the integration branch, one merge at a time, and re-gate the merge commit.
-5. Red: rule out **state before code** — is the slice based on the current integration tip, is a merge half-applied, does `state.json` disagree with git? A stale worktree is the most common false red. Then send the builder a fix prompt pointing at the gate log by name; it reads the failures, you do not. Each red applies the builder-red rule in [`ROLES.md`](ROLES.md).
+2. Scope: `git -C <worktree> diff --name-only <type>/<slug>...<slug>/slice-<n> > <run>/evidence/scope-<n>.txt`, then `check.sh scope <run> <n> <run>/evidence/scope-<n>.txt`. Files outside the slice's list go back as a fix, not to review.
+3. Merge the slice into the integration branch, one merge at a time, and re-gate the merge commit. A conflict is handled as [`LAYOUT.md`](LAYOUT.md) says. A red merge commit comes off the integration branch at once — `git -C <worktree> reset --hard HEAD~1`, yours alone to run — and counts as a builder red for that slice.
+4. Red: rule out **state before code** — is the slice based on the current integration tip, is a merge half-applied, does `state.json` disagree with git? A stale worktree is the most common false red. Then send the builder a fix prompt pointing at the gate log by name; it reads the failures, you do not. Each red applies the builder-red rule in [`ROLES.md`](ROLES.md).
 
 Mark each slice done in `plan.md` and `state.json` before starting anything else, since every merge moves the frontier.
 
+A **fix slice** — accepted review issues or `BLOCKING` QA bugs — is appended to `plan.md` as `## Slice <next n>` with its Goal, Files touched, and Status `pending`, then built through this step like any other slice.
+
 Done when: every slice merged, and the gates are green on the integration branch tip.
 
-## 7. Review
+## 7. Review (`review`)
 
 Spawn **reviewer-primary** and **reviewer-cross** (from `<code-review>/ROLES.md`) as a parallel pair, writing `review-primary.md` and `review-cross.md`. Scope is already `check.sh scope`'s job, so reviewers leave it alone.
 
-Then judge every open critical issue as `<code-review>/SKILL.md` step 3 does. Only accepted issues become fix slices, and suggestions never do.
+Then judge every open critical issue as `<code-review>/SKILL.md` step 3 does. Only accepted issues become fix slices, and suggestions never do. A Needs Discussion verdict is a blocker (`ORCHESTRATION.md` "Blockers and defaults").
 
-Loop: fix slices → build gates → both reviewers re-review only the fix diff, marking each issue `fixed` or leaving it `open`. At most three rounds; then blocker.
+Loop: fix slices → step 6 → both reviewers re-review only the fix diff, marking each issue `fixed` or leaving it `open`, and `rounds.review` goes up by one. At most three rounds; then blocker.
 
 Gate: `check.sh review <run> review-primary.md review-cross.md` is green: both done, no open critical issue, `blocking` true, and both verdicts Approve.
 
-## 8. QA
+## 8. QA (`qa`)
 
 Spawn **qa-runner** (from `<qa>/ROLES.md`) to execute `test-plan.md` against the **running software**, handing it the integration tip's latest `GATE_DONE` line and log as the regression result.
 
-Judge the report as `<qa>/SKILL.md` step 4 does: open the evidence behind every `FAIL` row and `BLOCKING` bug, and apply the brief's severity bar. `BLOCKING` bugs route back to the builder as fix slices, through the build gates and a pass on the fix by both reviewers; then the runner re-tests only the affected checks plus the regression suite. At most three QA rounds; then blocker.
+Judge the report as `<qa>/SKILL.md` step 4 does: open the evidence behind every `FAIL` row and `BLOCKING` bug, and apply the brief's severity bar. `BLOCKING` bugs route back to the builder as fix slices, through step 6 and a pass on the fix by both reviewers; then the runner re-tests only the affected checks plus the regression suite, and `rounds.qa` goes up by one. At most three QA rounds; then blocker.
 
 Gate: `check.sh ac <run> qa-report.md`, `check.sh report <run>`, and `check.sh qa <run>` are green.
 
-## 9. Acceptance
+## 9. Acceptance (`acceptance`)
 
 You, not a worker, fill `acceptance.md`: each AC → the evidence that proves it → PASS/FAIL. Any FAIL routes back to the phase that owns it (spec gap → 4, bug → 6).
 
 Gate: `check.sh acceptance <run>` is green.
 
-## 10. Delivery
+## 10. Delivery (`delivery`)
 
 Do exactly what the brief's delivery grants allow, in this order, stopping at the last granted step:
 
@@ -150,11 +151,13 @@ Then write `handoff.md` from its template: what shipped and where, how to try it
 
 Gate: `check.sh shape <run> handoff.md <ship>/templates/handoff.md` is green.
 
-## 11. Handoff (the user's second touchpoint)
+## 11. Handoff (still `delivery`, the user's second touchpoint)
 
 Report in a few lines: outcome, link to the PR/MR or build, acceptance table, defaults you chose, and what is waiting on them. Name the next step the user should take, and if it is a manual procedure, say that [`references/wizard.md`](references/wizard.md) turns it into one script.
 
 Finish with the retro in [`references/retro.md`](references/retro.md): every loop-back in this run is a candidate.
+
+Done when: the user has the report, and `state.json` says `status: done` and `phase: done`.
 
 ## Usual blockers
 

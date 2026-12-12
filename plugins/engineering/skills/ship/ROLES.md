@@ -19,8 +19,8 @@ The QA roles — qa-planner, qa-runner, re-test — take their rows and prompts 
 `<qa>/ROLES.md`; the reviewers — reviewer-primary, reviewer-cross, re-review —
 from `<code-review>/ROLES.md`.
 
-**Small run** (the plan has 1–2 slices): the architect's plan runs at the worker
-tier, high effort.
+**Small run** (the brief has at most two ACs): the architect's plan runs at the
+worker tier, high effort.
 
 **Builder red**: the first red retries the slice at high effort; the second
 retries once at the lead tier, high effort, with the second-red prompt; the third

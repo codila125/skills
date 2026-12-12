@@ -122,5 +122,6 @@ done_file plan.md '## Slice 1
 sed -i.bak 's/^status: done/status: draft/' "$run_dir/plan.md"
 run 5 "$check_sh" ready "$run_dir" build
 check "ship-mini: a draft plan.md holds build" 1 'MISSING status: done in plan.md'
+check "ship-mini: build waits for a Proof test per AC" 1 'MISSING a Proof row for AC-1 in spec.md'
 
 finish

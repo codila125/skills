@@ -14,6 +14,11 @@
 #                                         blocking count true, evidence files exist
 #   check.sh qa         <run>             the QA verdict: no check whose latest
 #                                         round is FAIL, no BLOCKING bug
+#   check.sh proof      <run>             ship-mini: every AC has a row in
+#                                         spec.md's Proof table, and each Proof
+#                                         test's name (its quoted part, else the
+#                                         whole cell) is under "Tests to write
+#                                         first" in exactly one plan.md slice
 #   check.sh scope      <run> <slice> <changed-files-list>
 #                                         changed files stay inside the slice's
 #                                         Files list in plan.md
@@ -31,7 +36,7 @@
 #                                         picks the phase order below
 set -uo pipefail
 
-usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|scope|shape|state|ready> <run-folder> [args]" >&2; exit 2; }
+usage() { echo "usage: check.sh <ac|clean|review|reviewed|acceptance|report|qa|proof|scope|shape|state|ready> <run-folder> [args]" >&2; exit 2; }
 
 kind="${1:-}"
 run="${2:-}"
@@ -215,6 +220,43 @@ case "$kind" in
       [ "$n" = "0" ] || require "no BLOCKING bug in qa-report.md (found $n)"
     fi
     ;;
+  proof)
+    for f in spec.md plan.md; do [ -f "$run/$f" ] || require "$f (absent)"; done
+    if [ -f "$run/spec.md" ] && [ -f "$run/plan.md" ]; then
+      # AC <tab> Test cell, per row of spec.md's Proof table.
+      rows=$(awk -F'|' '
+        /^## Proof/{f=1; next} /^## /{f=0}
+        f && NF > 3 {
+          ac=$2; t=$3
+          gsub(/^[ \t`]+|[ \t`]+$/, "", ac); gsub(/^[ \t]+|[ \t]+$/, "", t)
+          if (ac ~ /^AC-[0-9]+$/) print ac "\t" t
+        }' "$run/spec.md")
+      while read -r id; do
+        grep -q "^$id"$'\t' <<< "$rows" || require "a Proof row for $id in spec.md"
+      done < <(acceptance_ids)
+      # Slice <tab> line, for each line of a slice's "Tests to write first"
+      # field, up to the slice's next "- Field:" line.
+      tests=$(awk '
+        /^## Slice /{s=$3; sub(/[^0-9].*/, "", s); on=0; next}
+        /^## /{s=""; on=0}
+        s == "" {next}
+        /^[[:space:]]*- Tests to write first:/{on=1}
+        on && /^- [A-Za-z][^:]*:/ && !/^- Tests to write first:/{on=0}
+        on {print s "\t" $0}' "$run/plan.md")
+      while IFS=$'\t' read -r id cell; do
+        [ -n "$id" ] || continue
+        name="$cell"
+        case "$cell" in *'"'*'"'*) name=${cell#*\"}; name=${name%%\"*} ;; esac
+        if [ -z "$name" ]; then require "a test for $id in spec.md's Proof table"; continue; fi
+        slices=$(printf '%s\n' "$tests" | NAME="$name" awk -F'\t' 'index($2, ENVIRON["NAME"]) {print $1}' | sort -u | tr '\n' ' ')
+        case "$(printf '%s' "$slices" | wc -w | tr -d ' ')" in
+          1) ;;
+          0) require "Proof test \"$name\" ($id) under Tests to write first in a plan.md slice" ;;
+          *) require "Proof test \"$name\" ($id) in exactly one plan.md slice (in slices: ${slices% })" ;;
+        esac
+      done <<< "$rows"
+    fi
+    ;;
   scope)
     shift 2
     slice="${1:-}"
@@ -332,7 +374,7 @@ case "$kind" in
         ship:research)   sub ac research.md; sub clean research.md; shaped research.md ;;
         ship:spec)       sub ac spec.md test-plan.md; sub clean spec.md test-plan.md; shaped spec.md test-plan.md ;;
         ship:plan)       sub ac plan.md; sub clean plan.md; shaped plan.md ;;
-        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md plan.md; shaped spec.md plan.md ;;
+        ship-mini:spec)  sub ac spec.md plan.md; sub clean spec.md plan.md; sub proof; shaped spec.md plan.md ;;
         *:build)         slices_done ;;
         code-review:review) sub reviewed review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;
         *:review)        sub review review-primary.md review-cross.md; shaped review-primary.md review-cross.md ;;

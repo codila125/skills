@@ -2,7 +2,7 @@
 name: code-review
 description: Review a branch or PR through an orchestrated pair of reviewers on different model families — correctness and security on one, performance and maintainability on the other — with every blocking finding checked against the code before it counts, and one human touchpoint at the start and one at the end.
 disable-model-invocation: true
-compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, layout, scripts, and the log template live there. Same runtime needs as ship. Runs on its own; ship and ship-mini also use its roles, procedure, and template.
+compatibility: Needs the ship skill installed beside it (../ship) — orchestration, crew policy, layout, scripts, and the log template live there. Same runtime needs as ship.
 ---
 
 You are the **orchestrator**. The user hands you one **target** — the current branch, another branch, or a PR — and you return a **verdict** on it: every critical issue with a basis you checked against the code, the suggestions worth making, and what to keep. The user speaks twice: at **intake**, and at the **report**. Between those, the work runs **hands-off**.
@@ -11,7 +11,7 @@ You coordinate; workers do. The two reviewers run from [`ROLES.md`](ROLES.md), o
 
 Findings leave this skill as review rows; fixing them is the user's next move, or a `ship` run's.
 
-`<code-review>` is this folder; `<ship>` is the ship skill beside it. Before step 2, read `<ship>/ORCHESTRATION.md` and `<ship>/LAYOUT.md`.
+`<code-review>` is this folder; `<ship>` is the ship skill beside it. Before step 0, read `<ship>/ORCHESTRATION.md`, and before step 2, `<ship>/LAYOUT.md`.
 
 ## The run folder
 
@@ -27,13 +27,13 @@ Findings leave this skill as review rows; fixing them is the user's next move, o
 
 Templates are in [`templates/`](templates/), except `log.md` in `<ship>/templates/`. Its `state.json` says `"skill": "code-review"`, which gives `check.sh ready` this skill's phases: `intake review report`.
 
-## 0. Preflight
+## 0. Preflight (`preflight`)
 
 Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.code-review`, the skill name is `code-review`, the sibling skill is `<ship>`, and there are no repo commands to find — review runs no gates. Both reviewers in `ROLES.md` resolve. Also read the standards files the repo's agent instructions name: the maintainability reviewer checks against them first. A new run is `<ship>/scripts/run-folder.sh new .code-review <slug> "<request>" <code-review>/templates/state.json <code-review>/templates/brief.md <ship>/templates/log.md`.
 
 Done when: mode chosen, both reviewers have a kind, model, and effort, and a fresh or resumed run folder exists.
 
-## 1. Intake (the user's first touchpoint)
+## 1. Intake (`intake`, the user's first touchpoint)
 
 Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers:
 
@@ -45,31 +45,37 @@ Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers:
 
 Show `brief.md` and get one explicit "go". Corrections edit `brief.md` directly.
 
-Done when: `brief.md` has a target, AC IDs, focus, grants, and worker settings, and the user said go.
+Done when: `brief.md` has a target, AC IDs, focus, grants, and worker settings, and the user's go is recorded as `status: done` in it.
 
-## 2. Set up
+## 2. Set up (still `intake`)
 
 Prepare the checkout under test, record its merge-base, and move the run folder into it, as `<ship>/LAYOUT.md` describes. An empty diff against the merge-base is a blocker, not a clean review.
 
 Done when: the checkout is at the target ref, `state.json` has the merge-base, and the run folder sits in the checkout.
 
-## 3. Review
+## 3. Review (`review`)
 
 Spawn **reviewer-cross** and **reviewer-primary** as a parallel pair.
 
-Then **judge**, as lead judge — this is the step `ship` and `ship-mini` follow too. For each open critical issue, check its Basis against the code before it costs anyone a fix: open the cited line and confirm the failure scenario follows from it, the quoted rule exists and covers that path, or the AC really is missed. Accept it, or set its Status to `rejected` with one line of why in `log.md`. When judging leaves a file with no open critical issue, set its `blocking` to 0 and its Verdict to Approve, naming the rejections. Suggestions are never judged into criticals.
+Then **judge**, as lead judge — this is the step `ship` and `ship-mini` follow too. For each open critical issue, check its Basis against the code before it costs anyone a fix: open the cited line and confirm the failure scenario follows from it, the quoted rule exists and covers that path, or the AC really is missed. Accept it, or set its Status to `rejected` with one line of why in `log.md`. After judging, set each file's `blocking` to its count of `open` rows; when that reaches 0 and its Verdict was Request Changes, set the Verdict to Approve, naming the rejections. Suggestions are never judged into criticals.
 
-Gate: `<ship>/scripts/check.sh reviewed <run> review-primary.md review-cross.md` is green — both reviews are complete. Then `check.sh review <run> review-primary.md review-cross.md` gives the **verdict**: green is APPROVE, red is REQUEST CHANGES, and its `MISSING` lines are the open critical issues. A Needs Discussion verdict shows up as open questions; it goes to the user, not back to a reviewer. Record the verdict in `state.json.verdict`.
+Gate: `<ship>/scripts/check.sh reviewed <run> review-primary.md review-cross.md` is green — both reviews are complete. Then `check.sh review <run> review-primary.md review-cross.md` gives the **verdict**: green is APPROVE. Red with a `no open critical issue` line is REQUEST CHANGES, and that line names the open issues. Red whose only lines are `open-questions: 0` and `Verdict: Approve … (says: Needs Discussion)` is NEEDS DISCUSSION: it goes to the user, not back to a reviewer. Record the verdict in `state.json.verdict`.
 
-## 4. Report (the user's second touchpoint)
+Done when: `reviewed` is green, every open critical issue is accepted or `rejected`, and `state.json.verdict` is set.
 
-Report in a few lines: the **verdict**; each accepted critical issue with file, line, and its Basis in one line; the findings you rejected and why; the best few suggestions; what looks good; and the paths to both review files.
+## 4. Report (`report`, the user's second touchpoint)
 
-Leave the run folder in place; it is the re-review starting point.
+Report in a few lines: the **verdict**; each accepted critical issue with file, line, and its Basis in one line; the findings you rejected and why; the best few suggestions; what looks good; and the paths to both review files. When the brief grants a PR comment, post the report there; otherwise hand the user the comment text to post.
 
-## 5. Re-review (on the user's word)
+Leave the run folder in place, with `state.json` at `status: running` and `phase: report`: it is the re-review starting point. Set `status: done` and `phase: done` only when the user closes the run.
 
-When the user says the issues are fixed, pull the fix commits into the checkout, send each reviewer the re-review prompt with the fix commits and the rejected ids, judge again, and report again. After three rounds with the same issue open, say so: the fix loop is not converging.
+Done when: the user has the report, and `state.json` is at `phase: report`.
+
+## 5. Re-review (on the user's word, back to `review`)
+
+When the user says the issues are fixed, raise `rounds.review` by one, pull the fix commits into the checkout, send each reviewer the re-review prompt with the fix commits and the rejected ids, judge again, and report again. When `rounds.review` reaches three with the same issue still open, say so: the fix loop is not converging.
+
+Done when: the re-review is judged and reported as in steps 3 and 4.
 
 ## Usual blockers
 

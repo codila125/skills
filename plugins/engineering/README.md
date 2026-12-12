@@ -1,4 +1,4 @@
-# ship
+# engineering
 
 Takes one request from idea to delivered software. An orchestrator agent runs a crew
 of worker agents through the request. You talk to it twice: at **intake**, when you
@@ -30,7 +30,8 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
 ## How a run works
 
 - **Run folder.** Each run lives in `.ship/<slug>/` (`.qa/<slug>/` for `qa`, `.code-review/<slug>/` for `code-review`) at the
-  root of an isolated git worktree. The folder holds `state.json`, `brief.md`, `spec.md`,
+  root of an isolated git worktree; `qa` and `code-review` on the current branch
+  work in place, with the run folder at the root of your checkout. The folder holds `state.json`, `brief.md`, `spec.md`,
   `plan.md`, review and QA reports, `acceptance.md`, and `handoff.md`. `state.json` is
   the resume point. [`scripts/run-folder.sh`](skills/ship/scripts/run-folder.sh)
   creates every run the same way, and finds `running` or `aborted` runs to resume
@@ -57,9 +58,10 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
 - **Delivery grants.** At intake you choose which outward actions are pre-approved:
   local branch, push, open a PR, merge, release, or deploy. Anything you didn't grant
   stops at handoff. If you don't choose, it stays on a local branch.
-- **Procedures included.** The procedures for grilling, TDD, code review, bug diagnosis,
-  prototyping, domain modelling, and manual-step wizards are in
-  [`skills/ship/references/`](skills/ship/references/README.md). Nothing outside this
+- **Procedures included.** The procedures for grilling, TDD, bug diagnosis,
+  prototyping, domain modelling, manual-step wizards, and the retro are in
+  [`skills/ship/references/`](skills/ship/references/README.md); the review
+  procedure is in [`skills/code-review/references/`](skills/code-review/references/code-review.md). Nothing outside this
   plugin needs to be installed. Several adapt open-source work by
   others; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the sources,
   licenses, and changes.
@@ -78,7 +80,7 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
 
 ## Usage
 
-Both skills set `disable-model-invocation`, so the agent never starts them by itself.
+All four skills set `disable-model-invocation`, so the agent never starts them by itself.
 You have to call them:
 
 | Agent | Command |
@@ -94,8 +96,8 @@ Use `ship-mini`, `qa`, and `code-review` the same way, for example `/qa the chec
 ```
 skills/ship/
   SKILL.md            orchestrator instructions, phase by phase
-  ORCHESTRATION.md    shared by all three: run-folder rules, crew modes, worker
-                      preamble, handoffs, gate runs, git guard, resume, abort
+  ORCHESTRATION.md    shared by all four: run-folder rules, crew modes, preflight,
+                      worker preamble, dispatch, gate runs, git guard, resume, abort
   CREW.md             shared model/tier/effort policy
   LAYOUT.md           integration and slice worktrees, the checkout under test, the gate directory
   ROLES.md            ship's crew table and role prompts
@@ -110,7 +112,7 @@ skills/code-review/
   templates/          brief, review, state.json
 skills/qa/
   SKILL.md            QA orchestrator: intake, test plan, execute, report, re-test
-  ROLES.md            qa-planner and qa-runner: crew table and prompts (ship uses them too)
+  ROLES.md            qa-planner, qa-runner, re-test: crew table and prompts (ship uses them too)
   templates/          brief, test-plan, qa-report, state.json
 skills/ship-mini/
   SKILL.md            the lighter orchestrator

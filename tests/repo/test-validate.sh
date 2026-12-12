@@ -12,6 +12,10 @@ copy() {
   printf '%s\n' "$dir"
 }
 validate() { run 30 python3 "$REPO/scripts/validate.py" "$1"; }
+set_manifest() {   # set_manifest <repo> <manifest> <key> <value>
+  sed -i.bak "s/\"$3\": \"[^\"]*\"/\"$3\": \"$4\"/" "$1/plugins/engineering/$2"
+  rm "$1/plugins/engineering/$2.bak"
+}
 E="plugins/engineering/skills"
 
 c=$(copy); validate "$c"
@@ -66,6 +70,21 @@ check "validate: every plugin has a portable plugin.json" 1 'missing plugin.json
 
 c=$(copy); sed -i.bak 's/"version": "[^"]*"/"version": "0.0.1"/' "$c/plugins/engineering/plugin.json"; rm "$c/plugins/engineering/plugin.json.bak"; validate "$c"
 check "validate: the portable manifest's version matches the others" 1 "engineering/plugin.json.*version must match .claude-plugin/plugin.json"
+
+c=$(copy); sed -i.bak 's/^disable-model-invocation: true$/model: opus/' "$c/$E/qa/SKILL.md"; rm "$c/$E/qa/SKILL.md.bak"; validate "$c"
+check "validate: a Claude-only key past disable-model-invocation is an error" 1 "unknown frontmatter key 'model'"
+
+c=$(copy); set_manifest "$c" .codex-plugin/plugin.json version 0.0.1; validate "$c"
+check "validate: the Codex manifest's version matches the Claude one" 1 "engineering/.codex-plugin/plugin.json: version must match"
+
+c=$(copy); set_manifest "$c" .codex-plugin/plugin.json description elsewhere; validate "$c"
+check "validate: … and its description" 1 "engineering/.codex-plugin/plugin.json: description must match"
+
+c=$(copy); sed -i.bak '/(skills\/qa\/SKILL.md)/d' "$c/plugins/engineering/README.md"; rm "$c/plugins/engineering/README.md.bak"; validate "$c"
+check "validate: every skill has a row in its plugin README" 1 "no row links skill 'qa'"
+
+c=$(copy); sed -i.bak 's/"description": "Take a request/"description": "Make a request/' "$c/.claude-plugin/marketplace.json"; rm "$c/.claude-plugin/marketplace.json.bak"; validate "$c"
+check "validate: a marketplace description matches its plugin's manifest" 1 "plugin 'codila125-engineering' description must match its plugin.json"
 
 c=$(copy); chmod -x "$c/$E/ship/scripts/gate.sh"; validate "$c"
 check "validate: scripts are executable" 1 'gate.sh: shell script is not executable'

@@ -28,10 +28,10 @@ MIT License · Copyright (c) 2026 Matt Pocock ·
 MIT License · Copyright (c) 2026 Lauren Tan ·
 [`licenses/MIT-poteto-noodle.txt`](licenses/MIT-poteto-noodle.txt)
 
-Ideas, not text, in `skills/ship/SKILL.md`: the plan's **frontier** (slices
-whose blockers are done build in parallel), the per-slice **scope check**, and
-the orchestrator as **lead judge** of review findings. `ship-mini`, `qa`, and
-`code-review` inherit them from `ship`.
+Ideas, not text: the plan's **frontier** (slices whose blockers are done build
+in parallel) and the per-slice **scope check** in `skills/ship/SKILL.md`, which
+`ship-mini` inherits; and the orchestrator as **lead judge** of review findings
+in `skills/code-review/SKILL.md` step 3, which `ship` and `ship-mini` point to.
 
 ## Anthropic
 
@@ -45,10 +45,12 @@ Apache License 2.0 · [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)
 | [`plugins/code-review`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) in `anthropics/claude-plugins-official` | the high-signal bar for a blocking finding, the list of what is never blocking, and checking each finding before it counts |
 
 Changes made: the dimensions are split across two reviewers on different model
-families; requirements are checked against the run's `spec.md`; the review focus
+families; requirements are checked against the run's `spec.md`, else its
+`brief.md`; the review focus
 comes from the run's `brief.md`; a blocking finding needs a written basis (a
 failure scenario, a quoted repo rule, or a missed acceptance criterion); the
 orchestrator, as lead judge, does the per-finding check instead of separate
-verifier agents; and severity drives `check.sh review`, the merge gate. The
+verifier agents; and each critical row's Status, with the `blocking` count,
+drives `check.sh review`, the merge gate. The
 template `skills/code-review/templates/review.md` and the reviewer prompts in
 `skills/code-review/ROLES.md` follow from these changes.

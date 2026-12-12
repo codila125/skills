@@ -16,6 +16,7 @@ fill() {
       -e 's#| 1 | open |$#| 1 | fixed |#' \
       -e 's#^<Approve | Request Changes | Needs Discussion> — .*#Approve — nothing blocking#' \
       -e 's#| BLOCKING |$#| fixed |#' \
+      -e 's#^- Tests to write first: <…>#- Tests to write first: `src.test.ts` › "…"#' \
       "$1" > "$2"
 }
 

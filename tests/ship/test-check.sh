@@ -93,4 +93,48 @@ printf '| AC-1 | a | `evidence/a` | PASS |\n| AC-1 | a again | `evidence/c` | FA
 run 5 "$check_sh" acceptance "$run_dir"
 check "acceptance: an AC with any FAIL row is red" 1 'no FAIL for AC-1'
 
+# ac passed a brief with no AC ids at all.
+no_ac=$(fixture)
+printf 'a brief without criteria\n' > "$no_ac/brief.md"
+printf 'anything\n' > "$no_ac/spec.md"
+run 5 "$check_sh" ac "$no_ac" spec.md
+check "ac: a brief without AC ids is red" 1 'MISSING AC ids in brief.md'
+
+# Frontmatter fields were grepped across the whole file, and 0 matched 05.
+printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\nstatus: done\n' > "$run_dir/spec.md"
+run 5 "$check_sh" clean "$run_dir" spec.md
+check "clean: status: done in the body does not count" 1 'MISSING status: done in spec.md'
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 05\n---\n' > "$run_dir/spec.md"
+run 5 "$check_sh" clean "$run_dir" spec.md
+check "clean: open-questions: 05 is not 0" 1 'MISSING open-questions: 0 in spec.md'
+printf -- '---\nstatus: done\nopen-questions: 0\n---\nblocking: 0\n' > "$run_dir/spec.md"
+run 5 "$check_sh" clean "$run_dir" spec.md
+check "clean: blocking: 0 in the body does not count" 1 'MISSING blocking: 0 in spec.md'
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\nbody\n' > "$run_dir/spec.md"
+run 5 "$check_sh" clean "$run_dir" spec.md
+check "clean: a clean frontmatter is green" 0 'CHECK_OK clean'
+printf -- '---\nstatus: draft\nblocking: 0\nopen-questions: 0\n---\nstatus: done\n## Verdict\n\nApprove\n' > "$run_dir/review-cross.md"
+run 5 "$check_sh" review "$run_dir" review-cross.md
+check "review: status: done in the body does not count" 1 'MISSING status: done in review-cross.md'
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 05\n---\n## Bugs\n' > "$run_dir/qa-report.md"
+run 5 "$check_sh" report "$run_dir"
+check "report: open-questions: 05 is not 0" 1 'MISSING open-questions: 0 in qa-report.md'
+
+# scope passed when the changed list or plan.md was missing, missed files
+# under a folder written with a trailing slash, and read any line with "files".
+scope_dir=$(fixture)
+printf '| AC-1 | a |\n' > "$scope_dir/brief.md"
+printf 'src/a.ts\n' > "$scope_dir/changed"
+run 5 "$check_sh" scope "$scope_dir" 1 "$scope_dir/changed"
+check "scope: a missing plan.md is a usage error" 2 'no plan.md'
+printf '## Slice 1\n\n- Files touched: `src/`, `docs/x.md`\n\n## Slice 2\n\n- Goal: list files in `lib`\n- Files touched: `lib/a.ts`\n' > "$scope_dir/plan.md"
+run 5 "$check_sh" scope "$scope_dir" 1 "$scope_dir/nope"
+check "scope: a missing changed-files list is a usage error" 2 'no changed-files list'
+printf 'src/a.ts\nsrc/deep/b.ts\ndocs/x.md\n' > "$scope_dir/changed"
+run 5 "$check_sh" scope "$scope_dir" 1 "$scope_dir/changed"
+check "scope: a folder with a trailing slash covers the files under it" 0 'CHECK_OK scope'
+printf 'lib/b.ts\n' > "$scope_dir/changed"
+run 5 "$check_sh" scope "$scope_dir" 2 "$scope_dir/changed"
+check "scope: only the Files line counts, not other lines that mention files" 1 'MISSING scope: lib/b.ts outside slice 2'
+
 finish

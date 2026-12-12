@@ -48,8 +48,8 @@ It is CI's own entry point; `scripts/ci.sh <step>` runs one step.
 - A script change or bug fix lands with its test in `tests/<skill>/`.
 - A template change keeps `tests/contract/test-templates.sh` green: the gates
   must still read every heading, column, and frontmatter key they check.
-- Any change under `plugins/<plugin>/` except its README raises `version` in both
-  of its manifests.
+- Any change under `plugins/<plugin>/` except its README raises `version` in all
+  three of its manifests.
 - A new skill gets `agents/openai.yaml`, a row in its plugin README, and both
   marketplaces stay in step.
 

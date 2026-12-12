@@ -63,7 +63,7 @@ Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `sta
 
 Spawn **researcher**, which writes `research.md`.
 
-Gate: `<ship>/scripts/check.sh ac <run> research.md` is green, and every external API named in it cites its versioned doc.
+Gate: `<ship>/scripts/check.sh ac <run> research.md` and `check.sh clean <run> research.md` are green, and every external API named in it cites its versioned doc.
 
 ## 4. Spec and test plan, in parallel
 
@@ -77,7 +77,7 @@ Gate: `check.sh ac <run> spec.md test-plan.md` and `check.sh clean <run> spec.md
 
 Architect turns the spec into `plan.md`: **tracer-bullet** slices, each declaring its **blocked by** edges and the files it exclusively owns. The edges make the plan a task graph, so the **frontier** — every slice whose blockers are done — is what builds in parallel. A design question the spec could not settle on paper runs as a [prototype](references/prototype.md) first, and only the decision it produced folds into the plan.
 
-Gate: `check.sh ac <run> plan.md` is green, every slice fits one worker turn with its files listed, every slice names a domain skill when one applies and a crew override when it deviates, and no two slices that could run in parallel list the same file.
+Gate: `check.sh ac <run> plan.md` and `check.sh clean <run> plan.md` are green, every slice fits one worker turn with its files listed, every slice names a domain skill when one applies and a crew override when it deviates, and no two slices that could run in parallel list the same file.
 
 ## 6. Build
 
@@ -109,7 +109,7 @@ Spawn **qa-runner** (from `<qa>/ROLES.md`) to execute `test-plan.md` against the
 
 Judge the report as `<qa>/SKILL.md` step 4 does: open the evidence behind every `FAIL` row and `BLOCKING` bug, and apply the brief's severity bar. `BLOCKING` bugs route back to the builder as fix slices, through the build gates and a pass on the fix by both reviewers; then the runner re-tests only the affected checks plus the regression suite. At most three QA rounds; then blocker.
 
-Gate: `check.sh report <run>` and `check.sh qa <run>` are green.
+Gate: `check.sh ac <run> qa-report.md`, `check.sh report <run>`, and `check.sh qa <run>` are green.
 
 ## 9. Acceptance
 

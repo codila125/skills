@@ -66,4 +66,61 @@ check "ship-mini: … and never asks for research" 1 '^0$'
 run 5 "$check_sh" ready "$run_dir" qa
 check "ship-mini: has no QA phase" 2 'no phase qa'
 
+# ready never read research.md's or plan.md's frontmatter, and ship's qa
+# phase never checked that qa-report.md names every AC.
+new_run ship
+sed -i.bak 's/^status: draft/status: done/' "$run_dir/brief.md"
+done_file research.md; done_file spec.md; done_file test-plan.md
+done_file plan.md '## Slice 1
+- Status: `done`'
+run 5 "$check_sh" ready "$run_dir" build
+check "ship: a clean research and plan open build" 0 'CHECK_OK ready'
+sed -i.bak 's/^status: done/status: blocked/' "$run_dir/research.md"
+run 5 "$check_sh" ready "$run_dir" spec
+check "ship: a blocked research.md holds spec" 1 'MISSING status: done in research.md'
+done_file research.md
+for edit in 's/^status: done/status: draft/' 's/^blocking: 0/blocking: 3/' 's/^open-questions: 0/open-questions: 2/'; do
+  done_file plan.md '## Slice 1
+- Status: `done`'
+  sed -i.bak "$edit" "$run_dir/plan.md"
+  run 5 "$check_sh" ready "$run_dir" build
+  check "ship: plan.md with $edit holds build" 1 'MISSING .* in plan.md'
+done
+done_file plan.md '## Slice 1
+- Status: `done`'
+
+# sub re-ran check.sh through its exec bit.
+copy="$(fixture)/skills"
+cp -R "$SKILLS" "$copy"
+chmod -x "$copy/ship/scripts/check.sh"
+run 5 bash "$copy/ship/scripts/check.sh" ready "$run_dir" build
+check "ready works when check.sh is not executable" 0 'CHECK_OK ready'
+
+for f in review-primary.md review-cross.md; do
+  done_file "$f" '## Critical issues
+
+| # | File | Line | Issue | Severity | Dimension | Basis | AC | Round | Status |
+|---|------|------|-------|----------|-----------|-------|----|-------|--------|
+
+## Verdict
+
+Approve — nothing blocking'
+done
+printf -- '---\nstatus: done\nblocking: 0\nopen-questions: 0\n---\n## Round 1\n| AC | Check | Result | Evidence |\n| AC-9 | a | PASS | none |\n' > "$run_dir/qa-report.md"
+skeleton qa/templates/qa-report.md >> "$run_dir/qa-report.md"
+run 5 "$check_sh" ready "$run_dir" acceptance
+check "ship: acceptance waits for a QA report that covers every AC" 1 'MISSING AC-1 in qa-report.md'
+sed -i.bak 's/AC-9/AC-1/' "$run_dir/qa-report.md"
+run 5 "$check_sh" ready "$run_dir" acceptance
+check "ship: … and opens once it does" 0 'CHECK_OK ready'
+
+new_run ship-mini
+sed -i.bak 's/^status: draft/status: done/' "$run_dir/brief.md"
+done_file spec.md
+done_file plan.md '## Slice 1
+- Status: `done`'
+sed -i.bak 's/^status: done/status: draft/' "$run_dir/plan.md"
+run 5 "$check_sh" ready "$run_dir" build
+check "ship-mini: a draft plan.md holds build" 1 'MISSING status: done in plan.md'
+
 finish

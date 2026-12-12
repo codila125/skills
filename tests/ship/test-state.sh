@@ -49,4 +49,33 @@ check "ready refuses a broken state.json" 1 'status running, aborted, or done'
 sed -i.bak 's/"request": "r"/"request": "<the user'"'"'s request, verbatim>"/' "$run_dir/state.json"
 run 5 "$check_sh" state "$run_dir"
 check "an unfilled request placeholder fails" 1 'still the placeholder'
+
+# state.json fields were read from the first "key": line anywhere, so a nested
+# status counted as the run's, and compact JSON or "key" : read as missing.
+printf '{\n  "request": "r",\n  "skill": "ship",\n  "slices": {\n    "1": {\n      "status": "done"\n    }\n  },\n  "status": "paused",\n  "phase": "build"\n}\n' > "$run_dir/state.json"
+run 5 "$check_sh" state "$run_dir"
+check "a nested status written first is not the run's status" 1 'says: paused'
+printf '{"request": "r", "skill": "ship", "status": "running", "phase": "build"}\n' > "$run_dir/state.json"
+run 5 "$check_sh" state "$run_dir"
+check "compact one-line JSON is read" 0 'CHECK_OK state'
+printf '{\n  "request" : "r",\n  "skill" : "ship",\n  "status" : "running",\n  "phase" : "build"\n}\n' > "$run_dir/state.json"
+run 5 "$check_sh" state "$run_dir"
+check "a space before the colon is read" 0 'CHECK_OK state'
+printf '{\n  "request": "r",\n  "status": "running",\n  "phase": "build",\n' > "$run_dir/state.json"
+run 5 "$check_sh" state "$run_dir"
+check "broken JSON is named" 1 'valid JSON in state.json'
+
+# Without python3, only top-level keys at two-space indentation count.
+nopy="$(fixture)/bin"
+mkdir -p "$nopy"
+for t in env bash awk sed grep head sort tr wc dirname cat; do
+  p=$(command -v "$t") && ln -sf "$p" "$nopy/$t"
+done
+ln -sf "$BASH" "$nopy/bash"
+printf '{\n  "request": "r",\n  "skill": "ship",\n  "slices": {\n    "1": {\n      "status": "done"\n    }\n  },\n  "status": "paused",\n  "phase": "build"\n}\n' > "$run_dir/state.json"
+run 5 env PATH="$nopy" "$nopy/bash" "$check_sh" state "$run_dir"
+check "no python3: a nested status is not the run's status" 1 'says: paused'
+printf '{\n  "request" : "r",\n  "skill" : "ship",\n  "status" : "running",\n  "phase" : "build"\n}\n' > "$run_dir/state.json"
+run 5 env PATH="$nopy" "$nopy/bash" "$check_sh" state "$run_dir"
+check "no python3: a space before the colon is read" 0 'CHECK_OK state'
 finish

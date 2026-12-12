@@ -64,8 +64,8 @@ check "validate: the portable manifest parses" 1 'invalid JSON'
 c=$(copy); rm "$c/plugins/engineering/plugin.json"; validate "$c"
 check "validate: every plugin has a portable plugin.json" 1 'missing plugin.json \(portable Agent Plugins manifest\)'
 
-c=$(copy); sed -i.bak 's/"version": "1.9.0"/"version": "1.6.0"/' "$c/plugins/engineering/plugin.json"; rm "$c/plugins/engineering/plugin.json.bak"; validate "$c"
-check "validate: the portable manifest's version matches the others" 1 "version must match .claude-plugin/plugin.json \('1.9.0'\\)"
+c=$(copy); sed -i.bak 's/"version": "[^"]*"/"version": "0.0.1"/' "$c/plugins/engineering/plugin.json"; rm "$c/plugins/engineering/plugin.json.bak"; validate "$c"
+check "validate: the portable manifest's version matches the others" 1 "engineering/plugin.json.*version must match .claude-plugin/plugin.json"
 
 c=$(copy); chmod -x "$c/$E/ship/scripts/gate.sh"; validate "$c"
 check "validate: scripts are executable" 1 'gate.sh: shell script is not executable'
@@ -107,5 +107,21 @@ check "version-bump: a README-only change needs no bump" 0
 
 r=$(bump_repo); run 30 python3 "$r/scripts/check-version-bump.py" nope
 check "version-bump: an unknown base ref is a usage error" 2 'base ref nope not found'
+
+# check-version-bump.py saw only commits, so a change not yet committed passed,
+# and a missing manifest or a non-numeric version raised a traceback.
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"; bump "$r"
+check "version-bump: an unstaged change without a bump fails" 1 'plugins/engineering: 1 file\(s\) changed but version is still'
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"; git -C "$r" add -A; bump "$r"
+check "version-bump: a staged change without a bump fails" 1 'raise it in all three manifests'
+r=$(bump_repo); printf 'x\n' > "$r/$E/qa/new.md"; bump "$r"
+check "version-bump: an untracked file without a bump fails" 1 '1 file\(s\) changed but version is still'
+r=$(bump_repo); rm "$r/plugins/engineering/plugin.json"; bump "$r"
+check "version-bump: a missing manifest is an ERROR line" 1 '^ERROR plugins/engineering/plugin.json: manifest missing'
+run 30 bash -c "python3 '$r/scripts/check-version-bump.py' base 2>&1 | grep -c Traceback"
+check "version-bump: … not a traceback" 1 '^0$'
+r=$(bump_repo); printf '\nx\n' >> "$r/$E/qa/SKILL.md"
+set_version "$r" .claude-plugin/plugin.json 2.x; set_version "$r" .codex-plugin/plugin.json 2.x; set_version "$r" plugin.json 2.x; bump "$r"
+check "version-bump: a non-numeric version is an ERROR line" 1 "^ERROR .*version '2.x' is not numeric"
 
 finish

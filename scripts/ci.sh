@@ -25,8 +25,8 @@ step_shellcheck() {
   have=$(shellcheck --version 2>/dev/null | sed -n 's/^version: //p')
   [ -n "$have" ] || { echo "shellcheck not installed (CI uses $SHELLCHECK_VERSION)"; return 1; }
   [ "$have" = "$SHELLCHECK_VERSION" ] || echo "note: shellcheck $have here, $SHELLCHECK_VERSION in CI"
-  # shellcheck disable=SC2046 # one argument per tracked script
-  shellcheck -S warning $(git ls-files '*.sh')
+  # shellcheck disable=SC2046 # one argument per script, tracked or not yet added
+  shellcheck -S warning $(git ls-files -co --exclude-standard '*.sh')
 }
 
 step_actionlint() {

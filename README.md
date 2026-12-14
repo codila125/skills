@@ -1,5 +1,7 @@
 # skills
 
+[![Validate skills](https://github.com/codila125/skills/actions/workflows/validate.yml/badge.svg)](https://github.com/codila125/skills/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/github/license/codila125/skills.svg)](LICENSE)
+
 Agent skills by [codila125](https://github.com/codila125). This repository is a plugin
 marketplace named `codila125` for both **Claude Code** and **Codex**. Every skill is a
 plain Markdown `SKILL.md` with [Agent Skills](https://agentskills.io) frontmatter. The

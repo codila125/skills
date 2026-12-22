@@ -10,13 +10,13 @@ one (`spec.md`), else where its owner keeps it.
 
 Model policy is `<ship>/CREW.md`; the builder-red rule is ship's.
 
-| Role             | Family  | Tier   | Effort | Vision | Timeout (ms) | Why |
-|------------------|---------|--------|--------|--------|--------------|-----|
-| architect        | primary | lead   | high   | no     | 900000       | carries the research and the Proof table |
-| builder          | primary | worker | medium | no     | 1800000      | gate-checked |
+| Role             | Family  | Tier   | Effort | Vision | Timeout (ms) |
+|------------------|---------|--------|--------|--------|--------------|
+| architect        | primary | lead   | high   | no     | 900000       |
+| builder          | primary | worker | medium | no     | 1800000      |
 
 The reviewers' rows are in `<code-review>/ROLES.md`. Ship's Small-run rule does
-not apply: the architect's plan stays at the lead tier.
+not apply.
 
 ## architect → `spec.md`, then `plan.md`
 

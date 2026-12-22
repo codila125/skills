@@ -48,8 +48,7 @@ it is edited or committed.
 
 ## Live workers
 
-Cap **four live workers at once** — dispatches are cheap, rate limits and
-metered budgets are not. A qa-runner that needs a long-lived server starts and
+Cap **four live workers at once**. A qa-runner that needs a long-lived server starts and
 stops it itself.
 
 ## Slice worktrees
@@ -68,8 +67,9 @@ integration branch never carries an unverified merge:
 git -C <worktree> merge --no-ff <slug>/slice-<n>
 ```
 
-A merge conflict is a plan defect, not a builder failure: two slices that touch
-the same file were not parallel work. Run `git -C <worktree> merge --abort`, stop
+Resolve a trivial merge conflict (adjacent imports, list entries) yourself, keeping
+both sides, commit the merge, and re-gate. Any other conflict is a plan defect,
+not a builder failure: run `git -C <worktree> merge --abort`, stop
 the second slice, add the missing blocked-by edge to `plan.md` yourself, and
 rebuild the slice against the updated frontier. Remove a slice worktree
 once its branch is merged.

@@ -9,22 +9,23 @@ prompts here with the additions in its own `ROLES.md`.
 
 Model policy is [`CREW.md`](CREW.md).
 
-| Role             | Family  | Tier   | Effort | Vision | Timeout (ms) | Why |
-|------------------|---------|--------|--------|--------|--------------|-----|
-| researcher       | cross   | bulk   | medium | no     | 900000       | spares the primary budget |
-| architect        | primary | lead   | high   | no     | 900000       | spec and plan: judgment only review checks later |
-| builder          | primary | worker | medium | no     | 1800000      | gate-checked |
+| Role             | Family  | Tier   | Effort | Vision | Timeout (ms) |
+|------------------|---------|--------|--------|--------|--------------|
+| researcher       | cross   | bulk   | medium | no     | 900000       |
+| architect        | primary | lead   | high   | no     | 900000       |
+| builder          | primary | worker | medium | no     | 1800000      |
 
 The QA roles — qa-planner, qa-runner, re-test — take their rows and prompts from
 `<qa>/ROLES.md`; the reviewers — reviewer-primary, reviewer-cross, re-review —
 from `<code-review>/ROLES.md`.
 
-**Small run** (the brief has at most two ACs): the architect's plan runs at the
-worker tier, high effort.
+**Small run** (the brief has at most two ACs): no researcher — the architect runs
+the researcher prompt and writes `research.md` itself — and the architect's plan
+runs at the worker tier, high effort.
 
-**Builder red**: the first red retries the slice at high effort; the second
-retries once at the lead tier, high effort, with the second-red prompt; the third
-is a blocker.
+**Builder red**: the first red retries with the fix prompt, the second with the
+second-red prompt, and the third is a blocker. Raise effort or tier on a retry
+when the failure calls for a stronger model.
 
 ## researcher → `research.md`
 
@@ -78,6 +79,6 @@ Add no new dependency without recording it under Defaults.
 Run the gate commands from brief.md before replying. Reply REPLY DONE <sha> once the slice is committed.
 ```
 
-Fix prompt: `Fix these findings: <the accepted open critical issues from review-primary.md and review-cross.md, or the bugs from qa-report.md>. For each behavioural finding, write a failing test that reproduces it first. Gate, commit, reply REPLY DONE <sha>.`
+Fix prompt: `Fix these findings: <the accepted open critical issues from review-primary.md and review-cross.md, the bugs from qa-report.md, or the red gate and its log path>. For each behavioural finding, write a failing test that reproduces it first. Gate, commit, reply REPLY DONE <sha>.`
 
 Second-red prompt: `The gates are still red on slice <n>. Work through <ship>/references/diagnosing-bugs.md first: get one command that goes red on this failure, and only then change code. Name that command and what it proved in your next reply.`

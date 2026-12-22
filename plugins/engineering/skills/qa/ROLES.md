@@ -8,11 +8,11 @@ in `<ship>/ORCHESTRATION.md`; `<template>` is the file's skeleton in
 
 Model policy is `<ship>/CREW.md`.
 
-| Role       | Family  | Tier   | Effort | Vision | Timeout (ms) | Why |
-|------------|---------|--------|--------|--------|--------------|-----|
-| qa-planner | cross   | lead   | high   | no     | 900000       | an independent reading of the brief by a different family; nothing downstream checks the plan's judgment but the orchestrator |
-| qa-runner  | primary | worker | medium | yes    | 1800000      | drives the running app and reads its screens; its output is evidence-backed and gate-checked |
-| re-test    | primary | worker | medium | yes    | 900000       | the same runner, scoped to the affected checks |
+| Role       | Family  | Tier   | Effort | Vision | Timeout (ms) |
+|------------|---------|--------|--------|--------|--------------|
+| qa-planner | cross   | lead   | high   | no     | 900000       |
+| qa-runner  | primary | worker | medium | yes    | 1800000      |
+| re-test    | primary | worker | medium | yes    | 900000       |
 
 **Runner stalls** on the app (cannot launch, cannot reach a screen) twice: retry
 once at the lead tier, high effort, with the stall prompt; a third stall is a

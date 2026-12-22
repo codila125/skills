@@ -9,7 +9,7 @@ You are the **orchestrator**. The user hands you one request; you return a **del
 
 You coordinate; workers do. Each phase runs in a **worker** given a role prompt, on the kind, model, and effort its Crew table assigns. You hold the **run folder**, read worker output from files, enforce **gates**, and route failures back.
 
-`<ship>` is this folder; `<qa>` and `<code-review>` are the skills beside it. Before step 0, read [`ORCHESTRATION.md`](ORCHESTRATION.md) — paths, run-folder rules, crew modes, preflight, the worker preamble, dispatch, gate runs, context budget, git guard, resume, approvals, blockers, abort — and before step 2, [`LAYOUT.md`](LAYOUT.md). Roles are in [`ROLES.md`](ROLES.md), `<qa>/ROLES.md`, and `<code-review>/ROLES.md`; model policy in [`CREW.md`](CREW.md). The procedures each phase names live in [`references/`](references/README.md) — read one when its phase starts.
+`<ship>` is this folder; `<qa>` and `<code-review>` are the skills beside it. Before step 0, read [`ORCHESTRATION.md`](ORCHESTRATION.md) — paths, run-folder rules, crew modes, preflight, the worker preamble, dispatch, gate runs, context budget, git guard, resume, approvals, blockers, abort — and before step 2, [`LAYOUT.md`](LAYOUT.md). Roles are in [`ROLES.md`](ROLES.md), `<qa>/ROLES.md`, and `<code-review>/ROLES.md`; model policy in [`CREW.md`](CREW.md). The procedures each phase names live in `references/` — read one when its phase starts.
 
 ## The run folder
 
@@ -36,8 +36,6 @@ You coordinate; workers do. Each phase runs in a **worker** given a role prompt,
 
 Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.ship`, the skill name is `ship`, the sibling skills are `<qa>` and `<code-review>`, and the repo commands are the verification entry point, the gate commands, and the run command. Every role in all three Crew tables resolves (`ROLES.md`, `<qa>/ROLES.md`, `<code-review>/ROLES.md`). A new run is `<ship>/scripts/run-folder.sh new .ship <slug> "<request>" <ship>/templates/state.json <ship>/templates/brief.md <ship>/templates/log.md`.
 
-Done when: `ORCHESTRATION.md` "Preflight" is done.
-
 ## 1. Intake (`intake`, the user's first touchpoint)
 
 Run the interview in [`references/grilling.md`](references/grilling.md) against the request, with one difference: stop after **at most three rounds**, so the user answers once and walks away. Any question still open after round 3 takes your recommended answer, recorded in `brief.md` under **Assumed** so the user reviews it at "go". Cover every branch the later phases need:
@@ -61,7 +59,7 @@ Done when: worktree exists, `.ship/<slug>/` holds `brief.md`, `log.md`, and `sta
 
 ## 3. Research (`research`)
 
-Spawn **researcher**, which writes `research.md`.
+Spawn **researcher**, which writes `research.md`; on a small run the architect writes it ([`ROLES.md`](ROLES.md)).
 
 Gate: `check.sh ac <run> research.md`, `check.sh clean <run> research.md`, and `check.sh facts <run> research.md` are green.
 
@@ -85,8 +83,8 @@ Build the **frontier**, up to the live-workers cap, **one slice worktree per sli
 
 1. Builder commits in its slice worktree, test-first ([`references/tdd.md`](references/tdd.md)).
 2. Scope: `git -C <worktree> diff --name-only <type>/<slug>...<slug>/slice-<n> > <run>/evidence/scope-<n>.txt`, then `check.sh scope <run> <n> <run>/evidence/scope-<n>.txt`. Files outside the slice's list go back as a fix, not to review.
-3. Merge the slice into the integration branch, one merge at a time, and re-gate the merge commit. A conflict is handled as [`LAYOUT.md`](LAYOUT.md) says. A red merge commit comes off the integration branch at once — `git -C <worktree> reset --hard HEAD~1`, yours alone to run — and counts as a builder red for that slice.
-4. Red: rule out **state before code** — is the slice based on the current integration tip, is a merge half-applied, does `state.json` disagree with git? A stale worktree is the most common false red. Then send the builder a fix prompt pointing at the gate log by name; it reads the failures, you do not. Each red applies the builder-red rule in [`ROLES.md`](ROLES.md).
+3. Merge the slice into the integration branch, one merge at a time, and re-gate the merge commit. A conflict is handled as [`LAYOUT.md`](LAYOUT.md) says. A red merge commit comes off the integration branch at once — `git -C <worktree> reset --hard HEAD~1`, yours alone to run — and goes to 4.
+4. Red: read enough of the gate log to find the cause. Stale state (a slice behind the integration tip, a half-applied merge) you fix and re-gate; it is not a builder red. A plan defect goes back to the architect, once per slice; then blocker. Otherwise send the builder a fix prompt naming the gate log. Each red the builder owns applies the builder-red rule in [`ROLES.md`](ROLES.md).
 
 Mark each slice done in `plan.md` and `state.json` before starting anything else, since every merge moves the frontier.
 
@@ -102,7 +100,7 @@ Then judge every open critical issue as `<code-review>/SKILL.md` step 3 does. On
 
 Loop: fix slices → step 6 → both reviewers re-review only the fix diff, marking each issue `fixed` or leaving it `open`, and `rounds.review` goes up by one. At most three rounds; then blocker.
 
-Gate: `check.sh review <run> review-primary.md review-cross.md` is green: both done, no open critical issue, `blocking` true, and both verdicts Approve.
+Gate: `check.sh review <run> review-primary.md review-cross.md` is green.
 
 ## 8. QA (`qa`)
 

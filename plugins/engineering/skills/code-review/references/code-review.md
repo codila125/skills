@@ -9,21 +9,15 @@ budget — and look hardest there. Review only the lines this branch changed.
 
 ## Dimensions
 
-Cover your assigned dimensions fully, and only those.
+Cover your assigned dimensions fully. An issue outside them that meets the
+critical bar still goes in your file, under its own dimension.
 
-- **Security** — injection (SQL, command, template), XSS, CSRF; authn/authz
-  flaws; secrets in code or logs; insecure deserialization; path traversal;
-  SSRF; a new dependency and its maintenance.
-- **Performance** — N+1 queries; unbounded queries, loops, or payloads; O(n²)
-  or worse on a hot path; missing indexes; needless allocation; leaked handles,
-  listeners, or timers.
-- **Correctness** — empty, null, zero, overflow, unicode; error handling and
-  propagation; races and ordering; off-by-one; type safety; and every
-  acceptance criterion the run promises (`spec.md`, else `brief.md`), with its
-  loading, empty, and error states.
+- **Security** — including any new dependency and its maintenance.
+- **Performance** — on the paths and data sizes this code really sees.
+- **Correctness** — including every acceptance criterion the run promises
+  (`spec.md`, else `brief.md`), with its loading, empty, and error states.
 - **Maintainability** — the repo's own rules first (`AGENTS.md` or equivalent,
-  `CONTRIBUTING.md`, the code around it), then naming, single responsibility,
-  duplication, tests for the new behaviour, and comments on non-obvious logic.
+  `CONTRIBUTING.md`, the code around it), and tests for the new behaviour.
 
 ## The critical bar
 
@@ -38,8 +32,8 @@ not certain it is real, it is not critical.
 
 Severity is a column of the Critical issues table, so both levels are
 merge-stopping: 🔴 Critical — wrong results, data loss, a security hole, an AC
-not delivered. 🟠 High — contained breakage a user will hit. Cap at ten, ranked
-by severity.
+not delivered. 🟠 High — contained breakage a user will hit. List every one,
+ranked by severity.
 
 ## Reporting
 

@@ -13,7 +13,7 @@ This is `ship` with two phases cut: no researcher (the architect researches insi
 
 | Need | Where |
 |------|-------|
-| Procedures | `<ship>/references/` (README lists them) |
+| Procedures | `<ship>/references/` |
 | Reviewers, review procedure, `review` template | `<code-review>/` |
 | Gates and run folders | `<ship>/scripts/` |
 | Templates `brief`, `plan`, `log` | `<ship>/templates/` |

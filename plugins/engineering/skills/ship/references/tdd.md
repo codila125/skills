@@ -1,34 +1,11 @@
 # TDD
 
-The loop is red → green, and it runs **vertically**: one test, then only enough
-code to pass it, then the next test. Never all the tests, then the code — bulk
-tests verify imagined behavior and go insensitive to real change.
+Work **vertically**: one behaviour at a time, its test before its code. Cases of
+one behaviour may share a table test.
 
-Before the first test, name the **seams** you will test at: the public
-interfaces where behavior is observable. A test that reaches inside a module
-breaks on refactors that changed nothing.
-
-## A good test
-
-- Reads like a specification: "a repeated submit does not create a second record".
-- Asserts on observable behavior through an interface, not on private state or
-  call order.
-- Its expected value comes from an independent source — a known-good literal, a
-  worked example, the spec.
-
-## Anti-patterns
-
-- **Implementation-coupled**: mocks internal collaborators, tests private
-  methods, or asserts the mechanism instead of the outcome.
-- **Tautological**: the expectation recomputes what the code computes
-  (`expect(sum(a,b)).toBe(a+b)`), so it can never disagree with the code.
-- **Horizontal slicing**: the whole test suite written up front. Work in
-  tracer bullets instead.
-
-## Rules
-
-- Red first, and red for the right reason: run the test and read the failure.
-- One seam, one test, one minimal implementation per cycle.
-- Once the slice is green, refactor inside its files with the tests still
-  green, then commit.
-- No speculative features: the next test decides what comes next.
+- Red first, for the right reason: run the test and read the failure.
+- Test at a public interface, and take the expected value from the spec or a
+  known-good literal, never from the code under test.
+- Where no test can go red first (config, styling, docs), the slice's done bar
+  and the gates are the proof.
+- Once green, refactor inside the slice's files, then commit.

@@ -85,10 +85,10 @@ def check_skill(skill_dir):
     compat = fm.get("compatibility", "")
     if len(compat) > COMPATIBILITY_MAX:
         err(skill_md, f"compatibility is {len(compat)} chars; the Agent Skills spec allows {COMPATIBILITY_MAX}")
-    check_openai_yaml(skill_dir, name)
+    check_openai_yaml(skill_dir, name, fm.get("disable-model-invocation") == "true")
 
 
-def check_openai_yaml(skill_dir, name):
+def check_openai_yaml(skill_dir, name, user_only):
     """Codex reads the display metadata from agents/openai.yaml; a missing key
     or a prompt that names another skill leaves the skill unusable there."""
     path = os.path.join(skill_dir, "agents", "openai.yaml")
@@ -107,6 +107,11 @@ def check_openai_yaml(skill_dir, name):
     prompt = fields.get("default_prompt", "")
     if prompt.strip() and f"${name}" not in prompt:
         err(path, f"interface.default_prompt must name the skill as ${name}")
+    # Claude reads disable-model-invocation, Codex reads this policy: a skill only
+    # the user may start needs both, or one of them still starts it by itself.
+    codex_user_only = bool(re.search(r"^policy:\s*\n(?:[ ]+.*\n)*?  allow_implicit_invocation: false\s*$", text, re.M))
+    if codex_user_only != user_only:
+        err(path, "policy.allow_implicit_invocation: false must be set exactly when SKILL.md sets disable-model-invocation: true")
 
 
 def check_links(md_path):

@@ -39,6 +39,12 @@ check "validate: openai.yaml names every interface key" 1 'interface.default_pro
 c=$(copy); sed -i.bak 's/^  default_prompt: .*/  default_prompt: "Use $ship to do this."/' "$c/$E/qa/agents/openai.yaml"; rm "$c/$E/qa/agents/openai.yaml.bak"; validate "$c"
 check "validate: openai.yaml's prompt names its own skill" 1 'interface.default_prompt must name the skill as \$qa'
 
+c=$(copy); sed -i.bak '/allow_implicit_invocation/d' "$c/$E/qa/agents/openai.yaml"; rm "$c/$E/qa/agents/openai.yaml.bak"; validate "$c"
+check "validate: a user-only skill is user-only in Codex too" 1 'qa/agents/openai.yaml: policy.allow_implicit_invocation: false must be set exactly when'
+
+c=$(copy); printf 'policy:\n  allow_implicit_invocation: false\n' >> "$c/plugins/learning/skills/socratic-tutor/agents/openai.yaml"; validate "$c"
+check "validate: a skill the model may start is not user-only in Codex" 1 'socratic-tutor/agents/openai.yaml: policy.allow_implicit_invocation: false must be set exactly when'
+
 c=$(copy); printf '\nRead `<ship>/references/nope.md`.\n' >> "$c/$E/qa/SKILL.md"; validate "$c"
 check "validate: a <skill>/ path must exist" 1 '<ship>/references/nope.md does not exist'
 

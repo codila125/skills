@@ -33,6 +33,14 @@ the commit-pinned GitHub Actions.
      default_prompt: "Use $<skill-name> to ..."
    ```
 
+   A skill that sets `disable-model-invocation: true` also needs Codex's version
+   of it here, and `scripts/validate.py` fails when only one is set:
+
+   ```yaml
+   policy:
+     allow_implicit_invocation: false
+   ```
+
 3. Add a row for the skill to the plugin's README.
 
 Frontmatter keys come from two lists, and `scripts/validate.py` fails on any other

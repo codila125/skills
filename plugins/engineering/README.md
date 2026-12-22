@@ -80,7 +80,7 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
 
 ## Usage
 
-All four skills set `disable-model-invocation`, so the agent never starts them by itself.
+All four skills are set so that neither Claude Code nor Codex starts them by itself.
 You have to call them:
 
 | Agent | Command |

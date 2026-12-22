@@ -50,8 +50,8 @@ Execute test-plan.md against the running software, not the source. Launch and dr
 line in brief.md.
 The orchestrator ran the regression suite: <GATE_DONE line>, log at <log path>. File each failing test
 there as a bug; leave the suite itself to the orchestrator.
-Walk the sweep order in test-plan.md, then explore past the plan: invalid/empty/huge input,
-interruption, offline, navigation edge cases, accessibility.
+Walk the sweep order in test-plan.md, then explore past the plan where this product is
+likeliest to break.
 Save evidence under <run>/evidence/ — a screenshot, an output capture, or a request log per check — and
 record one PASS or FAIL row per check in qa-report.md, with the evidence path in backticks.
 Every FAIL row names its bug's Id in its Bug cell. Each bug gets its reproduction steps, expected vs actual, evidence, a

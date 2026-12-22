@@ -42,8 +42,7 @@ Spec prompt:
 
 ```
 Read research.md, then fill spec.md. These rules carry it:
-- Per acceptance criterion, model every state the user can see (loading/empty/error/success) and the
-  failure paths, not the happy path alone.
+- Per acceptance criterion, model every state the user can see and the failure paths.
 - Leave no open question: decide it and record the reason, as an ADR when it meets the three-condition
   test and format in <ship>/references/domain-modeling.md.
 - A question you cannot settle on paper is answered with a throwaway prototype
@@ -72,7 +71,7 @@ Slice prompt:
 ```
 Build slice <n> from plan.md, test-first following <ship>/references/tdd.md. Stay inside the slice and
 inside its listed files.
-Load the domain skills the slice names, and follow them over your own habits.
+Load the domain skills the slice names.
 Work only in your slice worktree on branch <slug>/slice-<n>, and commit the slice there using the repo's
 commit convention; never touch another worktree.
 Add no new dependency without recording it under Defaults.

@@ -5,7 +5,8 @@
 Review `git diff <merge-base>...HEAD`, three-dot against the merge-base. Confirm
 the diff is not empty first: an empty diff is a report about the branch, not a
 clean review. Take the **focus** from `brief.md` — a hot path, personal data, a
-budget — and look hardest there. Review only the lines this branch changed.
+budget — and look hardest there. Review what this branch
+changed and what that breaks elsewhere, such as an unchanged caller.
 
 ## Dimensions
 
@@ -25,10 +26,9 @@ A finding is **critical** — merge-stopping — only with a **basis** you can w
 down: a **failure scenario** (this input or state → this wrong result, crash, or
 leak), a **quoted rule** from a repo file that applies to this path, or an **AC
 id** with the line it misses — in `spec.md`, or in `brief.md` when the run has
-no spec. No basis, no critical: it is a suggestion. Never critical: what existed
-before this branch; what a formatter, linter, or type checker enforces; a rule
-the code explicitly silences; style without a repo rule behind it. If you are
-not certain it is real, it is not critical.
+no spec. No basis, no critical: it is a suggestion. Never critical: a problem
+that existed before this branch; what a formatter, linter, or type checker enforces; a rule
+the code explicitly silences; style without a repo rule behind it.
 
 Severity is a column of the Critical issues table, so both levels are
 merge-stopping: 🔴 Critical — wrong results, data loss, a security hole, an AC

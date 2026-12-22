@@ -6,8 +6,7 @@ does.
 
 ## Sharpen the vocabulary
 
-When a term is fuzzy or overloaded, split it: "you say 'session' — the login session,
-or the editing session?" Check the code against the claim; if the code disagrees,
+When a term is fuzzy or overloaded, split it. Check the code against the claim; if the code disagrees,
 record the contradiction and its resolution under Defaults in `spec.md`, or reply
 `BLOCKED` when no default settles it. A resolved term
 goes into `GLOSSARY.md` when the repo has one, in one line, with no

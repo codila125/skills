@@ -3,12 +3,10 @@
 Every loop-back in a run is a candidate for a fix, and the categories are ordered
 by what fixes them most cheaply.
 
-1. **An automated check** that would have caught it — the default. A gate
-   command, lint rule, or pre-commit hook beats any sentence, and a repo gate
-   that exists but runs nowhere is the finding. A QA run that had to improvise
-   launch or drive steps is the same finding one level up: the repo needs a
-   verification entry point (launch, doctor, drive, prove) that QA and builders
-   load instead of rediscovering. Name it concretely.
+1. **An automated check** that would have caught it — the default. A repo
+   gate that exists but runs nowhere counts; so does a QA run that had to
+   improvise launch or drive steps, which means the repo needs a verification
+   entry point (launch, doctor, drive, prove). Name it concretely.
 2. **A navigation pointer** — the agent spent time finding something a one-line
    pointer would have named.
 3. **A coding standard** the reviewer enforces — judgement calls only, the ones

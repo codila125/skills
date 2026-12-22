@@ -31,8 +31,6 @@ Bugs leave this skill as report rows; fixing them is the user's next move, or a 
 
 Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.qa`, the skill name is `qa`, the sibling skill is `<ship>`, and the repo commands are the verification entry point, the run command, and the test commands — the tests are the regression gate. Every role in `ROLES.md` resolves. A new run is `<ship>/scripts/run-folder.sh new .qa <slug> "<request>" <qa>/templates/state.json <qa>/templates/brief.md <ship>/templates/log.md`.
 
-Done when: mode chosen, run and test commands known, every role has a kind, model, and effort, and a fresh or resumed run folder exists.
-
 ## 1. Intake (`intake`, the user's first touchpoint)
 
 Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers every branch the later phases need:

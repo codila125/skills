@@ -31,8 +31,6 @@ Templates are in [`templates/`](templates/), except `log.md` in `<ship>/template
 
 Preflight as `<ship>/ORCHESTRATION.md` "Preflight": `<runs>` is `.code-review`, the skill name is `code-review`, the sibling skill is `<ship>`, and there are no repo commands to find — review runs no gates. Both reviewers in `ROLES.md` resolve. A new run is `<ship>/scripts/run-folder.sh new .code-review <slug> "<request>" <code-review>/templates/state.json <code-review>/templates/brief.md <ship>/templates/log.md`.
 
-Done when: mode chosen, both reviewers have a kind, model, and effort, and a fresh or resumed run folder exists.
-
 ## 1. Intake (`intake`, the user's first touchpoint)
 
 Intake as `<ship>/ORCHESTRATION.md` "Draft-first intake". The brief covers:

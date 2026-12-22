@@ -41,7 +41,7 @@ Apache License 2.0 · [`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)
 
 | Source | Taken |
 |--------|-------|
-| [`engineering/skills/code-review`](https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering/skills/code-review) in `anthropics/knowledge-work-plugins` | the four review dimensions (security, performance, correctness, maintainability) and their checklists; the Summary → Critical issues → Suggestions → What looks good → Verdict report |
+| [`engineering/skills/code-review`](https://github.com/anthropics/knowledge-work-plugins/tree/main/engineering/skills/code-review) in `anthropics/knowledge-work-plugins` | the four review dimensions (security, performance, correctness, maintainability); the Summary → Critical issues → Suggestions → What looks good → Verdict report |
 | [`plugins/code-review`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review) in `anthropics/claude-plugins-official` | the high-signal bar for a blocking finding, the list of what is never blocking, and checking each finding before it counts |
 
 Changes made: the dimensions are split across two reviewers on different model

@@ -45,12 +45,8 @@ what `ready` reads.
 
 At preflight, find how the repo proves itself. Its **verification entry point**
 comes first: a `verify-*` skill, `scripts/verify.sh`, or a doctor/launch command
-that brings the app up and drives it — it encodes how to launch and prove, which
-no manifest carries. Then its own gate commands, whatever its build tool calls
-them (a JS repo usually has typecheck, lint, test, build; Go has vet and test;
-Rust has clippy and fmt), and its run command, from the manifest
-(`package.json` scripts, `Makefile`, `pyproject.toml`, `Cargo.toml`, `go.mod`)
-or its docs. A command the repo lacks is recorded as `none`, never invented.
+that brings the app up and drives it. Then its own gate commands and its run
+command, from the manifest or docs. A command the repo lacks is recorded as `none`, never invented.
 
 ## Crew modes
 
@@ -98,8 +94,7 @@ You are the <role> on a hands-off <skill> run. The user is not available.
 Read <run>/brief.md first: it is the contract. Follow the repo's agent instructions (AGENTS.md, CLAUDE.md, or equivalent).
 Start <file> from the skeleton at <template> and keep its three frontmatter fields accurate: status
 (done|blocked), blocking (the count of open blocking items, as its template defines them), and
-open-questions (the count still unresolved). The orchestrator reads those counts before opening the
-file, so they must be true when you reply.
+open-questions (the count still unresolved).
 Work only inside <worktree>, and touch only the files your prompt names.
 Never push, merge, rebase, reset, or amend. Commit only when your prompt tells you to.
 Settle your own questions from the brief, the repo, and conventional defaults; record each default you
@@ -143,8 +138,8 @@ and the marker is what you read:
 ```
 
 The log ends with a `GATE_DONE <label> = <code>` line. Read only that line when
-it is green; on red, read the `GATE_EXIT` lines
-to name the failing command, and hand the log path to the worker who fixes it.
+it is green; on red, the `GATE_EXIT` lines name the failing command. Read as much
+of the log as routing the failure takes, and hand its path to whoever fixes it.
 Record `gates.<label>` in `state.json`.
 
 Gate commands read stdin from `/dev/null`, and each may run `GATE_TIMEOUT`
@@ -161,27 +156,15 @@ The orchestrator accumulates verdicts, not content:
 
 - Open a file for its frontmatter and only the section a gate named; its
   `blocking` and `open-questions` counts say how much is inside first.
-- At each **phase boundary** take the first that fits: continue; start a fresh
-  session, when nothing here matters next; delegate to a subagent, when the work
-  is scoped and can run unattended; write a transfer note; or compress the
-  context, where the harness offers that. A transfer note is only for work
-  leaving this harness: state, decisions, the next step, and pointers to run
-  files and shas rather than copies, secrets redacted. Compress at a boundary,
-  never mid-phase.
-- Well before the context window fills, clear it at the next boundary.
-  `state.json` survives a clear, so clearing is cheap; a confident guess about a
-  decision the summary flattened is not.
+- Clear or compress the context at a phase boundary, never mid-phase;
+  `state.json` and the run files carry the run across.
 
 ## Git guard
 
 Where the harness has hooks, enforce the preamble's git rule instead of only
 instructing it: wire `<ship>/scripts/guard-git.sh` as the pre-tool hook for
-worker shell commands. It reads the command from argv or from a hook's JSON on stdin, and exits 2 to block
-push, merge, rebase, `commit --amend`, `reset --hard`, `clean -f`, a forced
-branch delete (`branch -D`, `-df`), forced or discarding `checkout`/`switch`,
-any `restore` but `restore --staged`, `stash drop`/`clear`, and history
-rewrites — for `git` or a path to it, after any global option (`-C <dir>`,
-`-c`, `--git-dir <dir>`), anywhere in a compound or multi-line command.
+worker shell commands. It reads the command from argv or from a hook's JSON on
+stdin, and exits 2 to block one that publishes, rewrites, or discards work.
 
 ```bash
 <ship>/scripts/guard-git.sh "$command"                                    # argv form

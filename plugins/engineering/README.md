@@ -60,7 +60,7 @@ The [root README](../../README.md#install) covers Codex, other agents, and a man
   stops at handoff. If you don't choose, it stays on a local branch.
 - **Procedures included.** The procedures for grilling, TDD, bug diagnosis,
   prototyping, domain modelling, manual-step wizards, and the retro are in
-  [`skills/ship/references/`](skills/ship/references/README.md); the review
+  [`skills/ship/references/`](skills/ship/references/); the review
   procedure is in [`skills/code-review/references/`](skills/code-review/references/code-review.md). Nothing outside this
   plugin needs to be installed. Several adapt open-source work by
   others; [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) records the sources,
